@@ -1,27 +1,18 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { SectionLanding } from "@/components/dashboard/section-landing";
-import { getNavigationItem, primaryNavigation } from "@/config/navigation";
+import { notFound, redirect } from "next/navigation";
 
-type SectionPageProps = {
-  params: Promise<{ section: string }>;
-};
+import { legacySectionAliases } from "@/config/navigation";
 
-export function generateStaticParams() {
-  return primaryNavigation
-    .filter((item) => item.href !== "/overview")
-    .map((item) => ({ section: item.href.slice(1) }));
-}
+/**
+ * Every navigation item now has its own page, so this catch-all exists only to
+ * forward the older paths that were renamed when the menu was restructured.
+ * Anything else is a genuine 404 — a silent fallback page would hide typos in
+ * links instead of surfacing them.
+ */
+type SectionPageProps = { params: Promise<{ section: string }> };
 
-export async function generateMetadata({ params }: SectionPageProps): Promise<Metadata> {
+export default async function LegacySectionRedirect({ params }: SectionPageProps) {
   const { section } = await params;
-  const item = getNavigationItem(`/${section}`);
-  return item ? { title: item.label } : {};
-}
-
-export default async function SectionPage({ params }: SectionPageProps) {
-  const { section } = await params;
-  const item = getNavigationItem(`/${section}`);
-  if (!item || item.href === "/overview") notFound();
-  return <SectionLanding item={item} />;
+  const target = legacySectionAliases[`/${section}`];
+  if (!target) notFound();
+  redirect(target);
 }

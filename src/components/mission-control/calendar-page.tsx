@@ -1,0 +1,312 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { CalendarClock } from "lucide-react";
+
+import { EmptyState } from "@/components/ui/empty-state";
+import { Panel, PanelHeader } from "@/components/ui/panel";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { AvailabilityBadge, type BadgeState } from "@/components/ui/availability-badge";
+import type { MissionJob, MissionSchedules } from "@/lib/monitoring/mission-control";
+import { nextRuns, parseSchedule } from "@/lib/monitoring/cron";
+import styles from "./mission-pages.module.css";
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function relative(iso: string | null): string {
+  if (!iso) return "—";
+  const then = Date.parse(iso);
+  if (!Number.isFinite(then)) return "—";
+  const diff = Math.round((then - Date.now()) / 1000);
+  const future = diff > 0;
+  const seconds = Math.abs(diff);
+  const text =
+    seconds < 60
+      ? `${seconds}s`
+      : seconds < 3600
+        ? `${Math.round(seconds / 60)}m`
+        : seconds < 86_400
+          ? `${Math.round(seconds / 3600)}h`
+          : `${Math.round(seconds / 86_400)}d`;
+  return future ? `in ${text}` : `${text} ago`;
+}
+
+function absolute(iso: string | null): string {
+  if (!iso) return "—";
+  const then = Date.parse(iso);
+  return Number.isFinite(then) ? new Date(then).toLocaleString() : "—";
+}
+
+function jobBadge(job: MissionJob): BadgeState {
+  if (!job.enabled) return "unavailable";
+  if (job.lastStatus === "ok") return "healthy";
+  if (job.lastStatus === "error") return "error";
+  return "unknown";
+}
+
+function dayKey(date: Date): string {
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
+export function CalendarPage({
+  schedules,
+  collectedAt,
+}: {
+  schedules: MissionSchedules | null;
+  collectedAt: string | null;
+}) {
+  const [monthOffset, setMonthOffset] = useState(0);
+  const [profile, setProfile] = useState<string>("all");
+
+  const jobs = schedules?.jobs ?? null;
+
+  const profiles = useMemo(() => {
+    const set = new Set<string>();
+    for (const job of jobs ?? []) set.add(job.profileId ?? "default");
+    return [...set].sort();
+  }, [jobs]);
+
+  const visibleJobs = useMemo(
+    () =>
+      (jobs ?? []).filter(
+        (job) => profile === "all" || (job.profileId ?? "default") === profile,
+      ),
+    [jobs, profile],
+  );
+
+  // Runs are computed for the visible month plus a week of padding so the grid's
+  // leading/trailing days are populated too.
+  const runsByDay = useMemo(() => {
+    const base = new Date();
+    const start = new Date(base.getFullYear(), base.getMonth() + monthOffset, 1);
+    const end = new Date(start.getFullYear(), start.getMonth() + 1, 0, 23, 59, 59);
+    const map = new Map<string, { job: MissionJob; at: Date }[]>();
+
+    for (const job of visibleJobs) {
+      if (!job.enabled) continue;
+      const parsed = parseSchedule(job.schedule);
+      if (parsed.kind === "unparsed") continue;
+      for (const at of nextRuns(parsed, start, end, 400)) {
+        const key = dayKey(at);
+        const list = map.get(key) ?? [];
+        list.push({ job, at });
+        map.set(key, list);
+      }
+    }
+    for (const list of map.values()) {
+      list.sort((a, b) => a.at.getTime() - b.at.getTime());
+    }
+    return map;
+  }, [visibleJobs, monthOffset]);
+
+  const grid = useMemo(() => {
+    const base = new Date();
+    const first = new Date(base.getFullYear(), base.getMonth() + monthOffset, 1);
+    const startWeekday = first.getDay();
+    const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const cells: { date: Date; inMonth: boolean }[] = [];
+
+    for (let index = startWeekday - 1; index >= 0; index -= 1) {
+      cells.push({
+        date: new Date(first.getFullYear(), first.getMonth(), -index),
+        inMonth: false,
+      });
+    }
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      cells.push({
+        date: new Date(first.getFullYear(), first.getMonth(), day),
+        inMonth: true,
+      });
+    }
+    while (cells.length % 7 !== 0) {
+      const last = cells[cells.length - 1].date;
+      cells.push({
+        date: new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1),
+        inMonth: false,
+      });
+    }
+    return { cells, label: first.toLocaleString(undefined, { month: "long", year: "numeric" }) };
+  }, [monthOffset]);
+
+  const today = dayKey(new Date());
+
+  return (
+    <div className={styles.page}>
+      <SectionHeading
+        title="Calendar"
+        description="Cron runs of every agent for the visible month, expanded from each job's own schedule expression in the host's local time. Paused jobs only show their last run."
+      />
+
+      {!schedules ? (
+        <EmptyState
+          icon={CalendarClock}
+          title="Schedule data is not available"
+          description="The collector has not published a job list yet. No calendar is drawn, because an empty calendar would imply there is nothing scheduled."
+        />
+      ) : (
+        <>
+          <div className={styles.filterRow}>
+            <button
+              type="button"
+              className={styles.chip}
+              onClick={() => setMonthOffset((value) => value - 1)}
+            >
+              ‹ Prev
+            </button>
+            <strong style={{ fontSize: 13 }}>{grid.label}</strong>
+            <button
+              type="button"
+              className={styles.chip}
+              onClick={() => setMonthOffset((value) => value + 1)}
+            >
+              Next ›
+            </button>
+            <button type="button" className={styles.chip} onClick={() => setMonthOffset(0)}>
+              Today
+            </button>
+            <span style={{ flex: 1 }} />
+            <button
+              type="button"
+              className={profile === "all" ? styles.chipActive : styles.chip}
+              onClick={() => setProfile("all")}
+            >
+              All agents
+            </button>
+            {profiles.map((name) => (
+              <button
+                key={name}
+                type="button"
+                className={profile === name ? styles.chipActive : styles.chip}
+                onClick={() => setProfile(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+
+          <Panel label="Month calendar">
+            <div className={styles.calendarGrid}>
+              {WEEKDAYS.map((day) => (
+                <div className={styles.weekday} key={day}>
+                  {day}
+                </div>
+              ))}
+              {grid.cells.map(({ date, inMonth }) => {
+                const key = dayKey(date);
+                const runs = runsByDay.get(key) ?? [];
+                const className = !inMonth
+                  ? styles.dayMuted
+                  : key === today
+                    ? styles.dayToday
+                    : styles.day;
+                return (
+                  <div className={className} key={key}>
+                    <span className={styles.dayNumber}>{date.getDate()}</span>
+                    {/* A five-minute job produces 288 runs a day. Listing three
+                        and then "+285 more" is noise, so dense days collapse to a
+                        per-job count instead of a truncated sample. */}
+                    {runs.length > 6
+                      ? [...new Set(runs.map((run) => run.job.jobId))].map((jobId) => {
+                          const job = runs.find((run) => run.job.jobId === jobId)!.job;
+                          const count = runs.filter(
+                            (run) => run.job.jobId === jobId,
+                          ).length;
+                          return (
+                            <span
+                              className={`${styles.runChip} ${
+                                job.lastStatus === "error" ? styles.runChipFailed : ""
+                              }`}
+                              key={jobId}
+                              title={`${job.name ?? jobId} · ${count} runs · ${
+                                job.schedule ?? "no schedule"
+                              }`}
+                            >
+                              {count}× {job.name ?? jobId}
+                            </span>
+                          );
+                        })
+                      : runs.map(({ job, at }, index) => (
+                          <span
+                            className={`${styles.runChip} ${
+                              job.lastStatus === "error" ? styles.runChipFailed : ""
+                            }`}
+                            key={`${job.jobId}-${index}`}
+                            title={`${job.name ?? job.jobId} · ${at.toLocaleTimeString()} · ${
+                              job.schedule ?? "no schedule"
+                            }`}
+                          >
+                            {at.getHours().toString().padStart(2, "0")}:
+                            {at.getMinutes().toString().padStart(2, "0")} {job.name ?? job.jobId}
+                          </span>
+                        ))}
+                  </div>
+                );
+              })}
+            </div>
+          </Panel>
+
+          <Panel label="Jobs">
+            <PanelHeader>
+              <span className={styles.note}>
+                {visibleJobs.length} job{visibleJobs.length === 1 ? "" : "s"} ·{" "}
+                {visibleJobs.filter((job) => job.enabled).length} enabled
+              </span>
+            </PanelHeader>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Job</th>
+                  <th scope="col">Agent</th>
+                  <th scope="col">Schedule</th>
+                  <th scope="col">State</th>
+                  <th scope="col">Next run</th>
+                  <th scope="col">Last run</th>
+                  <th scope="col">Last status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleJobs.map((job) => {
+                  const parsed = parseSchedule(job.schedule);
+                  return (
+                    <tr key={job.jobId}>
+                      <td>
+                        {job.name ?? job.jobId}
+                        <div className={styles.mono}>{job.jobId}</div>
+                      </td>
+                      <td>{job.profileId ?? "default"}</td>
+                      <td className={styles.mono}>
+                        {job.schedule ?? "—"}
+                        {parsed.kind === "unparsed" && job.schedule && (
+                          <div className={styles.fileMeta}>schedule not parsed</div>
+                        )}
+                      </td>
+                      <td>
+                        <AvailabilityBadge state={jobBadge(job)} compact />
+                      </td>
+                      <td title={absolute(job.nextRunAt)}>
+                        {job.enabled ? relative(job.nextRunAt) : "paused"}
+                      </td>
+                      <td title={absolute(job.lastRunAt)}>{relative(job.lastRunAt)}</td>
+                      <td>{job.lastStatus ?? "—"}</td>
+                    </tr>
+                  );
+                })}
+                {visibleJobs.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className={styles.emptyBody}>
+                      No jobs for this agent.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </Panel>
+
+          <p className={styles.footNote} title={absolute(collectedAt)}>
+            Job list collected {relative(collectedAt)}.
+          </p>
+        </>
+      )}
+    </div>
+  );
+}

@@ -1,24 +1,37 @@
-import type { Metadata } from "next";
-import { VirtualOfficePage } from "@/components/virtual-office/virtual-office-page";
-import { workstationPositions } from "@/components/virtual-office/rooms";
-import { buildOfficeState } from "@/lib/monitoring/view-model";
+import { redirect } from "next/navigation";
+
+import { OfficeShell } from "@/components/virtual-office/office-shell";
+import { loadMissionControlView } from "@/lib/monitoring/mission-control-view";
 import { loadMonitoringView } from "@/lib/monitoring/snapshot";
+import { buildOfficeStations } from "@/lib/monitoring/view-model";
 
-export const metadata: Metadata = { title: "Virtual Office" };
-
-// Agent presence is live operational state: never prerendered, never cached.
 export const dynamic = "force-dynamic";
-export const revalidate = 0;
 
-export default async function VirtualOfficeRoute() {
-  const view = await loadMonitoringView();
-  const bundle = view.status === "ok" && view.result?.ok ? view.result.data : null;
+export default async function VirtualOfficePage() {
+  const [monitoring, missionControl] = await Promise.all([
+    loadMonitoringView(),
+    loadMissionControlView(),
+  ]);
+
+  if (monitoring.status === "signed_out") redirect("/login");
+
+  const stations = monitoring.result?.ok
+    ? buildOfficeStations(monitoring.result.data)
+    : [];
 
   return (
-    <VirtualOfficePage
-      office={buildOfficeState(bundle, workstationPositions.length)}
-      signedOut={view.status === "signed_out"}
-      dataUnavailable={view.status === "unavailable"}
+    <OfficeShell
+      stations={stations}
+      freshness={
+        monitoring.result?.ok
+          ? {
+              plane: monitoring.plane ?? "supabase",
+              collectedAt:
+                monitoring.result.data.hermes.source.last_success_at ?? null,
+            }
+          : null
+      }
+      missionControl={missionControl.status === "ok" ? missionControl : null}
     />
   );
 }

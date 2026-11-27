@@ -393,3 +393,80 @@ export function overallFreshness(bundle: MonitoringSnapshotBundle | null): {
     state: stale ? "stale" : "fresh",
   };
 }
+
+/**
+ * Map verified agents onto 3D office stations.
+ *
+ * Ported scene expects the reference project's `OfficeStation` shape. The state
+ * mapping is deliberate and one-way: `working`/`reviewing`/`collaborating` become
+ * the corresponding busy state, `idle` stays `Idle`, and anything the collector
+ * could not verify becomes `Unknown` — never a busy-looking default, which is the
+ * failure mode DESIGN.md explicitly warns about.
+ */
+export function buildOfficeStations(
+  bundle: MonitoringSnapshotBundle | null,
+): OfficeStationView[] {
+  const office = buildOfficeState(bundle, Number.MAX_SAFE_INTEGER);
+  if (!office) return [];
+
+  return office.agents.map((agent, index) => {
+    const state = toOfficeState(agent.status);
+    // An idle agent sits in the lounge so the scene's wander logic can move it;
+    // a busy one stays at its desk. This is presentation only — `state` still
+    // comes from telemetry.
+    const room: OfficeRoomView = state === "Idle" ? "Lounge" : "Workspace";
+    return {
+      id: agent.id,
+      name: agent.name,
+      role: agent.model ?? "Hermes profile",
+      room,
+      roomPosition: room === "Lounge" ? "lounge-seat" : "desk",
+      state,
+      currentTask: agent.currentTask ?? "",
+      recentActivity: agent.lastActivity ?? "",
+      activity:
+        state === "Collaborating"
+          ? "In a live session"
+          : state === "Working" || state === "Reviewing"
+            ? (agent.currentTask ?? "Working through a session")
+            : "",
+      seat: index + 1,
+      provenance: agent.profile,
+      freshness: agent.lastActivity ?? "",
+    };
+  });
+}
+
+export type OfficeRoomView = "Workspace" | "Lounge";
+
+export type OfficeStationView = {
+  id: string;
+  name: string;
+  role: string;
+  room: OfficeRoomView;
+  roomPosition: string;
+  state: "Idle" | "Working" | "Reviewing" | "Collaborating" | "Offline" | "Unknown";
+  currentTask: string;
+  recentActivity: string;
+  activity: string;
+  seat: number;
+  provenance: string;
+  freshness: string;
+};
+
+function toOfficeState(status: HermesAgentRecord["status"]): OfficeStationView["state"] {
+  switch (status) {
+    case "working":
+      return "Working";
+    case "reviewing":
+      return "Reviewing";
+    case "collaborating":
+      return "Collaborating";
+    case "idle":
+      return "Idle";
+    case "offline":
+      return "Offline";
+    default:
+      return "Unknown";
+  }
+}
