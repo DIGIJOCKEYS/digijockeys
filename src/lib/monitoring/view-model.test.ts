@@ -3,6 +3,7 @@ import {
   buildAgents,
   buildMetrics,
   buildProviders,
+  buildSchedules,
   buildSourceCards,
   buildVpsSummary,
   formatCurrency,
@@ -42,6 +43,19 @@ const bundle: MonitoringSnapshotBundle = {
     source: source("hermes", "connected"),
     data: {
       gateway: { health: "healthy", observed_at: "2026-11-28T03:00:00Z", provenance: null },
+      scheduled_jobs: [
+        {
+          job_id: "job-abc",
+          name: "DJ snapshot persist",
+          schedule: "every 5m",
+          enabled: true,
+          state: "scheduled",
+          next_run_at: "2026-11-28T04:13:00Z",
+          last_run_at: null,
+          last_status: null,
+          profile_id: "default",
+        },
+      ],
       agents: [
         {
           identity: { agent_id: "default", profile_id: "default", display_name: "default", registered: true },
@@ -113,8 +127,8 @@ describe("monitoring view model", () => {
     expect(metrics.find((m) => m.id === "failed-tasks")).toMatchObject({ value: "5", available: true });
     expect(metrics.find((m) => m.id === "token-usage")).toMatchObject({ value: "9.22M", available: true });
     expect(metrics.find((m) => m.id === "estimated-costs")).toMatchObject({ value: "$0.63", available: true });
-    // Scheduled jobs have no collector yet: still unavailable, never a fake zero.
-    expect(metrics.find((m) => m.id === "scheduled-jobs")).toMatchObject({ available: false, value: "Not available" });
+    // Scheduled jobs now come from the cron file, so the fixture's one enabled job is counted.
+    expect(metrics.find((m) => m.id === "scheduled-jobs")).toMatchObject({ value: "1", available: true });
   });
 
   it("sorts providers and maps health without inventing values", () => {
@@ -152,6 +166,61 @@ describe("monitoring view model", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("counts only enabled cron jobs and keeps paused ones visible", () => {
+    const withPaused = structuredClone(bundle);
+    withPaused.hermes.data!.scheduled_jobs = [
+      ...(withPaused.hermes.data!.scheduled_jobs ?? []),
+      {
+        job_id: "job-paused",
+        name: "Paused job",
+        schedule: "every 1h",
+        enabled: false,
+        state: "paused",
+        next_run_at: null,
+        last_run_at: null,
+        last_status: "completed",
+        profile_id: "default",
+      },
+    ];
+
+    // The metric counts enabled work; the list still shows the paused job.
+    expect(buildMetrics(withPaused).find((m) => m.id === "scheduled-jobs")).toMatchObject({ value: "1" });
+    const rows = buildSchedules(withPaused);
+    expect(rows).toHaveLength(2);
+    expect(rows?.[0].enabled).toBe(true);
+    expect(rows?.[1].enabled).toBe(false);
+  });
+
+  it("separates an unread cron source from an empty schedule", () => {
+    // No hermes data at all: unknown, not zero.
+    expect(buildSchedules(null)).toBeNull();
+    expect(buildMetrics(null).find((m) => m.id === "scheduled-jobs")).toMatchObject({
+      available: false,
+      value: "Not available",
+    });
+
+    // Source read, no jobs: a real zero.
+    const empty = structuredClone(bundle);
+    empty.hermes.data!.scheduled_jobs = [];
+    expect(buildSchedules(empty)).toEqual([]);
+    expect(buildMetrics(empty).find((m) => m.id === "scheduled-jobs")).toMatchObject({
+      value: "0",
+      available: true,
+    });
+  });
+
+  it("sorts schedules by enabled state then next run", () => {
+    const jobs = [
+      { job_id: "later", name: "Later", schedule: "every 1h", enabled: true, state: "scheduled", next_run_at: "2026-11-28T09:00:00Z", last_run_at: null, last_status: null, profile_id: "default" },
+      { job_id: "sooner", name: "Sooner", schedule: "every 5m", enabled: true, state: "scheduled", next_run_at: "2026-11-28T04:00:00Z", last_run_at: null, last_status: null, profile_id: "default" },
+      { job_id: "paused", name: "Paused", schedule: "every 1d", enabled: false, state: "paused", next_run_at: null, last_run_at: null, last_status: null, profile_id: "default" },
+    ];
+    const fixture = structuredClone(bundle);
+    fixture.hermes.data!.scheduled_jobs = jobs;
+
+    expect(buildSchedules(fixture)?.map((row) => row.id)).toEqual(["sooner", "later", "paused"]);
   });
 
   it("formats numbers without lying about them", () => {

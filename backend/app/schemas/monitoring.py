@@ -127,9 +127,30 @@ class HermesGatewayState(APIModel):
     provenance: DataProvenance | None = None
 
 
+class HermesScheduledJob(APIModel):
+    """A cron job as declared in a profile's ``cron/jobs.json``.
+
+    Only fields the scheduler itself owns are exposed. The prompt and any
+    delivery target are deliberately omitted: they can contain operator
+    instructions and chat identifiers that a read-only dashboard has no
+    business showing.
+    """
+
+    job_id: str = Field(min_length=1, max_length=160)
+    name: str | None = Field(default=None, max_length=200)
+    schedule: str | None = Field(default=None, max_length=120)
+    enabled: bool = True
+    state: str | None = Field(default=None, max_length=40)
+    next_run_at: AwareDatetime | None = None
+    last_run_at: AwareDatetime | None = None
+    last_status: str | None = Field(default=None, max_length=40)
+    profile_id: str | None = Field(default=None, max_length=160)
+
+
 class HermesMonitoringData(APIModel):
     gateway: HermesGatewayState | None = None
     agents: list[HermesAgentRecord] | None = None
+    scheduled_jobs: list[HermesScheduledJob] | None = None
 
 
 class ProviderModelInfo(APIModel):

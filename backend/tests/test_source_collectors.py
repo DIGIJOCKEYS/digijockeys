@@ -7,6 +7,7 @@ live host, so the assertions describe the contract rather than this machine.
 from __future__ import annotations
 
 import asyncio
+import json
 import sqlite3
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -400,3 +401,126 @@ def test_hermes_collector_aggregates_gateway_health_from_every_unit(tmp_path):
     )
 
     assert snapshot.data.gateway.health is ServiceHealth.UNHEALTHY
+
+
+def _write_jobs(profile_dir: Path, jobs: object) -> None:
+    """Write jobs.json in the real on-disk shape: {"jobs": [...], "updated_at": ...}."""
+    cron_dir = profile_dir / "cron"
+    cron_dir.mkdir(parents=True, exist_ok=True)
+    payload = jobs if isinstance(jobs, dict) else {"jobs": jobs, "updated_at": "2026-11-28T00:00:00+00:00"}
+    (cron_dir / "jobs.json").write_text(json.dumps(payload), encoding="utf-8")
+
+
+def test_hermes_collector_reads_declared_cron_jobs(tmp_path):
+    home = build_hermes_home(tmp_path)
+    _write_jobs(
+        home,
+        [
+            {
+                "id": "job-abc",
+                "name": "Nightly snapshot",
+                "schedule": {"kind": "cron", "expr": "0 2 * * *", "display": "0 2 * * *"},
+                "schedule_display": "0 2 * * *",
+                "enabled": True,
+                "state": "scheduled",
+                "next_run_at": "2026-11-28T02:00:00+00:00",
+                "last_run_at": "2026-11-27T02:00:00Z",
+                "last_status": "completed",
+            }
+        ],
+    )
+
+    snapshot = asyncio.run(
+        HermesCollector(hermes_home=home, systemctl=None, configured=True).collect()
+    )
+
+    jobs = snapshot.data.scheduled_jobs
+    assert jobs is not None and len(jobs) == 1
+    job = jobs[0]
+    assert job.job_id == "job-abc"
+    assert job.name == "Nightly snapshot"
+    assert job.schedule == "0 2 * * *"
+    assert job.enabled is True
+    assert job.profile_id == "default"
+    assert job.next_run_at is not None
+    # A trailing Z must be accepted, not silently dropped.
+    assert job.last_run_at is not None and job.last_run_at.tzinfo is not None
+
+
+def test_hermes_collector_keeps_jobs_from_every_profile(tmp_path):
+    home = build_hermes_home(tmp_path)
+    _write_jobs(home, [{"id": "job-default", "schedule_display": "every 5m"}])
+    _write_jobs(
+        home / "profiles" / "marketing-manager",
+        [{"id": "job-marketing", "schedule_display": "every 1h"}],
+    )
+
+    snapshot = asyncio.run(
+        HermesCollector(hermes_home=home, systemctl=None, configured=True).collect()
+    )
+
+    by_id = {job.job_id: job for job in snapshot.data.scheduled_jobs}
+    assert set(by_id) == {"job-default", "job-marketing"}
+    assert by_id["job-marketing"].profile_id == "marketing-manager"
+    assert by_id["job-marketing"].schedule == "every 1h"
+
+
+def test_hermes_collector_reports_no_jobs_when_none_are_declared(tmp_path):
+    home = build_hermes_home(tmp_path)
+
+    snapshot = asyncio.run(
+        HermesCollector(hermes_home=home, systemctl=None, configured=True).collect()
+    )
+
+    # An absent jobs.json is a real zero, never "unknown".
+    assert snapshot.data.scheduled_jobs is None
+    assert snapshot.source.status is SourceState.CONNECTED
+
+
+def test_hermes_collector_skips_malformed_jobs_but_keeps_valid_ones(tmp_path):
+    home = build_hermes_home(tmp_path)
+    _write_jobs(
+        home,
+        [
+            "not-a-dict",
+            {"name": "missing an id"},
+            {"id": "   "},
+            {"id": "job-good", "schedule_display": "every 15m", "enabled": False},
+        ],
+    )
+
+    snapshot = asyncio.run(
+        HermesCollector(hermes_home=home, systemctl=None, configured=True).collect()
+    )
+
+    jobs = snapshot.data.scheduled_jobs
+    assert jobs is not None and len(jobs) == 1
+    assert jobs[0].job_id == "job-good"
+    assert jobs[0].enabled is False
+
+
+def test_hermes_collector_survives_unparseable_jobs_file(tmp_path):
+    home = build_hermes_home(tmp_path)
+    cron_dir = home / "cron"
+    cron_dir.mkdir(parents=True, exist_ok=True)
+    (cron_dir / "jobs.json").write_text("{ this is not json", encoding="utf-8")
+
+    snapshot = asyncio.run(
+        HermesCollector(hermes_home=home, systemctl=None, configured=True).collect()
+    )
+
+    # A corrupt file must not take the agent list down with it.
+    assert snapshot.source.status is SourceState.CONNECTED
+    assert snapshot.data.agents is not None
+    assert snapshot.data.scheduled_jobs is None
+
+
+def test_hermes_collector_ignores_a_jobs_payload_that_is_not_a_list(tmp_path):
+    home = build_hermes_home(tmp_path)
+    _write_jobs(home, {"jobs": "not-a-list"})
+
+    snapshot = asyncio.run(
+        HermesCollector(hermes_home=home, systemctl=None, configured=True).collect()
+    )
+
+    assert snapshot.data.scheduled_jobs is None

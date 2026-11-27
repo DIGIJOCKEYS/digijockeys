@@ -145,6 +145,8 @@ export function buildMetrics(bundle: MonitoringSnapshotBundle | null): MetricCar
   const active = agents?.filter((agent) => agent.status !== "idle" && agent.status !== "offline" && agent.status !== "unknown") ?? null;
   const router = bundle?.ninerouter.data ?? null;
   const errors = router?.errors ?? null;
+  const scheduled = bundle?.hermes.data?.scheduled_jobs ?? null;
+  const enabledJobs = scheduled?.filter((job) => job.enabled) ?? null;
 
   return [
     {
@@ -161,9 +163,13 @@ export function buildMetrics(bundle: MonitoringSnapshotBundle | null): MetricCar
     },
     {
       id: "scheduled-jobs",
-      value: "Not available",
-      available: false,
-      detail: "Cron data is not collected yet",
+      value: enabledJobs ? formatCount(enabledJobs.length) : "Not available",
+      available: enabledJobs !== null,
+      detail: enabledJobs
+        ? enabledJobs.length === 1
+          ? "Enabled cron schedule"
+          : "Enabled cron schedules"
+        : "No cron source connected",
     },
     {
       id: "failed-tasks",
@@ -210,6 +216,38 @@ export function buildActivity(bundle: MonitoringSnapshotBundle | null): Activity
     }))
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
     .slice(0, 6);
+}
+
+export type ScheduleRow = {
+  id: string;
+  name: string;
+  schedule: string;
+  enabled: boolean;
+  nextRunAt: string | null;
+  lastStatus: string | null;
+  profile: string | null;
+};
+
+export function buildSchedules(bundle: MonitoringSnapshotBundle | null): ScheduleRow[] | null {
+  const jobs = bundle?.hermes.data?.scheduled_jobs ?? null;
+  if (!jobs) return null;
+  return jobs
+    .map((job) => ({
+      id: job.job_id,
+      name: job.name ?? job.job_id,
+      schedule: job.schedule ?? "Schedule unavailable",
+      enabled: job.enabled,
+      nextRunAt: job.next_run_at,
+      lastStatus: job.last_status,
+      profile: job.profile_id,
+    }))
+    .sort((a, b) => {
+      // Enabled jobs first, then whichever fires soonest.
+      if (a.enabled !== b.enabled) return a.enabled ? -1 : 1;
+      const left = a.nextRunAt ? Date.parse(a.nextRunAt) : Number.POSITIVE_INFINITY;
+      const right = b.nextRunAt ? Date.parse(b.nextRunAt) : Number.POSITIVE_INFINITY;
+      return left - right;
+    });
 }
 
 export function buildProviders(bundle: MonitoringSnapshotBundle | null): ProviderRow[] | null {

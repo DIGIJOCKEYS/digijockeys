@@ -1,5 +1,11 @@
 .panel { min-height: 100%; }
 .meta { color: var(--text-faint); font-size: 9px; font-weight: 650; }
+.jobList { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.jobRow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.jobRow[data-enabled="false"] { opacity: 0.55; }
+.jobName { overflow: hidden; color: var(--text); font-size: 11px; font-weight: 640; text-overflow: ellipsis; white-space: nowrap; }
+.jobSchedule { color: var(--text-muted); font-family: var(--font-mono, monospace); font-size: 9px; white-space: nowrap; }
+.jobNext { color: var(--text-faint); font-size: 9px; font-weight: 600; white-space: nowrap; }
 .providerStrip { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 10px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
 .providerLabel { color: var(--text-faint); font-size: 8px; font-weight: 720; letter-spacing: 0.1em; }
 .providerValue { color: var(--text); font-size: 10px; font-weight: 650; }

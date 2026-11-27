@@ -143,9 +143,22 @@ export type HermesGatewayState = {
   provenance: DataProvenance | null;
 };
 
+export type HermesScheduledJob = {
+  job_id: string;
+  name: string | null;
+  schedule: string | null;
+  enabled: boolean;
+  state: string | null;
+  next_run_at: string | null;
+  last_run_at: string | null;
+  last_status: string | null;
+  profile_id: string | null;
+};
+
 export type HermesMonitoringData = {
   gateway: HermesGatewayState | null;
   agents: HermesAgentRecord[] | null;
+  scheduled_jobs: HermesScheduledJob[] | null;
 };
 
 export type ProviderHealthRecord = {

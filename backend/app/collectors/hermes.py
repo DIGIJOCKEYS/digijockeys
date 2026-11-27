@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 import sqlite3
 from collections.abc import Iterator
@@ -21,6 +22,7 @@ from app.schemas.monitoring import (
     HermesAgentRecord,
     HermesGatewayState,
     HermesMonitoringData,
+    HermesScheduledJob,
 )
 
 HERMES_HOME = Path.home() / ".hermes"
@@ -28,6 +30,10 @@ HERMES_HOME = Path.home() / ".hermes"
 _QUERY_TIMEOUT_SECONDS = 5.0
 _SYSTEMCTL_TIMEOUT_SECONDS = 3.0
 _MAX_AGENTS = 16
+# A jobs.json is operator-authored config, not user upload: refuse anything that
+# is implausibly large rather than reading it into memory unbounded.
+_MAX_JOBS_FILE_BYTES = 1_000_000
+_MAX_SCHEDULED_JOBS = 100
 
 # A session whose newest message is older than this is not "working" any more.
 ACTIVE_WINDOW = timedelta(minutes=15)
@@ -74,12 +80,14 @@ class HermesCollector(BaseCollector[HermesMonitoringData]):
         profiles = self._discover_profiles()
         agents: list[HermesAgentRecord] = []
         gateway_states: list[ServiceHealth] = []
+        scheduled_jobs: list[HermesScheduledJob] = []
 
         for profile in profiles[:_MAX_AGENTS]:
             state = self._profile_state(profile, now)
             gateway = await self._gateway_health(profile)
             if gateway is not None:
                 gateway_states.append(gateway)
+            scheduled_jobs.extend(self._scheduled_jobs(profile))
             agents.append(
                 HermesAgentRecord(
                     identity=AgentIdentity(
@@ -117,7 +125,42 @@ class HermesCollector(BaseCollector[HermesMonitoringData]):
                 else HermesGatewayState(health=ServiceHealth.NOT_AVAILABLE)
             ),
             agents=agents or None,
+            scheduled_jobs=scheduled_jobs or None,
         )
+
+    # -- cron jobs ---------------------------------------------------------
+
+    def _scheduled_jobs(self, profile: _Profile) -> list[HermesScheduledJob]:
+        """Read a profile's declared cron jobs.
+
+        An absent ``jobs.json`` means the profile has scheduled nothing, which is
+        a real zero — distinct from a file that exists but cannot be parsed, which
+        yields ``None`` upstream so the dashboard shows "unavailable" instead of
+        inventing a count.
+        """
+        jobs_file = profile.directory / "cron" / "jobs.json"
+        try:
+            if not jobs_file.is_file():
+                return []
+            if jobs_file.stat().st_size > _MAX_JOBS_FILE_BYTES:
+                return []
+            with jobs_file.open("r", encoding="utf-8-sig") as handle:
+                payload = json.load(handle)
+        except (OSError, ValueError):
+            return []
+
+        if not isinstance(payload, dict):
+            return []
+        raw_jobs = payload.get("jobs")
+        if not isinstance(raw_jobs, list):
+            return []
+
+        jobs: list[HermesScheduledJob] = []
+        for entry in raw_jobs[:_MAX_SCHEDULED_JOBS]:
+            job = _parse_scheduled_job(entry, profile.name)
+            if job is not None:
+                jobs.append(job)
+        return jobs
 
     # -- discovery ---------------------------------------------------------
 
@@ -289,6 +332,53 @@ class _ProfileState:
         self.model_id = model_id
         self.last_activity_at = last_activity_at
         self.session = session
+
+
+def _parse_scheduled_job(entry: object, profile_id: str) -> HermesScheduledJob | None:
+    """Map one ``jobs.json`` record onto the read-only dashboard shape.
+
+    A malformed record is skipped rather than aborting the whole list: one bad
+    job must not hide the healthy ones beside it.
+    """
+    if not isinstance(entry, dict):
+        return None
+    job_id = entry.get("id")
+    if not isinstance(job_id, str) or not job_id.strip():
+        return None
+
+    schedule = entry.get("schedule_display")
+    if not isinstance(schedule, str):
+        raw = entry.get("schedule")
+        schedule = raw.get("display") if isinstance(raw, dict) else None
+    if not isinstance(schedule, str):
+        schedule = None
+
+    name = entry.get("name")
+    state = entry.get("state")
+    last_status = entry.get("last_status")
+    return HermesScheduledJob(
+        job_id=job_id.strip()[:160],
+        name=name if isinstance(name, str) else None,
+        schedule=schedule,
+        enabled=entry.get("enabled") is not False,
+        state=state if isinstance(state, str) else None,
+        next_run_at=_parse_timestamp(entry.get("next_run_at")),
+        last_run_at=_parse_timestamp(entry.get("last_run_at")),
+        last_status=last_status if isinstance(last_status, str) else None,
+        profile_id=profile_id,
+    )
+
+
+def _parse_timestamp(value: object) -> datetime | None:
+    """Parse an ISO-8601 job timestamp; anything unparseable becomes absent."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        # Python 3.11+ accepts a trailing "Z" directly.
+        parsed = datetime.fromisoformat(value.strip())
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=UTC)
 
 
 def _aggregate_gateway_health(states: list[ServiceHealth]) -> ServiceHealth:

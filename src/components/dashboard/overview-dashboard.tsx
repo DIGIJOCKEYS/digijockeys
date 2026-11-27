@@ -12,6 +12,7 @@ import {
   buildAgents,
   buildMetrics,
   buildProviders,
+  buildSchedules,
   buildSourceCards,
   buildVpsSummary,
   overallFreshness,
@@ -52,6 +53,7 @@ export function OverviewDashboard({
   const agents = buildAgents(bundle);
   const activity = buildActivity(bundle);
   const providers = buildProviders(bundle);
+  const schedules = buildSchedules(bundle);
   const vps = buildVpsSummary(bundle);
 
   const notice =
@@ -122,7 +124,7 @@ export function OverviewDashboard({
         </div>
 
         <div className={`${styles.contentGrid} ${styles.lowerGrid}`}>
-          <Reveal><SchedulePanel providers={providers} /></Reveal>
+          <Reveal><SchedulePanel schedules={schedules} providers={providers} /></Reveal>
           <Reveal delay={0.04}>
             <InfrastructurePanel vps={vps} collectorEnabled={collectorEnabled} supabaseConfigured={supabaseConfigured} />
           </Reveal>
