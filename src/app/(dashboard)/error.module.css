@@ -1,0 +1,9 @@
+.panel { display: grid; min-height: 52vh; align-content: center; justify-items: start; max-width: 610px; margin: 0 auto; padding: 32px 16px; }
+.icon { display: grid; width: 46px; height: 46px; place-items: center; border: 1px solid var(--warning-border); border-radius: 11px; background: var(--warning-soft); color: var(--warning-text); }
+.eyebrow { margin: 17px 0 8px; color: var(--warning-text); font-size: 9px; font-weight: 760; letter-spacing: .13em; }
+.panel h1 { margin: 0; font-size: clamp(23px, 4vw, 32px); letter-spacing: -.04em; }
+.copy { max-width: 480px; margin: 12px 0 0; color: var(--text-muted); font-size: 13px; line-height: 1.65; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 20px; }
+.actions button, .actions a { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--text); font-size: 11px; font-weight: 650; text-decoration: none; cursor: pointer; }
+.actions button:hover, .actions a:hover { border-color: var(--active-border); background: var(--accent-soft); }
+.actions button:focus-visible, .actions a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

@@ -1,0 +1,11 @@
+.page { display: grid; gap: 13px; width: 100%; max-width: 1200px; margin: 0 auto; }
+.eyebrow, .title, .description, .grid span { background: var(--surface-soft); animation: pulse 1.4s ease-in-out infinite alternate; }
+.eyebrow { width: 130px; height: 10px; border-radius: 5px; }
+.title { width: min(430px, 80%); height: 37px; border-radius: 7px; }
+.description { width: min(680px, 95%); height: 15px; border-radius: 7px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 17px; }
+.grid span { min-height: 175px; border: 1px solid var(--border); border-radius: 10px; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+@keyframes pulse { from { opacity: .55; } to { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) { .eyebrow, .title, .description, .grid span { animation: none; } }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .grid span { min-height: 120px; } }

@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:security": "node scripts/check-client-secrets.mjs"
   },
   "keywords": [],
   "author": "",
@@ -41,6 +43,7 @@
     "eslint-config-next": "^16.4.6",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

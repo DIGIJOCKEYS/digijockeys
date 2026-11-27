@@ -43,8 +43,8 @@ a.hudChip:hover { border-color: var(--active-border); background: var(--surface-
 .sceneViewport > canvas:active { cursor: grabbing; }
 .sceneViewport > canvas:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -4px; }
 .sceneTopLabel { position: absolute; z-index: 2; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 7px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px; background: color-mix(in srgb, var(--surface-raised) 90%, transparent); box-shadow: 0 2px 8px rgb(25 42 29 / 9%); color: var(--text-muted); font-size: 8px; font-weight: 740; letter-spacing: .07em; backdrop-filter: blur(9px); }
-.sceneTopLabel > span:not(.liveDot) { color: var(--text-faint); }
-.liveDot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.sceneTopLabel > span:not(.floorMark) { color: var(--text-faint); }
+.floorMark { width: 6px; height: 6px; border: 1px solid var(--text-faint); border-radius: 2px; background: var(--surface-soft); }
 .sceneSelection { position: absolute; z-index: 3; bottom: 13px; left: 13px; display: flex; max-width: min(390px, calc(100% - 26px)); min-height: 50px; align-items: center; gap: 9px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: color-mix(in srgb, var(--surface-raised) 94%, transparent); box-shadow: 0 3px 14px rgb(25 42 29 / 11%); backdrop-filter: blur(10px); }
 .selectionIcon { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border: 1px solid var(--active-border); border-radius: 6px; background: var(--accent-soft); color: var(--accent-strong); }
 .sceneSelection > span:nth-child(2) { display: grid; min-width: 0; gap: 3px; }

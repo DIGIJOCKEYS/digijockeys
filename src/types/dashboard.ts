@@ -1,4 +1,4 @@
-export type MonitoringSourceId = "hermes" | "router" | "vps" | "collector" | "supabase";
+export type MonitoringSourceId = "hermes" | "ninerouter" | "vps" | "collector" | "supabase";
 
 export type MonitoringSource = {
   id: MonitoringSourceId;

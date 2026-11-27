@@ -8,7 +8,7 @@ import styles from "./source-status-grid.module.css";
 
 const sourceIcons: Record<MonitoringSourceId, LucideIcon> = {
   hermes: Activity,
-  router: Network,
+  ninerouter: Network,
   vps: Server,
   collector: Cloud,
   supabase: Database,

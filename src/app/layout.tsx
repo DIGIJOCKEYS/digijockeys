@@ -25,6 +25,19 @@ export const metadata: Metadata = {
     template: "%s · DigiJockeys Office",
   },
   description: "Read-only mission control for verified AI agent and infrastructure operations.",
+  applicationName: "DigiJockeys Office",
+  robots: { index: false, follow: false, noarchive: true },
+  openGraph: {
+    type: "website",
+    siteName: "DigiJockeys Office",
+    title: "DigiJockeys Office — AI Operations Center",
+    description: "Read-only mission control for verified AI agent and infrastructure operations.",
+  },
+  twitter: {
+    card: "summary",
+    title: "DigiJockeys Office — AI Operations Center",
+    description: "Read-only mission control for verified AI agent and infrastructure operations.",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

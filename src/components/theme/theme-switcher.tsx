@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown, Monitor, Moon, Sun } from "lucide-react";
 import { useTheme, type ThemeMode } from "@/components/theme/theme-provider";
 import styles from "./theme-switcher.module.css";
@@ -13,6 +13,7 @@ const themeOptions: Array<{ mode: ThemeMode; label: string; icon: typeof Sun }> 
 
 export function ThemeSwitcher() {
   const { mode, setMode } = useTheme();
+  const menuId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -68,7 +69,7 @@ export function ThemeSwitcher() {
         aria-label={`Color theme: ${selected.label}`}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        aria-controls="theme-menu"
+        aria-controls={menuId}
         onClick={() => setIsOpen((open) => !open)}
         onKeyDown={handleTriggerKeyDown}
       >
@@ -77,7 +78,7 @@ export function ThemeSwitcher() {
         <ChevronDown className={styles.chevron} aria-hidden="true" size={14} />
       </button>
       {isOpen && (
-        <div className={styles.menu} id="theme-menu" role="menu" aria-label="Color theme" onKeyDown={handleMenuKeyDown}>
+        <div className={styles.menu} id={menuId} role="menu" aria-label="Color theme" onKeyDown={handleMenuKeyDown}>
           {themeOptions.map(({ mode: optionMode, label, icon: Icon }) => (
             <button
               className={styles.option}

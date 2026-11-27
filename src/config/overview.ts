@@ -18,7 +18,7 @@ export const monitoringSources: MonitoringSource[] = [
     health: "unknown",
   },
   {
-    id: "router",
+    id: "ninerouter",
     name: "9Router",
     description: "Service health unknown",
     state: "not-connected",

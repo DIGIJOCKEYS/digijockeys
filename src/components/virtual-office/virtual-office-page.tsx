@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { Component, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { ReactNode, RefObject } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
 import { Activity, AlertCircle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, AudioLines, Box, Building2, CalendarClock, Camera, Check, ChevronRight, CircleHelp, ClipboardList, Files, Layers2, Menu, Minus, Monitor, Move, Plus, RotateCcw, Users, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -110,13 +110,24 @@ function DetailCard({ room, stationNumber }: { room: OfficeRoom; stationNumber: 
 }
 
 function OfficePanel({ tab, onTab, floor, selectedRoomId, room, stationNumber, onSelectRoom, onSelectStation, onClose }: { tab: PanelTab; onTab: (tab: PanelTab) => void; floor: OfficeFloor; selectedRoomId: OfficeRoomId; room: OfficeRoom; stationNumber: number | null; onSelectRoom: (roomId: OfficeRoomId) => void; onSelectStation: (station: number) => void; onClose: () => void }) {
+  const tabNames = ["Crew", "Stats", "Activity"] as const;
+  const moveTab = (event: ReactKeyboardEvent<HTMLButtonElement>, current: PanelTab) => {
+    const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    const currentIndex = tabNames.indexOf(current);
+    const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? tabNames.length - 1 : (currentIndex + direction + tabNames.length) % tabNames.length;
+    if (event.key !== "Home" && event.key !== "End" && direction === 0) return;
+    event.preventDefault();
+    onTab(tabNames[nextIndex]);
+    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex]?.focus();
+  };
+
   return <motion.aside className={styles.infoPanel} id="office-info-panel" aria-label="Office information panel" initial={{ opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 14 }} transition={{ duration: 0.18 }}>
     <header className={styles.panelHeader}>
       <div><span className={styles.panelEyebrow}>OFFICE PANEL</span><h2>Operations snapshot</h2></div>
       <button className={styles.iconButton} type="button" onClick={onClose} aria-label="Close office panel"><X aria-hidden="true" size={17} /></button>
     </header>
     <div className={styles.panelTabs} role="tablist" aria-label="Office information">
-      {(["Crew", "Stats", "Activity"] as const).map((item) => <button key={item} role="tab" id={`office-tab-${item.toLowerCase()}`} aria-selected={tab === item} aria-controls="office-panel-content" onClick={() => onTab(item)}>{item}</button>)}
+      {tabNames.map((item) => <button key={item} role="tab" id={`office-tab-${item.toLowerCase()}`} tabIndex={tab === item ? 0 : -1} aria-selected={tab === item} aria-controls="office-panel-content" onClick={() => onTab(item)} onKeyDown={(event) => moveTab(event, item)}>{item}</button>)}
     </div>
     <div className={styles.panelContent} id="office-panel-content" role="tabpanel" aria-labelledby={`office-tab-${tab.toLowerCase()}`}>
       {tab === "Crew" && <>
@@ -307,7 +318,7 @@ export function VirtualOfficePage() {
         <div className={`${styles.sceneViewport} ${view === "2d" ? styles.sceneViewport2d : ""}`} role="group" aria-label={`Interactive floor ${floor} office, ${view} view`}>
           {view === "3d" && canUse3d ? <SceneErrorBoundary onError={use2dFallback}><OfficeSceneCanvas floor={floor} selectedRoomId={currentRoomId} selectedStation={selectedStation} theme={theme} reducedMotion={prefersReducedMotion ?? false} panMode={panMode} controlsRef={controlsRef} onSelectRoom={selectRoom} onSelectStation={selectStation} /></SceneErrorBoundary>
             : <OfficePlan2D floor={floor} selectedRoomId={currentRoomId} selectedStation={selectedStation} onSelectRoom={selectRoom} onSelectStation={selectStation} />}
-          <div className={styles.sceneTopLabel}><span className={styles.liveDot} />FLOOR {floor} <span>·</span> {floor === 1 ? "MAIN OFFICE" : "RESTING FLOOR"}</div>
+          <div className={styles.sceneTopLabel}><span className={styles.floorMark} aria-hidden="true" />FLOOR {floor} <span>·</span> {floor === 1 ? "MAIN OFFICE" : "RESTING FLOOR"}</div>
           <div className={styles.sceneSelection} aria-live="polite">
             <span className={styles.selectionIcon}>{selectedStation === null ? <Building2 aria-hidden="true" size={17} /> : <Monitor aria-hidden="true" size={17} />}</span>
             <span><small>SELECTED</small><strong>{selectedStation === null ? room.name : `Unassigned desk ${String(selectedStation).padStart(2, "0")}`}</strong></span>
