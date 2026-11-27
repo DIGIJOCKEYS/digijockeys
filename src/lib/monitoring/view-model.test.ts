@@ -3,6 +3,7 @@ import {
   buildAgents,
   buildMetrics,
   buildProviders,
+  buildOfficeState,
   buildSchedules,
   buildSourceCards,
   buildVpsSummary,
@@ -231,5 +232,55 @@ describe("monitoring view model", () => {
     expect(formatUptime(3_600)).toBe("1h 0m");
     expect(formatCurrency("0.6315", "USD")).toBe("$0.63");
     expect(formatCurrency("not-a-number", "USD")).toBe("Unavailable");
+  });
+});
+
+describe("buildOfficeState", () => {
+  it("seats only agents the collector actually reported", () => {
+    const office = buildOfficeState(bundle, 6);
+    expect(office).not.toBeNull();
+    expect(office?.agents.map((a) => a.name)).toEqual(["default", "marketing-manager"]);
+    expect(office?.agents[0].station).toBe(1);
+    expect(office?.agents[1].station).toBe(2);
+    expect(office?.deskCount).toBe(6);
+  });
+
+  it("passes verified status through untouched instead of assuming work", () => {
+    const office = buildOfficeState(bundle, 6);
+    // The fixture reports one collaborating agent and one idle agent. If the
+    // builder defaulted anything to "working", this would fail.
+    expect(office?.agents[0].status).toBe("collaborating");
+    expect(office?.agents[1].status).toBe("idle");
+    expect(office?.activeCount).toBe(1);
+    expect(office?.idleCount).toBe(1);
+    expect(office?.unknownCount).toBe(0);
+  });
+
+  it("leaves agents unseated when there are more agents than desks", () => {
+    const office = buildOfficeState(bundle, 1);
+    expect(office?.agents[0].station).toBe(1);
+    expect(office?.agents[1].station).toBeNull();
+  });
+
+  it("returns null when the cron source was never configured", () => {
+    const unconfigured: MonitoringSnapshotBundle = {
+      ...bundle,
+      hermes: { ...bundle.hermes, source: source("hermes", "not_configured"), data: null },
+    };
+    expect(buildOfficeState(unconfigured, 6)).toBeNull();
+  });
+
+  it("reports an empty office as empty, not as unavailable", () => {
+    const empty: MonitoringSnapshotBundle = {
+      ...bundle,
+      hermes: {
+        ...bundle.hermes,
+        data: bundle.hermes.data ? { ...bundle.hermes.data, agents: [] } : null,
+      },
+    };
+    const office = buildOfficeState(empty, 6);
+    expect(office).not.toBeNull();
+    expect(office?.agents).toEqual([]);
+    expect(office?.activeCount).toBe(0);
   });
 });

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SectionLanding } from "@/components/dashboard/section-landing";
-import { VirtualOfficePage } from "@/components/virtual-office/virtual-office-page";
 import { getNavigationItem, primaryNavigation } from "@/config/navigation";
 
 type SectionPageProps = {
@@ -24,6 +23,5 @@ export default async function SectionPage({ params }: SectionPageProps) {
   const { section } = await params;
   const item = getNavigationItem(`/${section}`);
   if (!item || item.href === "/overview") notFound();
-  if (item.href === "/virtual-office") return <VirtualOfficePage />;
   return <SectionLanding item={item} />;
 }

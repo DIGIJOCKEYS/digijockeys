@@ -297,6 +297,78 @@ export function buildVpsSummary(bundle: MonitoringSnapshotBundle | null): VpsSum
   };
 }
 
+export type OfficeAgentState = {
+  id: string;
+  name: string;
+  /** Verified runtime state. Never inferred, never defaulted to "working". */
+  status: HermesAgentRecord["status"];
+  profile: string;
+  registered: boolean;
+  model: string | null;
+  currentTask: string | null;
+  lastActivity: string | null;
+  /** Desk index in `workstationPositions`, or null when the office has no free desk. */
+  station: number | null;
+};
+
+export type OfficeState = {
+  agents: OfficeAgentState[];
+  /** Desks the office actually has, so "unassigned" means a real empty desk. */
+  deskCount: number;
+  gateway: { health: DisplayHealth; observedAt: string | null } | null;
+  schedules: ScheduleRow[] | null;
+  activeCount: number;
+  idleCount: number;
+  unknownCount: number;
+};
+
+/**
+ * Map verified agents onto desks.
+ *
+ * DESIGN.md requires "individual workstation per discovered agent" and "state
+ * must come from verified telemetry". So an agent only gets a desk when the
+ * collector actually reported it, and its status is passed through untouched —
+ * an offline agent stays offline rather than being rendered as quietly idle.
+ */
+export function buildOfficeState(
+  bundle: MonitoringSnapshotBundle | null,
+  deskCount: number,
+): OfficeState | null {
+  const hermes = bundle?.hermes;
+  if (!hermes || hermes.source.status === "not_configured") return null;
+
+  const records = hermes.data?.agents ?? [];
+  const agents: OfficeAgentState[] = records.map((agent, index) => ({
+    id: agent.identity.agent_id,
+    name: agent.identity.display_name,
+    status: agent.status,
+    profile: agent.identity.profile_id,
+    registered: agent.identity.registered,
+    model: agent.model_id,
+    currentTask: agent.current_task,
+    lastActivity: agent.last_activity_at,
+    // First N agents get desks; the rest are still listed, just unseated.
+    station: index < deskCount ? index + 1 : null,
+  }));
+
+  const gateway = hermes.data?.gateway
+    ? {
+        health: toDisplayHealth(hermes.data.gateway.health),
+        observedAt: hermes.data.gateway.observed_at,
+      }
+    : null;
+
+  return {
+    agents,
+    deskCount,
+    gateway,
+    schedules: buildSchedules(bundle),
+    activeCount: agents.filter((a) => a.status === "working" || a.status === "collaborating" || a.status === "reviewing").length,
+    idleCount: agents.filter((a) => a.status === "idle").length,
+    unknownCount: agents.filter((a) => a.status === "unknown" || a.status === "offline").length,
+  };
+}
+
 export function overallFreshness(bundle: MonitoringSnapshotBundle | null): {
   label: string;
   detail: string;

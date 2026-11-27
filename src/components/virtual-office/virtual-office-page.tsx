@@ -5,23 +5,25 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { Component, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
-import { Activity, AlertCircle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, AudioLines, Box, Building2, CalendarClock, Camera, Check, ChevronRight, CircleHelp, ClipboardList, Files, Layers2, Menu, Minus, Monitor, Move, Plus, RotateCcw, Users, X } from "lucide-react";
+import { Activity, AlertCircle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, AudioLines, Box, Building2, CalendarClock, Camera, Check, ChevronRight, CircleHelp, ClipboardList, Clock, Files, Layers2, Menu, Minus, Monitor, Move, Plus, RotateCcw, Users, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { primaryNavigation } from "@/config/navigation";
 import { officeRoomById, roomsByFloor, workstationPositions } from "@/components/virtual-office/rooms";
 import { OfficePlan2D } from "@/components/virtual-office/office-plan-2d";
 import type { OfficeFloor, OfficeRoom, OfficeRoomId } from "@/types/virtual-office";
+import type { OfficeAgentState, OfficeState } from "@/lib/monitoring/view-model";
 import styles from "./virtual-office.module.css";
 
 type SceneProps = {
   floor: OfficeFloor;
   selectedRoomId: OfficeRoomId;
+  selectedStation: number | null;
+  agents: OfficeAgentState[];
   theme: "light" | "dark";
   reducedMotion: boolean;
   panMode: boolean;
   controlsRef: RefObject<OrbitControlsImpl | null>;
-  selectedStation: number | null;
   onSelectRoom: (roomId: OfficeRoomId) => void;
   onSelectStation: (station: number) => void;
 };
@@ -94,22 +96,88 @@ function isEditable(target: EventTarget | null) {
 
 type PanelTab = "Crew" | "Stats" | "Activity";
 
-function EmptyValue() { return <span className={styles.unavailableValue}>Not Available</span>; }
+const STATUS_LABEL: Record<OfficeAgentState["status"], string> = {
+  working: "Working",
+  reviewing: "Reviewing",
+  collaborating: "Collaborating",
+  idle: "Idle",
+  offline: "Offline",
+  unknown: "Unknown",
+};
 
-function DetailCard({ room, stationNumber }: { room: OfficeRoom; stationNumber: number | null }) {
-  const title = stationNumber === null ? room.name : `Unassigned workstation ${String(stationNumber).padStart(2, "0")}`;
-  const copy = stationNumber === null ? room.detail : "This neutral desk is not associated with a registered agent or any monitoring source.";
+const STATUS_TONE: Record<OfficeAgentState["status"], string> = {
+  working: styles.toneActive,
+  collaborating: styles.toneActive,
+  reviewing: styles.toneActive,
+  idle: styles.toneIdle,
+  offline: styles.toneOffline,
+  unknown: styles.toneUnknown,
+};
+
+function relativeTime(value: string | null): string | null {
+  if (!value) return null;
+  const ms = Date.parse(value);
+  if (!Number.isFinite(ms)) return null;
+  const seconds = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  if (seconds < 60) return `${seconds}s ago`;
+  if (seconds < 3600) return `${Math.round(seconds / 60)}m ago`;
+  if (seconds < 86400) return `${Math.round(seconds / 3600)}h ago`;
+  return `${Math.round(seconds / 86400)}d ago`;
+}
+
+function formatScheduleTime(value: string | null): string | null {
+  if (!value) return null;
+  const ms = Date.parse(value);
+  if (!Number.isFinite(ms)) return null;
+  return new Date(ms).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
+function EmptyValue({ label = "Not available" }: { label?: string }) {
+  return <span className={styles.unavailableValue}>{label}</span>;
+}
+
+function AgentDetail({ agent, stationNumber }: { agent: OfficeAgentState; stationNumber: number | null }) {
   return <section className={styles.detailCard} aria-labelledby="selected-detail-title">
-    <div className={styles.detailHeading}><Building2 aria-hidden="true" size={15} /><span>SELECTED AREA</span></div>
-    <h3 id="selected-detail-title">{title}</h3>
-    <p className={styles.detailPurpose}>{stationNumber === null ? room.purpose : "Unassigned workstation"}</p>
-    <p>{copy}</p>
-    <div className={styles.detailSource}><span className={styles.statusDot} /> Monitoring source <strong>Not Connected</strong></div>
-    <small>State, task, model and freshness are unavailable.</small>
+    <div className={styles.detailHeading}><Monitor aria-hidden="true" size={15} /><span>SELECTED DESK</span></div>
+    <h3 id="selected-detail-title">{agent.name}</h3>
+    <p className={styles.detailPurpose}>
+      <span className={`${styles.statusBadge} ${STATUS_TONE[agent.status]}`}>{STATUS_LABEL[agent.status]}</span>
+      {stationNumber !== null && <span className={styles.detailMeta}>Desk {String(stationNumber).padStart(2, "0")}</span>}
+    </p>
+    <dl className={styles.detailList}>
+      <div><dt>Profile</dt><dd>{agent.profile}</dd></div>
+      <div><dt>Registered</dt><dd>{agent.registered ? "Yes" : "No"}</dd></div>
+      <div><dt>Model</dt><dd>{agent.model ?? <EmptyValue />}</dd></div>
+      <div><dt>Current task</dt><dd>{agent.currentTask ?? <EmptyValue label="No task reported" />}</dd></div>
+      <div><dt>Last activity</dt><dd>{relativeTime(agent.lastActivity) ?? <EmptyValue label="Never reported" />}</dd></div>
+    </dl>
+    <p className={styles.detailSource}><span className={styles.statusDot} /> Reported by the Hermes collector</p>
   </section>;
 }
 
-function OfficePanel({ tab, onTab, floor, selectedRoomId, room, stationNumber, onSelectRoom, onSelectStation, onClose }: { tab: PanelTab; onTab: (tab: PanelTab) => void; floor: OfficeFloor; selectedRoomId: OfficeRoomId; room: OfficeRoom; stationNumber: number | null; onSelectRoom: (roomId: OfficeRoomId) => void; onSelectStation: (station: number) => void; onClose: () => void }) {
+function RoomDetail({ room }: { room: OfficeRoom }) {
+  return <section className={styles.detailCard} aria-labelledby="selected-detail-title">
+    <div className={styles.detailHeading}><Building2 aria-hidden="true" size={15} /><span>SELECTED AREA</span></div>
+    <h3 id="selected-detail-title">{room.name}</h3>
+    <p className={styles.detailPurpose}>{room.purpose}</p>
+    <p>{room.detail}</p>
+  </section>;
+}
+
+function DeskDetail({ stationNumber, deskCount }: { stationNumber: number; deskCount: number }) {
+  return <section className={styles.detailCard} aria-labelledby="selected-detail-title">
+    <div className={styles.detailHeading}><Monitor aria-hidden="true" size={15} /><span>SELECTED DESK</span></div>
+    <h3 id="selected-detail-title">Workstation {String(stationNumber).padStart(2, "0")}</h3>
+    <p className={styles.detailPurpose}>Empty desk</p>
+    <p>No agent is seated here. The collector reported {deskCount} desks and fewer agents than desks.</p>
+  </section>;
+}
+
+function OfficePanel({ tab, onTab, floor, selectedRoomId, room, stationNumber, office, onSelectRoom, onSelectStation, onClose }: {
+  tab: PanelTab; onTab: (tab: PanelTab) => void; floor: OfficeFloor; selectedRoomId: OfficeRoomId;
+  room: OfficeRoom; stationNumber: number | null; office: OfficeState | null;
+  onSelectRoom: (roomId: OfficeRoomId) => void; onSelectStation: (station: number) => void; onClose: () => void;
+}) {
   const tabNames = ["Crew", "Stats", "Activity"] as const;
   const moveTab = (event: ReactKeyboardEvent<HTMLButtonElement>, current: PanelTab) => {
     const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
@@ -120,6 +188,8 @@ function OfficePanel({ tab, onTab, floor, selectedRoomId, room, stationNumber, o
     onTab(tabNames[nextIndex]);
     event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex]?.focus();
   };
+
+  const selectedAgent = stationNumber === null ? null : office?.agents.find((agent) => agent.station === stationNumber) ?? null;
 
   return <motion.aside className={styles.infoPanel} id="office-info-panel" aria-label="Office information panel" initial={{ opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 14 }} transition={{ duration: 0.18 }}>
     <header className={styles.panelHeader}>
@@ -132,27 +202,48 @@ function OfficePanel({ tab, onTab, floor, selectedRoomId, room, stationNumber, o
     <div className={styles.panelContent} id="office-panel-content" role="tabpanel" aria-labelledby={`office-tab-${tab.toLowerCase()}`}>
       {tab === "Crew" && <>
         <div className={styles.crewSummary}>
-          <div><Users aria-hidden="true" size={16} /><span>Registered agents</span><strong><EmptyValue /></strong></div>
-          <div><Activity aria-hidden="true" size={16} /><span>Verified active</span><strong><EmptyValue /></strong></div>
-          <div><CircleHelp aria-hidden="true" size={16} /><span>Unknown state</span><strong><EmptyValue /></strong></div>
+          <div><Users aria-hidden="true" size={16} /><span>Registered agents</span><strong>{office ? office.agents.length : <EmptyValue />}</strong></div>
+          <div><Activity aria-hidden="true" size={16} /><span>Verified active</span><strong>{office ? office.activeCount : <EmptyValue />}</strong></div>
+          <div><CircleHelp aria-hidden="true" size={16} /><span>Idle or offline</span><strong>{office ? office.idleCount + office.unknownCount : <EmptyValue />}</strong></div>
         </div>
-        <div className={styles.panelSectionLabel}>UNASSIGNED STATIONS <span>{workstationPositions.length} desks</span></div>
-        <div className={styles.stationRows}>{workstationPositions.map((_, index) => <button type="button" key={index} aria-pressed={stationNumber === index + 1} className={stationNumber === index + 1 ? styles.stationRowSelected : ""} onClick={() => onSelectStation(index + 1)}><span className={styles.stationGlyph}><Monitor aria-hidden="true" size={16} /></span><span><strong>Desk {String(index + 1).padStart(2, "0")}</strong><small>Unassigned · no agent data</small></span><ChevronRight aria-hidden="true" size={14} /></button>)}</div>
+
+        <div className={styles.panelSectionLabel}>CREW <span>{office ? `${office.agents.length} reported` : "unavailable"}</span></div>
+        {office && office.agents.length > 0
+          ? <div className={styles.stationRows}>{office.agents.map((agent) => <button type="button" key={agent.id} aria-pressed={stationNumber === agent.station && agent.station !== null} className={stationNumber === agent.station && agent.station !== null ? styles.stationRowSelected : ""} onClick={() => agent.station !== null && onSelectStation(agent.station)} disabled={agent.station === null}><span className={styles.stationGlyph}><Monitor aria-hidden="true" size={16} /></span><span><strong>{agent.name}</strong><small>{STATUS_LABEL[agent.status]} · {agent.station === null ? "no free desk" : `Desk ${String(agent.station).padStart(2, "0")}`}</small></span><ChevronRight aria-hidden="true" size={14} /></button>)}</div>
+          : <p className={styles.panelNotice}><AlertCircle aria-hidden="true" size={15} /> {office ? "The collector reported no agents." : "The Hermes collector has not reported yet."}</p>}
+
         <div className={styles.panelSectionLabel}>ROOMS · FLOOR {floor}</div>
         <div className={styles.roomRows}>{roomsByFloor[floor].map((item) => <button type="button" key={item.id} aria-pressed={selectedRoomId === item.id && stationNumber === null} className={selectedRoomId === item.id && stationNumber === null ? styles.roomRowSelected : ""} onClick={() => onSelectRoom(item.id)}><Building2 aria-hidden="true" size={14} /><span>{item.name}</span><ChevronRight aria-hidden="true" size={13} /></button>)}</div>
       </>}
+
       {tab === "Stats" && <>
         <div className={styles.panelSectionLabel}>SOURCE SUMMARY</div>
-        <div className={styles.statsRows}>{[["Agent runtime", "Hermes profiles"], ["Hermes gateway", "Gateway source"], ["9Router service", "9Router health"], ["Tasks", "Task source"], ["Schedules", "Schedule source"], ["Token usage", "Usage source"], ["Infrastructure", "VPS source"]].map(([label, source]) => <div key={label}><span>{label}<small>{source}</small></span><EmptyValue /></div>)}</div>
-        <p className={styles.panelNotice}><AlertCircle aria-hidden="true" size={15} /> Stats will appear after a verified monitoring source is connected.</p>
+        <div className={styles.statsRows}>
+          <div><span>Agents reported<small>Hermes profiles</small></span><strong>{office ? office.agents.length : <EmptyValue />}</strong></div>
+          <div><span>Active<small>Verified telemetry</small></span><strong>{office ? office.activeCount : <EmptyValue />}</strong></div>
+          <div><span>Idle<small>Verified telemetry</small></span><strong>{office ? office.idleCount : <EmptyValue />}</strong></div>
+          <div><span>Offline or unknown<small>Verified telemetry</small></span><strong>{office ? office.unknownCount : <EmptyValue />}</strong></div>
+          <div><span>Gateway<small>Hermes gateway</small></span><strong>{office?.gateway ? office.gateway.health : <EmptyValue />}</strong></div>
+          <div><span>Scheduled jobs<small>Schedule source</small></span><strong>{office?.schedules ? office.schedules.length : <EmptyValue />}</strong></div>
+        </div>
+        {!office && <p className={styles.panelNotice}><AlertCircle aria-hidden="true" size={15} /> Stats appear after the Hermes collector reports.</p>}
       </>}
-      {tab === "Activity" && <div className={styles.panelEmpty}>
-        <span className={styles.emptyIcon}><Activity aria-hidden="true" size={20} /></span>
-        <h3>No activity available</h3>
-        <p>Verified session and activity records will appear here after the monitoring source is connected. No events are being synthesized.</p>
-        <Link href="/activity">Open Activity <ArrowRight aria-hidden="true" size={14} /></Link>
-      </div>}
-      <DetailCard room={room} stationNumber={stationNumber} />
+
+      {tab === "Activity" && (office?.agents.some((agent) => agent.lastActivity)
+        ? <div className={styles.activityRows}>{office.agents
+            .filter((agent) => agent.lastActivity)
+            .sort((a, b) => Date.parse(b.lastActivity as string) - Date.parse(a.lastActivity as string))
+            .map((agent) => <div key={agent.id}><span className={`${styles.statusBadge} ${STATUS_TONE[agent.status]}`}>{STATUS_LABEL[agent.status]}</span><span><strong>{agent.name}</strong><small>{relativeTime(agent.lastActivity)}</small></span></div>)}</div>
+        : <div className={styles.panelEmpty}>
+            <span className={styles.emptyIcon}><Activity aria-hidden="true" size={20} /></span>
+            <h3>No activity reported</h3>
+            <p>{office ? "No agent has a reported activity timestamp." : "The collector has not reported yet."}</p>
+            <Link href="/activity">Open Activity <ArrowRight aria-hidden="true" size={14} /></Link>
+          </div>)}
+
+      {selectedAgent ? <AgentDetail agent={selectedAgent} stationNumber={stationNumber} />
+        : stationNumber !== null ? <DeskDetail stationNumber={stationNumber} deskCount={workstationPositions.length} />
+        : <RoomDetail room={room} />}
     </div>
   </motion.aside>;
 }
@@ -164,17 +255,17 @@ function NavDrawer({ onClose, drawerRef }: { onClose: () => void; drawerRef: Ref
       <div className={styles.drawerHeader}><span className={styles.drawerBrand}><AudioLines aria-hidden="true" size={19} /> DigiJockeys</span><button className={styles.iconButton} type="button" onClick={onClose} aria-label="Close office menu"><X aria-hidden="true" size={17} /></button></div>
       <p className={styles.panelEyebrow}>AI OPERATIONS CENTER</p>
       <nav className={styles.drawerLinks} aria-label="Dashboard pages">{primaryNavigation.map(({ href, label, icon: Icon }) => <Link key={href} href={href} onClick={onClose}><Icon aria-hidden="true" size={17} /><span>{label}</span>{href === "/virtual-office" && <Check aria-hidden="true" size={14} />}</Link>)}</nav>
-      <div className={styles.drawerReadOnly}><AlertCircle aria-hidden="true" size={16} /><span>Read-only office view<br /><small>Monitoring sources are not connected.</small></span></div>
+      <div className={styles.drawerReadOnly}><AlertCircle aria-hidden="true" size={16} /><span>Read-only office view<br /><small>Monitored services cannot be changed here.</small></span></div>
     </motion.aside>
   </>;
 }
 
-function StatusChip({ label, href, icon: Icon }: { label: string; href?: string; icon: LucideIcon }) {
-  const body = <><Icon aria-hidden="true" size={14} /><span>{label}</span><strong>Not Available</strong></>;
+function StatusChip({ label, value, href, icon: Icon, tone }: { label: string; value: string; href?: string; icon: LucideIcon; tone?: string }) {
+  const body = <><Icon aria-hidden="true" size={14} /><span>{label}</span><strong className={tone}>{value}</strong></>;
   return href ? <Link className={styles.hudChip} href={href}>{body}</Link> : <div className={styles.hudChip}>{body}</div>;
 }
 
-export function VirtualOfficePage() {
+export function VirtualOfficePage({ office, signedOut, dataUnavailable }: { office: OfficeState | null; signedOut: boolean; dataUnavailable: boolean }) {
   const prefersReducedMotion = useReducedMotion();
   const [floor, setFloor] = useState<OfficeFloor>(1);
   const [selectedByFloor, setSelectedByFloor] = useState<Record<OfficeFloor, OfficeRoomId>>({ 1: "workspace", 2: "dormitory" });
@@ -199,7 +290,11 @@ export function VirtualOfficePage() {
   const room = officeRoomById[currentRoomId];
   const canUse3d = webglAvailable === true;
   const view = canUse3d ? requestedView : "2d";
+  const agents = office?.agents ?? [];
+  const seated = agents.filter((agent) => agent.station !== null);
   const fallbackReason = webglAvailable === false ? "WebGL is unavailable, so the accessible 2D plan is active." : prefersReducedMotion ? "Reduced motion is enabled; the 2D plan is selected by default. You can switch to 3D when needed." : lowPowerDevice || compactScreen ? "The 2D plan is selected by default for this device. The 3D view remains available." : "";
+
+  const nextSchedule = office?.schedules?.find((job) => job.enabled) ?? null;
 
   const chooseView = useCallback((next: "2d" | "3d") => { setViewPreference(next); storeOfficeView(next); }, []);
   const selectRoom = useCallback((roomId: OfficeRoomId) => {
@@ -271,6 +366,8 @@ export function VirtualOfficePage() {
     controlsRef.current?.reset();
   };
 
+  const gatewayTone = office?.gateway?.health === "healthy" ? styles.toneActive : office?.gateway?.health === "degraded" ? styles.toneIdle : office?.gateway ? styles.toneOffline : undefined;
+
   return <motion.section className={styles.page} aria-labelledby="virtual-office-title" initial={prefersReducedMotion ? false : { opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
     <header className={styles.pageHeader}>
       <div className={styles.titleBlock}>
@@ -278,16 +375,18 @@ export function VirtualOfficePage() {
         <h1 id="virtual-office-title">Virtual Office</h1>
         <p>A read-only spatial view of the operations center.</p>
       </div>
-      <div className={styles.headerStatus}><span className={styles.statusDot} /> Monitoring sources <strong>Not Connected</strong></div>
+      <div className={styles.headerStatus}>
+        <span className={`${styles.statusDot} ${office ? "" : styles.statusDotMuted}`} /> Monitoring sources <strong>{office ? "Connected" : signedOut ? "Sign-in required" : "Unavailable"}</strong>
+      </div>
     </header>
 
     <div className={styles.hud} aria-label="Monitoring summary">
-      <StatusChip label="Crew" icon={Users} href="/agents" />
-      <StatusChip label="Active" icon={Activity} href="/agents" />
-      <StatusChip label="Hermes gateway" icon={AudioLines} href="/agents" />
-      <StatusChip label="Tasks" icon={ClipboardList} href="/tasks" />
-      <StatusChip label="Next schedule" icon={CalendarClock} href="/schedules" />
-      <span className={styles.hudWarning}><AlertCircle aria-hidden="true" size={14} /> Sources unavailable</span>
+      <StatusChip label="Crew" value={office ? String(office.agents.length) : "—"} icon={Users} href="/agents" />
+      <StatusChip label="Active" value={office ? String(office.activeCount) : "—"} icon={Activity} href="/agents" tone={office && office.activeCount > 0 ? styles.toneActive : undefined} />
+      <StatusChip label="Hermes gateway" value={office?.gateway ? office.gateway.health : "—"} icon={AudioLines} href="/agents" tone={gatewayTone} />
+      <StatusChip label="Seated" value={office ? `${seated.length}/${office.deskCount}` : "—"} icon={Monitor} />
+      <StatusChip label="Next schedule" value={nextSchedule ? (formatScheduleTime(nextSchedule.nextRunAt) ?? nextSchedule.schedule) : office?.schedules ? "None" : "—"} icon={CalendarClock} href="/schedules" />
+      {!office && <span className={styles.hudWarning}><AlertCircle aria-hidden="true" size={14} /> {signedOut ? "Sign in to load data" : dataUnavailable ? "Collector has not reported" : "Sources unavailable"}</span>}
     </div>
 
     <section className={styles.officeCard} aria-label="Interactive virtual office">
@@ -316,12 +415,12 @@ export function VirtualOfficePage() {
 
       <div className={styles.sceneWrap}>
         <div className={`${styles.sceneViewport} ${view === "2d" ? styles.sceneViewport2d : ""}`} role="group" aria-label={`Interactive floor ${floor} office, ${view} view`}>
-          {view === "3d" && canUse3d ? <SceneErrorBoundary onError={use2dFallback}><OfficeSceneCanvas floor={floor} selectedRoomId={currentRoomId} selectedStation={selectedStation} theme={theme} reducedMotion={prefersReducedMotion ?? false} panMode={panMode} controlsRef={controlsRef} onSelectRoom={selectRoom} onSelectStation={selectStation} /></SceneErrorBoundary>
-            : <OfficePlan2D floor={floor} selectedRoomId={currentRoomId} selectedStation={selectedStation} onSelectRoom={selectRoom} onSelectStation={selectStation} />}
+          {view === "3d" && canUse3d ? <SceneErrorBoundary onError={use2dFallback}><OfficeSceneCanvas floor={floor} selectedRoomId={currentRoomId} selectedStation={selectedStation} agents={agents} theme={theme} reducedMotion={prefersReducedMotion ?? false} panMode={panMode} controlsRef={controlsRef} onSelectRoom={selectRoom} onSelectStation={selectStation} /></SceneErrorBoundary>
+            : <OfficePlan2D floor={floor} selectedRoomId={currentRoomId} selectedStation={selectedStation} agents={agents} onSelectRoom={selectRoom} onSelectStation={selectStation} />}
           <div className={styles.sceneTopLabel}><span className={styles.floorMark} aria-hidden="true" />FLOOR {floor} <span>·</span> {floor === 1 ? "MAIN OFFICE" : "RESTING FLOOR"}</div>
           <div className={styles.sceneSelection} aria-live="polite">
             <span className={styles.selectionIcon}>{selectedStation === null ? <Building2 aria-hidden="true" size={17} /> : <Monitor aria-hidden="true" size={17} />}</span>
-            <span><small>SELECTED</small><strong>{selectedStation === null ? room.name : `Unassigned desk ${String(selectedStation).padStart(2, "0")}`}</strong></span>
+            <span><small>SELECTED</small><strong>{selectedStation === null ? room.name : (agents.find((agent) => agent.station === selectedStation)?.name ?? `Empty desk ${String(selectedStation).padStart(2, "0")}`)}</strong></span>
             <button type="button" onClick={() => setPanelOpen(true)}>Details <ChevronRight aria-hidden="true" size={13} /></button>
           </div>
           <div className={styles.floorArrows} aria-label="Change office floor">
@@ -330,14 +429,14 @@ export function VirtualOfficePage() {
             <button type="button" aria-label="Next floor" disabled={floor === 2} onClick={() => changeFloor(2)}><ArrowUp aria-hidden="true" size={15} /></button>
           </div>
           {view === "3d" && canUse3d && <p className={styles.cameraHint}><Camera aria-hidden="true" size={13} /> Drag to orbit <span>·</span> right-drag or two fingers to pan <span>·</span> scroll to zoom</p>}
-          {panelOpen && <OfficePanel tab={panelTab} onTab={setPanelTab} floor={floor} selectedRoomId={currentRoomId} room={room} stationNumber={selectedStation} onSelectRoom={selectRoom} onSelectStation={selectStation} onClose={() => { setPanelOpen(false); panelButtonRef.current?.focus(); }} />}
+          {panelOpen && <OfficePanel tab={panelTab} onTab={setPanelTab} floor={floor} selectedRoomId={currentRoomId} room={room} stationNumber={selectedStation} office={office} onSelectRoom={selectRoom} onSelectStation={selectStation} onClose={() => { setPanelOpen(false); panelButtonRef.current?.focus(); }} />}
         </div>
       </div>
       {fallbackReason && <p className={styles.fallbackNote} role="status"><Monitor aria-hidden="true" size={14} />{fallbackReason}</p>}
     </section>
 
     <div className={styles.bottomLinks} aria-label="Office related pages">
-      <span><CircleHelp aria-hidden="true" size={14} /> Data unavailable until sources are connected</span>
+      <span><Clock aria-hidden="true" size={14} /> {office ? `Last reported ${relativeTime(office.gateway?.observedAt ?? null) ?? "just now"}` : "Waiting for the collector"}</span>
       <Link href="/tasks"><ClipboardList aria-hidden="true" size={14} /> Tasks</Link>
       <Link href="/schedules"><CalendarClock aria-hidden="true" size={14} /> Schedules</Link>
       <Link href="/usage-costs"><Files aria-hidden="true" size={14} /> Usage &amp; costs</Link>

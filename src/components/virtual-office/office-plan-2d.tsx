@@ -2,6 +2,7 @@
 
 import { roomsByFloor, workstationPositions } from "@/components/virtual-office/rooms";
 import type { OfficeFloor, OfficeRoomId } from "@/types/virtual-office";
+import type { OfficeAgentState } from "@/lib/monitoring/view-model";
 import type { CSSProperties, KeyboardEvent } from "react";
 import styles from "./virtual-office.module.css";
 
@@ -9,11 +10,29 @@ type OfficePlan2DProps = {
   floor: OfficeFloor;
   selectedRoomId: OfficeRoomId;
   selectedStation: number | null;
+  agents: OfficeAgentState[];
   onSelectRoom: (roomId: OfficeRoomId) => void;
   onSelectStation: (station: number) => void;
 };
 
-export function OfficePlan2D({ floor, selectedRoomId, selectedStation, onSelectRoom, onSelectStation }: OfficePlan2DProps) {
+/** Status is rendered as a label as well as a colour, never colour alone. */
+const STATUS_LABEL: Record<OfficeAgentState["status"], string> = {
+  working: "Working",
+  reviewing: "Reviewing",
+  collaborating: "Collaborating",
+  idle: "Idle",
+  offline: "Offline",
+  unknown: "Unknown",
+};
+
+function statusClass(status: OfficeAgentState["status"]) {
+  if (status === "working" || status === "collaborating" || status === "reviewing") return styles.agentActive;
+  if (status === "idle") return styles.agentIdle;
+  if (status === "offline") return styles.agentOffline;
+  return styles.agentUnknown;
+}
+
+export function OfficePlan2D({ floor, selectedRoomId, selectedStation, agents, onSelectRoom, onSelectStation }: OfficePlan2DProps) {
   const rooms = roomsByFloor[floor];
   const roomColor = (id: OfficeRoomId) => `var(${rooms.find((item) => item.id === id)?.accent ?? "--accent"})`;
   const selectable = (event: KeyboardEvent<SVGGElement>, action: () => void) => {
@@ -58,20 +77,34 @@ export function OfficePlan2D({ floor, selectedRoomId, selectedStation, onSelectR
           {workstationPositions.map(([x, z], index) => {
             const station = index + 1;
             const selected = selectedStation === station;
+            const occupant = agents.find((agent) => agent.station === station) ?? null;
+            const label = occupant
+              ? `${occupant.name}. ${STATUS_LABEL[occupant.status]}. Workstation ${String(station).padStart(2, "0")}. Select desk.`
+              : `Unassigned workstation ${String(station).padStart(2, "0")}`;
             return (
               <g
                 key={station}
                 role="button"
                 tabIndex={0}
-                aria-label={`Unassigned workstation ${String(station).padStart(2, "0")}`}
+                aria-label={label}
                 aria-pressed={selected}
-                className={`${styles.planDesk} ${selected ? styles.planDeskSelected : ""}`}
+                className={`${styles.planDesk} ${selected ? styles.planDeskSelected : ""} ${occupant ? statusClass(occupant.status) : ""}`}
                 onClick={() => onSelectStation(station)}
                 onKeyDown={(event) => selectable(event, () => onSelectStation(station))}
               >
                 <rect x={x - 0.76} y={z - 0.42} width="1.52" height="0.84" rx="0.08" />
                 <rect x={x - 0.23} y={z - 0.34} width="0.46" height="0.26" rx="0.03" className={styles.planMonitor} />
-                <text x={x} y={z + 0.66} textAnchor="middle" className={styles.planDeskLabel}>D{String(station).padStart(2, "0")}</text>
+                {occupant && <>
+                  <circle cx={x} cy={z + 0.5} r="0.2" className={styles.planAgentDot} />
+                  {/* Plate is 2.4 world units wide — the desk pitch is 2.7, so a
+                      longer name would run into its neighbour. textLength keeps
+                      the label inside the plate instead of overflowing. */}
+                  <rect x={x - 1.2} y={z - 1.08} width="2.4" height="0.46" rx="0.1" className={styles.planAgentPlate} />
+                  <text x={x} y={z - 0.76} textAnchor="middle" textLength="2.16" lengthAdjust="spacingAndGlyphs" className={styles.planAgentName}>{occupant.name}</text>
+                </>}
+                <text x={x} y={z + 0.72} textAnchor="middle" className={styles.planDeskLabel}>
+                  {occupant ? STATUS_LABEL[occupant.status] : `D${String(station).padStart(2, "0")}`}
+                </text>
               </g>
             );
           })}

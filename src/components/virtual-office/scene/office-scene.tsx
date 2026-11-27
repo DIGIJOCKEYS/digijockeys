@@ -9,11 +9,13 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { RefObject } from "react";
 import { officeRooms, roomsByFloor, workstationPositions } from "@/components/virtual-office/rooms";
 import type { OfficeFloor, OfficeRoomId } from "@/types/virtual-office";
+import type { OfficeAgentState } from "@/lib/monitoring/view-model";
 
 type OfficeSceneProps = {
   floor: OfficeFloor;
   selectedRoomId: OfficeRoomId;
   selectedStation: number | null;
+  agents: OfficeAgentState[];
   theme: "light" | "dark";
   panMode: boolean;
   controlsRef: RefObject<OrbitControlsImpl | null>;
@@ -83,7 +85,7 @@ function RoomSurface({ id, selected, dark, onSelect }: { id: OfficeRoomId; selec
   </group>;
 }
 
-function Desk({ x, z, station, dark, selected, onSelect }: { x: number; z: number; station: number; dark: boolean; selected: boolean; onSelect: (station: number) => void }) {
+function Desk({ x, z, station, dark, selected, agent, onSelect }: { x: number; z: number; station: number; dark: boolean; selected: boolean; agent: OfficeAgentState | null; onSelect: (station: number) => void }) {
   const p = palette[dark ? "dark" : "light"];
   return <group position={[x, 0, z]} onClick={(event) => { event.stopPropagation(); onSelect(station); }} onPointerOver={() => { document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }}>
     <Block position={[0, 0.68, 0]} scale={[1.6, 0.13, 0.9]} color={selected ? (dark ? "#9fbd98" : "#68886c") : p.woodLight} />
@@ -95,6 +97,34 @@ function Desk({ x, z, station, dark, selected, onSelect }: { x: number; z: numbe
     <Block position={[0, 0.2, 0.83]} scale={[0.7, 0.12, 0.62]} color={p.fabric} />
     <Block position={[0, 0.46, 1.1]} scale={[0.7, 0.53, 0.12]} color={p.fabricLight} />
     {[[-0.25, 0.11, 0.62], [0.25, 0.11, 0.62]].map(([xLeg, yLeg, zLeg]) => <Block key={xLeg} position={[xLeg, yLeg, zLeg]} scale={[0.055, 0.22, 0.055]} color={p.metal} />)}
+    {/* An agent only appears at a desk when the collector reported it. No idle
+        wandering: DESIGN.md forbids animation that implies unverified work. */}
+    {agent && <AgentAvatar agent={agent} dark={dark} />}
+  </group>;
+}
+
+const AGENT_COLOR: Record<OfficeAgentState["status"], { light: string; dark: string }> = {
+  working: { light: "#3f7d4d", dark: "#7fc294" },
+  collaborating: { light: "#3f7d4d", dark: "#7fc294" },
+  reviewing: { light: "#8a6d1f", dark: "#e0c073" },
+  idle: { light: "#77897a", dark: "#9aab9c" },
+  offline: { light: "#9a5c52", dark: "#c98b80" },
+  unknown: { light: "#85918a", dark: "#7d8a80" },
+};
+
+function AgentAvatar({ agent, dark }: { agent: OfficeAgentState; dark: boolean }) {
+  const p = palette[dark ? "dark" : "light"];
+  const tint = AGENT_COLOR[agent.status][dark ? "dark" : "light"];
+  const seated = agent.status === "working" || agent.status === "collaborating" || agent.status === "reviewing";
+  return <group position={[0, 0, 0.72]}>
+    <Round position={[0, 0.62, 0]} scale={[0.2, 0.36, 0.2]} color={tint} />
+    <Round position={[0, 1.03, 0]} scale={[0.19, 0.19, 0.19]} color={p.white} />
+    {/* A raised forearm reads as "at the keyboard"; it is bound to reported
+        status, not a decorative animation loop. */}
+    {seated && <Block position={[0.16, 0.82, -0.14]} scale={[0.075, 0.26, 0.075]} color={tint} />}
+    <Text position={[0, 1.36, 0]} fontSize={0.17} color={dark ? "#e6ece4" : "#283d2f"} anchorX="center" anchorY="middle" maxWidth={1.6} textAlign="center">
+      {agent.name}
+    </Text>
   </group>;
 }
 
@@ -204,7 +234,7 @@ function Cylinder({ position, scale, color }: { position: [number, number, numbe
   return <mesh geometry={cylinder} material={material(color)} position={position} scale={scale} castShadow receiveShadow dispose={null} />;
 }
 
-function GroundFloor({ dark, selectedRoomId, selectedStation, onSelectRoom, onSelectStation }: Omit<OfficeSceneProps, "floor" | "theme" | "controlsRef" | "panMode"> & { dark: boolean }) {
+function GroundFloor({ dark, selectedRoomId, selectedStation, agents, onSelectRoom, onSelectStation }: Omit<OfficeSceneProps, "floor" | "theme" | "controlsRef" | "panMode"> & { dark: boolean }) {
   const p = palette[dark ? "dark" : "light"];
   return <group>
     <Block position={[0, -0.25, 0]} scale={[21.5, 0.5, 12.5]} color={p.tile} />
@@ -228,7 +258,7 @@ function GroundFloor({ dark, selectedRoomId, selectedStation, onSelectRoom, onSe
     <LoungeFurniture dark={dark} />
     <GameFurniture dark={dark} />
     <PantryFurniture dark={dark} />
-    {workstationPositions.map(([x, z], index) => <Desk key={index} x={x} z={z} station={index + 1} dark={dark} selected={selectedStation === index + 1} onSelect={onSelectStation} />)}
+    {workstationPositions.map(([x, z], index) => <Desk key={index} x={x} z={z} station={index + 1} dark={dark} selected={selectedStation === index + 1} agent={agents.find((item) => item.station === index + 1) ?? null} onSelect={onSelectStation} />)}
     <Stairs dark={dark} />
     <Flag dark={dark} />
     <Plant position={[-9.6, 0, 5.05]} dark={dark} scale={0.8} />
@@ -368,7 +398,7 @@ function PanBounds({ controlsRef }: { controlsRef: RefObject<OrbitControlsImpl |
   return null;
 }
 
-function Environment({ floor, dark, selectedRoomId, selectedStation, onSelectRoom, onSelectStation }: Omit<OfficeSceneProps, "theme" | "controlsRef" | "panMode"> & { dark: boolean }) {
+function Environment({ floor, dark, selectedRoomId, selectedStation, agents, onSelectRoom, onSelectStation }: Omit<OfficeSceneProps, "theme" | "controlsRef" | "panMode"> & { dark: boolean }) {
   const p = palette[dark ? "dark" : "light"];
   return <>
     <color attach="background" args={[dark ? "#18221b" : "#e8eee6"]} />
@@ -376,7 +406,7 @@ function Environment({ floor, dark, selectedRoomId, selectedStation, onSelectRoo
     <hemisphereLight args={[dark ? "#c3d4c1" : "#fbfff7", dark ? "#354338" : "#a49f88", dark ? 0.7 : 0.9]} />
     <directionalLight position={[-9, 18, 12]} intensity={dark ? 1.8 : 2.5} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-17} shadow-camera-right={17} shadow-camera-top={15} shadow-camera-bottom={-15} />
     <group visible={floor === 1}>
-      <GroundFloor dark={dark} selectedRoomId={selectedRoomId} selectedStation={selectedStation} onSelectRoom={onSelectRoom} onSelectStation={onSelectStation} />
+      <GroundFloor dark={dark} selectedRoomId={selectedRoomId} selectedStation={selectedStation} agents={agents} onSelectRoom={onSelectRoom} onSelectStation={onSelectStation} />
       <RoomLabels floor={1} dark={dark} />
     </group>
     <group visible={floor === 2}>
@@ -387,7 +417,7 @@ function Environment({ floor, dark, selectedRoomId, selectedStation, onSelectRoo
   </>;
 }
 
-export function OfficeScene({ floor, selectedRoomId, selectedStation, theme, panMode, controlsRef, onSelectRoom, onSelectStation, reducedMotion = false }: OfficeSceneProps & { reducedMotion?: boolean }) {
+export function OfficeScene({ floor, selectedRoomId, selectedStation, agents, theme, panMode, controlsRef, onSelectRoom, onSelectStation, reducedMotion = false }: OfficeSceneProps & { reducedMotion?: boolean }) {
   return <Canvas
     shadows
     dpr={[1, 1.35]}
@@ -398,7 +428,7 @@ export function OfficeScene({ floor, selectedRoomId, selectedStation, theme, pan
   >
     <AdaptiveDpr />
     <AdaptiveEvents />
-    <Environment floor={floor} dark={theme === "dark"} selectedRoomId={selectedRoomId} selectedStation={selectedStation} onSelectRoom={onSelectRoom} onSelectStation={onSelectStation} />
+    <Environment floor={floor} dark={theme === "dark"} selectedRoomId={selectedRoomId} selectedStation={selectedStation} agents={agents} onSelectRoom={onSelectRoom} onSelectStation={onSelectStation} />
     <OrbitControls
       ref={controlsRef}
       makeDefault
