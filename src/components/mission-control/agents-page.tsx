@@ -26,7 +26,9 @@ const STATE_BADGE: Record<OfficeStation["state"], BadgeState> = {
   Working: "healthy",
   Reviewing: "healthy",
   Collaborating: "healthy",
-  Idle: "unknown",
+  // An idle agent is a verified state, not missing data. Rendering it as
+  // "Unknown" made the only idle profile look like a collection failure.
+  Idle: "idle",
   Offline: "unavailable",
   Unknown: "unknown",
 };

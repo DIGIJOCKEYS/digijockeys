@@ -11,7 +11,8 @@ export type BadgeState =
   | "not-configured"
   | "not-connected"
   | "unknown"
-  | "unavailable";
+  | "unavailable"
+  | "idle";
 
 type AvailabilityBadgeProps = {
   state: BadgeState;
@@ -29,6 +30,7 @@ const stateLabels: Record<BadgeState, string> = {
   "not-connected": "Not connected",
   unknown: "Unknown",
   unavailable: "Unavailable",
+  idle: "Idle",
 };
 
 const stateIcons: Record<BadgeState, typeof CircleCheck> = {
@@ -42,6 +44,7 @@ const stateIcons: Record<BadgeState, typeof CircleCheck> = {
   "not-connected": CircleDashed,
   unknown: CircleHelp,
   unavailable: CircleSlash,
+  idle: CircleDashed,
 };
 
 const toneClass: Record<BadgeState, string> = {
@@ -55,6 +58,7 @@ const toneClass: Record<BadgeState, string> = {
   "not-connected": styles.warning,
   unknown: styles.unknown,
   unavailable: styles.unavailable,
+  idle: styles.unknown,
 };
 
 export function AvailabilityBadge({ state, compact = false }: AvailabilityBadgeProps) {
