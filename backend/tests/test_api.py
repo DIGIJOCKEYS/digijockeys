@@ -58,7 +58,14 @@ def test_openapi_docs_and_api_routes_are_available(client):
 
     assert docs.status_code == 200
     assert schema.status_code == 200
-    assert set(schema.json()["paths"]) == {"/api/v1/health", "/api/v1/metadata"}
+    assert set(schema.json()["paths"]) == {
+        "/api/v1/health",
+        "/api/v1/metadata",
+        "/api/v1/monitoring/snapshot",
+        "/api/v1/monitoring/vps",
+        "/api/v1/monitoring/hermes",
+        "/api/v1/monitoring/ninerouter",
+    }
 
 
 def test_not_found_uses_safe_error_envelope(client):

@@ -3,6 +3,8 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Iterator, Mapping
+from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -113,11 +115,36 @@ class CollectorRegistry(Mapping[str, BaseCollector[Any]]):
         return len(self._collectors)
 
 
-def build_collector_registry(timeout_seconds: float) -> CollectorRegistry:
-    """Create isolated source collector instances without connecting to any source."""
+def build_collector_registry(
+    timeout_seconds: float,
+    *,
+    enabled_sources: tuple[str, ...] = (),
+    hermes_home: Path | None = None,
+    hermes_active_window_seconds: float = 900,
+    ninerouter_database_path: Path | None = None,
+    ninerouter_api_url: str = "http://127.0.0.1:20128",
+    ninerouter_window_hours: int = 24,
+) -> CollectorRegistry:
+    """Create isolated source collectors; only listed sources may collect.
+
+    A collector is always registered so its contract stays visible in metadata,
+    but ``configured`` stays false unless its ID appears in ``enabled_sources``.
+    """
+    enabled = set(enabled_sources)
     collectors = (
-        VpsCollector(timeout_seconds=timeout_seconds),
-        HermesCollector(timeout_seconds=timeout_seconds),
-        NineRouterCollector(timeout_seconds=timeout_seconds),
+        VpsCollector(timeout_seconds=timeout_seconds, configured="vps" in enabled),
+        HermesCollector(
+            timeout_seconds=timeout_seconds,
+            hermes_home=hermes_home,
+            active_window=timedelta(seconds=hermes_active_window_seconds),
+            configured="hermes" in enabled,
+        ),
+        NineRouterCollector(
+            timeout_seconds=timeout_seconds,
+            database_path=ninerouter_database_path,
+            api_url=ninerouter_api_url,
+            window_hours=ninerouter_window_hours,
+            configured="ninerouter" in enabled,
+        ),
     )
     return CollectorRegistry(collectors)

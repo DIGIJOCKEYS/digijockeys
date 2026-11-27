@@ -156,13 +156,23 @@ def test_empty_supabase_environment_variables_are_treated_as_unconfigured(monkey
 @pytest.mark.parametrize(
     "values",
     [
-        {"supabase_url": "https://db.example.supabase.co"},
         {"supabase_service_role_key": "server-secret"},
     ],
 )
-def test_partial_supabase_database_configuration_is_rejected(values):
+def test_a_service_role_key_without_a_url_is_rejected(values):
     with pytest.raises(ValidationError):
         Settings(_env_file=None, **values)
+
+
+def test_a_url_without_a_service_role_key_is_auth_only():
+    # Verifying caller tokens needs the URL and the public JWKS, nothing secret.
+    settings = Settings(
+        _env_file=None, supabase_url="https://db.example.supabase.co"
+    )
+
+    assert settings.supabase_url is not None
+    assert settings.supabase_service_role_key is None
+    assert settings.supabase_database_configured is False
 
 
 def test_supabase_url_requires_https_except_loopback():

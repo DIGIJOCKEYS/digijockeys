@@ -8,9 +8,10 @@ import { AudioWaveform, ChevronRight, Menu, ShieldCheck, X } from "lucide-react"
 import { navigationGroups, primaryNavigation, getNavigationItem } from "@/config/navigation";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
+import { SignOutButton } from "@/components/layout/sign-out-button";
 import styles from "./dashboard-shell.module.css";
 
-function Sidebar({ onNavigate }: { onNavigate: () => void }) {
+function Sidebar({ onNavigate, userEmail }: { onNavigate: () => void; userEmail: string | null }) {
   const pathname = usePathname();
 
   return (
@@ -66,13 +67,14 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
             <p className={styles.noteCopy}>Monitored services cannot be changed here.</p>
           </div>
         </div>
+        <SignOutButton email={userEmail} />
         <p className={styles.sidebarFooter}>DIGI JOCKEYS OFFICE <span>·</span> 2026</p>
       </div>
     </>
   );
 }
 
-export function DashboardShell({ children }: Readonly<{ children: ReactNode }>) {
+export function DashboardShell({ children, userEmail = null }: Readonly<{ children: ReactNode; userEmail?: string | null }>) {
   const pathname = usePathname();
   const page = getNavigationItem(pathname);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -138,7 +140,7 @@ export function DashboardShell({ children }: Readonly<{ children: ReactNode }>) 
             aria-label="Workspace navigation"
             tabIndex={mobileOpen ? -1 : undefined}
           >
-            <Sidebar onNavigate={closeMenu} />
+            <Sidebar onNavigate={closeMenu} userEmail={userEmail} />
           </aside>
 
           <div className={styles.mainColumn}>

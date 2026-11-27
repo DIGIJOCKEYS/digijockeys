@@ -5,6 +5,7 @@
 .metricUnit { color: var(--text-faint); font-size: 8px; font-weight: 700; letter-spacing: 0.095em; }
 .label { margin: 14px 0 4px; font-size: 11px; font-weight: 650; }
 .value { margin: 0; color: var(--text-muted); font-size: 17px; font-weight: 620; letter-spacing: -0.035em; }
+.valueMuted { color: var(--text-faint); font-size: 14px; }
 .detail { min-height: 25px; margin: 5px 0 0; color: var(--text-faint); font-size: 9px; line-height: 1.4; }
 .metricBasis { color: var(--text-faint); font-size: 10px; font-weight: 600; }
 

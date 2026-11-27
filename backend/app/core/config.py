@@ -1,13 +1,20 @@
 from __future__ import annotations
 
+import json
 import math
 import re
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import AnyHttpUrl, Field, SecretStr, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import (
+    AnyHttpUrl,
+    Field,
+    SecretStr,
+    field_validator,
+    model_validator,
+)
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
@@ -38,17 +45,49 @@ class Settings(BaseSettings):
     collection_intervals_seconds: dict[str, float] = Field(default_factory=dict)
     freshness_default_threshold_seconds: float = Field(default=300, gt=0, le=86_400)
     freshness_thresholds_seconds: dict[str, float] = Field(default_factory=dict)
+    # Explicit opt-in per source. Nothing is collected unless its ID is listed here,
+    # so a fresh install cannot start reading a host it was not configured for.
+    enabled_collectors: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    hermes_home: Path | None = None
+    ninerouter_database_path: Path | None = None
+    ninerouter_api_url: str = "http://127.0.0.1:20128"
+    ninerouter_window_hours: int = Field(default=24, ge=1, le=720)
+    hermes_active_window_seconds: float = Field(default=900, gt=0, le=86_400)
     supabase_url: AnyHttpUrl | None = None
     supabase_service_role_key: SecretStr | None = None
     supabase_request_timeout_seconds: float = Field(default=5, gt=0, le=60)
     supabase_operation_timeout_seconds: float = Field(default=8, gt=0, le=120)
+    # Private monitoring routes stay closed unless Supabase token verification is
+    # explicitly enabled. Public health/metadata stay open either way.
+    require_supabase_auth: bool = False
+    supabase_jwt_audience: str = "authenticated"
+    supabase_jwt_issuer: str | None = None
+
+    @field_validator("enabled_collectors", mode="before")
+    @classmethod
+    def split_comma_separated_collectors(cls, value: object) -> object:
+        # Accept both the .env-friendly "vps,hermes" and a JSON array, because
+        # NoDecode hands the raw environment string straight to this validator.
+        if isinstance(value, str):
+            text = value.strip()
+            if not text:
+                return []
+            if text.startswith("["):
+                return json.loads(text)
+            return [item.strip() for item in text.split(",") if item.strip()]
+        return value
 
     @model_validator(mode="after")
     def validate_supabase_configuration(self) -> Settings:
-        if (self.supabase_url is None) != (self.supabase_service_role_key is None):
+        # The URL alone is enough to verify caller tokens; writing snapshots needs
+        # the service-role key as well. A key without a URL is always a mistake.
+        if self.supabase_url is None and self.supabase_service_role_key is not None:
             raise ValueError(
-                "Supabase database access requires both DJ_SUPABASE_URL and "
-                "DJ_SUPABASE_SERVICE_ROLE_KEY, or neither."
+                "DJ_SUPABASE_SERVICE_ROLE_KEY requires DJ_SUPABASE_URL."
+            )
+        if self.require_supabase_auth and self.supabase_url is None:
+            raise ValueError(
+                "DJ_REQUIRE_SUPABASE_AUTH needs DJ_SUPABASE_URL to verify tokens."
             )
 
         if self.supabase_url is not None:
@@ -70,6 +109,15 @@ class Settings(BaseSettings):
             raise ValueError(
                 "The collection scheduler requires at least one configured source interval."
             )
+        known_sources = {"vps", "hermes", "ninerouter"}
+        for source_id in self.enabled_collectors:
+            if source_id not in known_sources:
+                raise ValueError("DJ_ENABLED_COLLECTORS contains an unknown source ID.")
+        for source_id in self.collection_intervals_seconds:
+            if source_id not in known_sources:
+                raise ValueError(
+                    "DJ_COLLECTION_INTERVALS_SECONDS contains an unknown source ID."
+                )
         for field_name, values in (
             ("collection_intervals_seconds", self.collection_intervals_seconds),
             ("freshness_thresholds_seconds", self.freshness_thresholds_seconds),

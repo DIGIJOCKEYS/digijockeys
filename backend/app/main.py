@@ -11,6 +11,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import __version__
 from app.api.router import api_router
+from app.api.routes.monitoring import AuthUnavailableError, UnauthenticatedError
 from app.collectors import (
     CollectionOrchestrator,
     CollectionScheduler,
@@ -18,6 +19,7 @@ from app.collectors import (
     SnapshotNormalizer,
     build_collector_registry,
 )
+from app.core.auth import build_token_verifier
 from app.core.config import Settings
 from app.core.logging import configure_logging
 from app.core.security import RequestSafetyMiddleware
@@ -111,9 +113,49 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.state.collection_orchestrator = None
     application.state.collection_scheduler = None
     application.state.collectors = build_collector_registry(
-        settings.collection_timeout_seconds
+        settings.collection_timeout_seconds,
+        enabled_sources=tuple(settings.enabled_collectors),
+        hermes_home=settings.hermes_home,
+        hermes_active_window_seconds=settings.hermes_active_window_seconds,
+        ninerouter_database_path=settings.ninerouter_database_path,
+        ninerouter_api_url=settings.ninerouter_api_url,
+        ninerouter_window_hours=settings.ninerouter_window_hours,
     )
+    application.state.token_verifier = build_token_verifier(settings)
     application.include_router(api_router, prefix=settings.api_base_path)
+
+    @application.exception_handler(UnauthenticatedError)
+    async def unauthenticated_handler(
+        request: Request, _: UnauthenticatedError
+    ) -> JSONResponse:
+        response = ErrorResponse(
+            error=APIError(
+                code="unauthorized",
+                message="A valid Supabase access token is required.",
+            ),
+            request_id=_request_id(request),
+        )
+        return JSONResponse(
+            status_code=401,
+            content=response.model_dump(mode="json"),
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    @application.exception_handler(AuthUnavailableError)
+    async def auth_unavailable_handler(
+        request: Request, _: AuthUnavailableError
+    ) -> JSONResponse:
+        # Closed by default: an unconfigured verifier must never mean "open".
+        response = ErrorResponse(
+            error=APIError(
+                code="auth_not_configured",
+                message="Monitoring data is unavailable until access control is configured.",
+            ),
+            request_id=_request_id(request),
+        )
+        return JSONResponse(
+            status_code=503, content=response.model_dump(mode="json")
+        )
 
     @application.exception_handler(RequestValidationError)
     async def validation_error_handler(

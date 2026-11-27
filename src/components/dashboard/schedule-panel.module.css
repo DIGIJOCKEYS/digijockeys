@@ -1,1 +1,5 @@
 .panel { min-height: 100%; }
+.meta { color: var(--text-faint); font-size: 9px; font-weight: 650; }
+.providerStrip { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 10px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.providerLabel { color: var(--text-faint); font-size: 8px; font-weight: 720; letter-spacing: 0.1em; }
+.providerValue { color: var(--text); font-size: 10px; font-weight: 650; }

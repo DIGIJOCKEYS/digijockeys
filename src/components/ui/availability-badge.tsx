@@ -1,21 +1,66 @@
-import { CircleDashed, CircleHelp } from "lucide-react";
+import { CircleAlert, CircleCheck, CircleDashed, CircleHelp, CircleSlash, TriangleAlert } from "lucide-react";
 import styles from "./availability-badge.module.css";
 
+export type BadgeState =
+  | "healthy"
+  | "connected"
+  | "degraded"
+  | "stale"
+  | "unhealthy"
+  | "error"
+  | "not-configured"
+  | "not-connected"
+  | "unknown"
+  | "unavailable";
+
 type AvailabilityBadgeProps = {
-  state: "not-connected" | "unknown" | "unavailable";
+  state: BadgeState;
   compact?: boolean;
 };
 
-const stateLabels = {
+const stateLabels: Record<BadgeState, string> = {
+  healthy: "Healthy",
+  connected: "Connected",
+  degraded: "Degraded",
+  stale: "Stale",
+  unhealthy: "Unhealthy",
+  error: "Error",
+  "not-configured": "Not configured",
   "not-connected": "Not connected",
   unknown: "Unknown",
   unavailable: "Unavailable",
-} as const;
+};
+
+const stateIcons: Record<BadgeState, typeof CircleCheck> = {
+  healthy: CircleCheck,
+  connected: CircleCheck,
+  degraded: TriangleAlert,
+  stale: TriangleAlert,
+  unhealthy: CircleAlert,
+  error: CircleAlert,
+  "not-configured": CircleSlash,
+  "not-connected": CircleDashed,
+  unknown: CircleHelp,
+  unavailable: CircleSlash,
+};
+
+const toneClass: Record<BadgeState, string> = {
+  healthy: styles.healthy,
+  connected: styles.healthy,
+  degraded: styles.warning,
+  stale: styles.warning,
+  unhealthy: styles.danger,
+  error: styles.danger,
+  "not-configured": styles.unavailable,
+  "not-connected": styles.warning,
+  unknown: styles.unknown,
+  unavailable: styles.unavailable,
+};
 
 export function AvailabilityBadge({ state, compact = false }: AvailabilityBadgeProps) {
-  const Icon = state === "not-connected" ? CircleDashed : CircleHelp;
+  const Icon = stateIcons[state];
   return (
-    <span className={`${styles.badge} ${styles[state]} ${compact ? styles.compact : ""}`}>
+    <span className={`${styles.badge} ${toneClass[state]} ${compact ? styles.compact : ""}`}>
       <Icon aria-hidden="true" size={14} strokeWidth={1.9} />
       <span>{stateLabels[state]}</span>
     </span>

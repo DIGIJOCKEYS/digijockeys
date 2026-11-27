@@ -1,0 +1,9 @@
+.form { display: grid; gap: 14px; }
+.field { display: grid; gap: 6px; }
+.label { color: var(--text-muted); font-size: 10px; font-weight: 680; letter-spacing: 0.04em; text-transform: uppercase; }
+.input { width: 100%; min-height: 40px; padding: 0 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--text); font-size: 13px; }
+.input:focus { border-color: var(--focus-ring); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 18%, transparent); }
+.error { margin: 0; padding: 9px 11px; border: 1px solid color-mix(in srgb, var(--danger) 38%, var(--border)); border-radius: 8px; background: color-mix(in srgb, var(--danger) 10%, var(--surface-raised)); color: var(--danger); font-size: 11px; line-height: 1.45; }
+.submit { min-height: 42px; border: 1px solid var(--accent-strong); border-radius: 8px; background: var(--accent-strong); color: var(--surface-raised); font-size: 12px; font-weight: 700; letter-spacing: 0.01em; cursor: pointer; transition: opacity 120ms ease; }
+.submit:hover:not(:disabled) { opacity: 0.9; }
+.submit:disabled { opacity: 0.6; cursor: progress; }

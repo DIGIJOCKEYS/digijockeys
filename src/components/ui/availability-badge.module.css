@@ -1,5 +1,8 @@
 .badge { display: inline-flex; min-height: 26px; align-items: center; gap: 6px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; color: var(--text-muted); background: var(--surface-soft); font-size: 10px; font-weight: 650; white-space: nowrap; }
 .badge svg { flex: 0 0 auto; }
+.healthy { border-color: color-mix(in srgb, var(--success) 38%, var(--border)); background: color-mix(in srgb, var(--success) 12%, var(--surface-raised)); color: var(--success); }
+.warning { border-color: var(--warning-border); background: var(--warning-soft); color: var(--warning-text); }
+.danger { border-color: color-mix(in srgb, var(--danger) 38%, var(--border)); background: color-mix(in srgb, var(--danger) 12%, var(--surface-raised)); color: var(--danger); }
 .not-connected { border-color: var(--warning-border); background: var(--warning-soft); color: var(--warning-text); }
 .unknown { border-color: var(--border); background: var(--surface-soft); color: var(--text-muted); }
 .unavailable { border-color: var(--border); background: transparent; color: var(--text-faint); }
