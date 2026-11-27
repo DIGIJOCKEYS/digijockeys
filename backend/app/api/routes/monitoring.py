@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, Request
@@ -13,7 +12,7 @@ from app.core.auth import (
     TokenVerificationError,
     VerifiedCaller,
 )
-from app.schemas.common import APIError, APIResponse, MonitoringSnapshot
+from app.schemas.common import APIResponse, MonitoringSnapshot
 from app.schemas.monitoring import (
     HermesMonitoringData,
     NineRouterMonitoringData,

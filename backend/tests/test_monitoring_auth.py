@@ -15,7 +15,11 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 
 from app.api.routes import monitoring
-from app.core.auth import SupabaseTokenVerifier, TokenVerificationError
+from app.core.auth import (
+    AuthConfigurationError,
+    SupabaseTokenVerifier,
+    TokenVerificationError,
+)
 from app.core.config import Settings
 from app.main import create_app
 
@@ -53,7 +57,7 @@ def make_token(
 class StubVerifier(SupabaseTokenVerifier):
     """A verifier that never reaches the network; only the signature is checked."""
 
-    def _client(self):  # noqa: D102 - deliberately bypasses JWKS fetching
+    def _client(self):  # deliberately bypasses JWKS fetching
         class _Key:
             key = _PRIVATE_KEY.public_key()
 
@@ -179,7 +183,7 @@ def test_public_routes_stay_open_without_a_token():
 
 
 def test_verifier_requires_https_and_refuses_an_unknown_issuer():
-    with pytest.raises(Exception):
+    with pytest.raises(AuthConfigurationError):
         SupabaseTokenVerifier(supabase_url="http://insecure.example.com")
 
     verifier = StubVerifier(supabase_url=SUPABASE_URL)
@@ -248,7 +252,7 @@ def test_a_jwks_network_failure_is_reported_as_auth_failure(monkeypatch):
 
 
 def test_auth_settings_require_a_supabase_url():
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         Settings(
             _env_file=None,
             environment="test",
