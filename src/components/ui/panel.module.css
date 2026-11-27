@@ -1,0 +1,6 @@
+.panel { min-width: 0; padding: 19px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-raised); box-shadow: var(--shadow-card); }
+.panelHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+
+@media (max-width: 540px) {
+  .panel { padding: 16px; border-radius: 10px; }
+}

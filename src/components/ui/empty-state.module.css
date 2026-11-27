@@ -1,0 +1,10 @@
+.emptyState { display: flex; min-height: 152px; align-items: center; justify-content: center; gap: 13px; padding: 22px; border: 1px dashed var(--border); border-radius: 8px; background: var(--surface); }
+.iconWrap { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); color: var(--accent-strong); }
+.emptyState h3 { margin: 0; color: var(--text); font-size: 12px; font-weight: 660; }
+.emptyState p { max-width: 330px; margin: 5px 0 0; color: var(--text-muted); font-size: 11px; line-height: 1.55; }
+.compact { min-height: 128px; padding: 16px; }
+
+@media (max-width: 540px) {
+  .emptyState { min-height: 132px; align-items: flex-start; justify-content: flex-start; padding: 18px; }
+  .compact { min-height: 120px; }
+}

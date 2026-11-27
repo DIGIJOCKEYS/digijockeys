@@ -1,0 +1,10 @@
+.panel { min-height: 100%; }
+.shield { flex: 0 0 auto; color: var(--accent-strong); }
+.sourceList { display: grid; }
+.sourceRow { display: flex; min-height: 55px; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+.sourceRow:last-child { border-bottom: 0; }
+.sourceIcon { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--accent-strong); }
+.sourceCopy { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.sourceName { overflow: hidden; color: var(--text); font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.sourceHealth { overflow: hidden; color: var(--text-faint); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.footerNote { margin: 10px 0 0; color: var(--text-faint); font-size: 9px; line-height: 1.5; }
