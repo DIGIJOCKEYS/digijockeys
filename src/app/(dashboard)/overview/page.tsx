@@ -19,7 +19,13 @@ export default async function OverviewPage() {
     supabaseConfigured = false;
   }
 
-  const collectorEnabled = (process.env.DJ_ENABLED_COLLECTORS ?? "").trim().length > 0;
+  // Collector enablement is a backend decision, not a frontend env var: read it
+  // from the snapshot itself so the card cannot disagree with the data next to it.
+  const bundle = view.status === "ok" && view.result?.ok ? view.result.data : undefined;
+  const sources = bundle ? [bundle.vps, bundle.hermes, bundle.ninerouter] : [];
+  const collectorEnabled = sources.some(
+    (source) => source.source.status !== "not_configured",
+  );
 
   return (
     <OverviewDashboard

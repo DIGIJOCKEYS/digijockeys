@@ -74,7 +74,27 @@ function Sidebar({ onNavigate, userEmail }: { onNavigate: () => void; userEmail:
   );
 }
 
-export function DashboardShell({ children, userEmail = null }: Readonly<{ children: ReactNode; userEmail?: string | null }>) {
+export type SourceStatusSummary = {
+  label: string;
+  ariaLabel: string;
+  state: "connected" | "partial" | "disconnected";
+};
+
+const defaultSourceStatus: SourceStatusSummary = {
+  label: "Sources not connected",
+  ariaLabel: "Monitoring sources not connected",
+  state: "disconnected",
+};
+
+export function DashboardShell({
+  children,
+  userEmail = null,
+  sourceStatus = defaultSourceStatus,
+}: Readonly<{
+  children: ReactNode;
+  userEmail?: string | null;
+  sourceStatus?: SourceStatusSummary;
+}>) {
   const pathname = usePathname();
   const page = getNavigationItem(pathname);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -165,10 +185,15 @@ export function DashboardShell({ children, userEmail = null }: Readonly<{ childr
               </div>
 
               <div className={styles.headerActions}>
-                <div className={styles.connectionBadge} role="status" aria-label="Monitoring sources not connected">
-                  <span className={styles.connectionDot} aria-hidden="true" />
-                  <span>Sources not connected</span>
-                </div>
+                <div
+                className={styles.connectionBadge}
+                role="status"
+                aria-label={sourceStatus.ariaLabel}
+                data-state={sourceStatus.state}
+              >
+                <span className={styles.connectionDot} aria-hidden="true" />
+                <span>{sourceStatus.label}</span>
+              </div>
                 <span className={styles.headerDivider} aria-hidden="true" />
                 <ThemeSwitcher />
               </div>
