@@ -252,7 +252,11 @@ function NavDrawer({ onClose, drawerRef }: { onClose: () => void; drawerRef: Ref
   return <>
     <button type="button" className={styles.drawerBackdrop} aria-label="Close office menu" onClick={onClose} />
     <motion.aside className={styles.navDrawer} id="office-nav-drawer" role="dialog" aria-modal="true" aria-label="Office navigation" tabIndex={-1} ref={drawerRef} initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }} transition={{ duration: 0.2 }}>
-      <div className={styles.drawerHeader}><span className={styles.drawerBrand}><AudioLines aria-hidden="true" size={19} /> DigiJockeys</span><button className={styles.iconButton} type="button" onClick={onClose} aria-label="Close office menu"><X aria-hidden="true" size={17} /></button></div>
+      <div className={styles.drawerHeader}><span className={styles.drawerBrand}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/mark.png" alt="" aria-hidden="true" />
+            DigiJockeys
+          </span><button className={styles.iconButton} type="button" onClick={onClose} aria-label="Close office menu"><X aria-hidden="true" size={17} /></button></div>
       <p className={styles.panelEyebrow}>AI OPERATIONS CENTER</p>
       <nav className={styles.drawerLinks} aria-label="Dashboard pages">{primaryNavigation.map(({ href, label, icon: Icon }) => <Link key={href} href={href} onClick={onClose}><Icon aria-hidden="true" size={17} /><span>{label}</span>{href === "/virtual-office" && <Check aria-hidden="true" size={14} />}</Link>)}</nav>
       <div className={styles.drawerReadOnly}><AlertCircle aria-hidden="true" size={16} /><span>Read-only office view<br /><small>Monitored services cannot be changed here.</small></span></div>

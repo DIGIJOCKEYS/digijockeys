@@ -26,12 +26,14 @@ export const metadata: Metadata = {
   },
   description: "Read-only mission control for verified AI agent and infrastructure operations.",
   applicationName: "DigiJockeys Office",
+  metadataBase: new URL("https://digijockeys-office.vercel.app"),
   robots: { index: false, follow: false, noarchive: true },
   openGraph: {
     type: "website",
     siteName: "DigiJockeys Office",
     title: "DigiJockeys Office — AI Operations Center",
     description: "Read-only mission control for verified AI agent and infrastructure operations.",
+    images: [{ url: "/brand/lockup.png", width: 420, height: 569, alt: "DigiJockeys" }],
   },
   twitter: {
     card: "summary",

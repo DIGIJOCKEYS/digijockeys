@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { MotionConfig } from "motion/react";
-import { AudioWaveform, ChevronRight, Menu, ShieldCheck, X } from "lucide-react";
+import { ChevronRight, Menu, ShieldCheck, X } from "lucide-react";
 import { navigationGroups, primaryNavigation, getNavigationItem } from "@/config/navigation";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
@@ -18,7 +18,10 @@ function Sidebar({ onNavigate, userEmail }: { onNavigate: () => void; userEmail:
     <>
       <div className={styles.brandRow}>
         <Link className={styles.brand} href="/overview" onClick={onNavigate}>
-          <span className={styles.brandMark}><AudioWaveform aria-hidden="true" size={22} strokeWidth={1.9} /></span>
+          <span className={styles.brandMark}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/mark.png" alt="" aria-hidden="true" />
+          </span>
           <span className={styles.brandCopy}>
             <span className={styles.brandName}>DigiJockeys</span>
             <span className={styles.brandCaption}>AI Operations Center</span>

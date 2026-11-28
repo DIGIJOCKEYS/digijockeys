@@ -23,8 +23,9 @@ export default async function LoginPage() {
     <main className={styles.page}>
       <div className={styles.card}>
         <div className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true" />
-          <span className={styles.brandName}>DigiJockeys Office</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={styles.lockup} src="/brand/lockup.png" alt="DigiJockeys" />
+          <span className={styles.brandName}>AI Operations Center</span>
         </div>
         <h1 className={styles.title}>Sign in</h1>
         <p className={styles.subtitle}>
