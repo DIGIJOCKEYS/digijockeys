@@ -36,3 +36,5 @@ backend/.ruff_cache/
 backend/.coverage
 backend/htmlcov/
 .vercel
+marketing_drafts/
+download.html
