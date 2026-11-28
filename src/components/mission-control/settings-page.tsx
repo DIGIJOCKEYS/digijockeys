@@ -165,7 +165,9 @@ export function SettingsPage({
       <Panel label="Scheduled jobs">
         <PanelHeader>
           <span className={styles.fileName}>
-            {jobs.length} job{jobs.length === 1 ? "" : "s"}
+            {schedules === null
+              ? "jobs unavailable"
+              : `${jobs.length} job${jobs.length === 1 ? "" : "s"}`}
           </span>
         </PanelHeader>
         <table className={styles.table}>
@@ -186,7 +188,7 @@ export function SettingsPage({
                   <div className={styles.mono}>{job.jobId}</div>
                 </td>
                 <td className={styles.mono}>{job.schedule ?? "—"}</td>
-                <td>{job.enabled ? "yes" : "no"}</td>
+                <td>{job.enabled === null ? "unknown" : job.enabled ? "yes" : "no"}</td>
                 <td className={styles.mono}>{job.deliver ?? "—"}</td>
                 <td>{job.lastStatus ?? "—"}</td>
               </tr>

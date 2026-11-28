@@ -26,6 +26,9 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
+
+from app.core.logging import redact_sensitive_text
 
 logger = logging.getLogger("digijockyes.backend.mission_control")
 
@@ -38,12 +41,37 @@ _MAX_LOG_FILES = 6
 _MAX_LOG_LINES = 200
 _MAX_LOG_BYTES = 512 * 1024
 _MAX_MEMORY_FILE_BYTES = 256 * 1024
+_MAX_MEMORY_FILES = 40
+_MAX_MEMORY_TOTAL_BYTES = 2 * 1024 * 1024
 _MAX_FOLDER_ENTRIES = 300
 _MAX_USAGE_ROWS = 60
 
 # Anything the dashboard echoes back into HTML must not be able to smuggle
 # control characters or enormous strings through a JSON payload.
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def _safe_stat(path: Path) -> os.stat_result | None:
+    """stat() that tolerates a dangling symlink or a file rotating under us."""
+    try:
+        return path.stat()
+    except OSError:
+        return None
+
+
+def _contained(path: Path, root: Path) -> bool:
+    """True when ``path`` really lives under ``root`` after resolving symlinks.
+
+    ``Path.is_file`` follows symlinks, so a symlink planted inside the Hermes
+    home (``logs/agent.log -> /etc/passwd``) would otherwise be read and shipped
+    to the dashboard. Resolve both sides and compare, which also covers ``..``.
+    """
+    try:
+        resolved = path.resolve(strict=True)
+        base = root.resolve(strict=True)
+    except OSError:
+        return False
+    return resolved == base or base in resolved.parents
 
 
 def _text(value: object, *, limit: int = _MAX_TEXT) -> str | None:
@@ -95,7 +123,9 @@ def _iso(value: object) -> str | None:
 @contextmanager
 def _connect(database: Path) -> Iterator[sqlite3.Connection]:
     connection = sqlite3.connect(
-        f"file:{database}?mode=ro",
+        # A path containing `?` or `#` would otherwise inject URI parameters
+        # (`mode=rw`, `immutable=1`). Quote it so it stays a path.
+        f"file:{quote(str(database))}?mode=ro",
         uri=True,
         timeout=_QUERY_TIMEOUT_SECONDS,
         isolation_level=None,
@@ -242,8 +272,12 @@ def _profile_state_dbs(hermes_home: Path) -> list[tuple[str, Path]]:
                 continue
             if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", entry.name):
                 continue
+            # The name is validated but the target was not: `profiles/x -> /tmp`
+            # would publish any SQLite file on the box. Resolve and confine.
+            if not _contained(entry, profiles_root):
+                continue
             candidate = entry / "state.db"
-            if candidate.is_file():
+            if candidate.is_file() and _contained(candidate, profiles_root):
                 pairs.append((entry.name, candidate))
     return pairs
 
@@ -328,14 +362,28 @@ def collect_sessions(state_db: Path, profile_name: str | None = None) -> dict[st
 # -- usage -----------------------------------------------------------------
 
 
-def collect_usage(state_db: Path, profile_name: str | None = None) -> dict[str, Any] | None:
+def collect_usage(
+    state_db: Path,
+    profile_name: str | None = None,
+    *,
+    exclude_session_ids: frozenset[str] | set[str] | None = None,
+) -> dict[str, Any] | None:
     """Aggregate token and cost accounting per model and per session.
 
     ``profile_name`` tags the aggregate so per-agent totals can be summed across
     profiles instead of only ever describing the default one.
+
+    ``exclude_session_ids`` drops sessions already counted from another profile.
+    A profile copied or migrated from a sibling keeps the original session ids;
+    summing both databases would report the same tokens twice. Filtering here is
+    exact, whereas filtering after the pre-aggregated totals are added is not.
     """
     if not state_db.is_file():
         return None
+    excluded = tuple(sorted(exclude_session_ids or ()))
+    placeholders = ",".join("?" * len(excluded))
+    where = f" WHERE id NOT IN ({placeholders})" if excluded else ""
+    usage_where = f" WHERE session_id NOT IN ({placeholders})" if excluded else ""
     try:
         with _connect(state_db) as connection:
             by_model = connection.execute(
@@ -348,30 +396,47 @@ def collect_usage(state_db: Path, profile_name: str | None = None) -> dict[str, 
                 "SUM(estimated_cost_usd) AS estimated_cost_usd, "
                 "SUM(actual_cost_usd) AS actual_cost_usd, "
                 "MAX(last_seen) AS last_seen "
-                "FROM session_model_usage GROUP BY model, billing_provider, billing_mode "
+                "FROM session_model_usage"
+                + usage_where
+                + " GROUP BY model, billing_provider, billing_mode "
                 "ORDER BY input_tokens DESC LIMIT ?",
-                (_MAX_USAGE_ROWS,),
+                (*excluded, _MAX_USAGE_ROWS),
             ).fetchall()
 
             totals = connection.execute(
                 "SELECT COUNT(*) AS sessions, "
-                "COALESCE(SUM(input_tokens),0) AS input_tokens, "
-                "COALESCE(SUM(output_tokens),0) AS output_tokens, "
-                "COALESCE(SUM(cache_read_tokens),0) AS cache_read_tokens, "
-                "COALESCE(SUM(cache_write_tokens),0) AS cache_write_tokens, "
-                "COALESCE(SUM(reasoning_tokens),0) AS reasoning_tokens, "
-                "COALESCE(SUM(estimated_cost_usd),0) AS estimated_cost_usd, "
-                "COALESCE(SUM(actual_cost_usd),0) AS actual_cost_usd, "
-                "COALESCE(SUM(api_call_count),0) AS api_calls "
-                "FROM sessions"
+                # No COALESCE: an all-NULL column means the router never
+                # reported it, and 0 would read as "spent nothing".
+                "SUM(input_tokens) AS input_tokens, "
+                "SUM(output_tokens) AS output_tokens, "
+                "SUM(cache_read_tokens) AS cache_read_tokens, "
+                "SUM(cache_write_tokens) AS cache_write_tokens, "
+                "SUM(reasoning_tokens) AS reasoning_tokens, "
+                "SUM(estimated_cost_usd) AS estimated_cost_usd, "
+                "SUM(actual_cost_usd) AS actual_cost_usd, "
+                "SUM(api_call_count) AS api_calls "
+                f"FROM sessions{where}",
+                excluded,
             ).fetchone()
 
             by_source = connection.execute(
                 "SELECT source, COUNT(*) AS sessions, "
-                "COALESCE(SUM(input_tokens),0) AS input_tokens, "
-                "COALESCE(SUM(output_tokens),0) AS output_tokens "
-                "FROM sessions GROUP BY source ORDER BY sessions DESC"
+                "SUM(input_tokens) AS input_tokens, "
+                "SUM(output_tokens) AS output_tokens "
+                f"FROM sessions{where} GROUP BY source ORDER BY sessions DESC",
+                excluded,
             ).fetchall()
+
+            # Which sessions these totals describe. A profile cloned from
+            # another holds the same ids; without this the merge adds its
+            # tokens a second time and reports double the spend.
+            session_ids = [
+                row["id"]
+                for row in connection.execute(
+                    f"SELECT id FROM sessions{where}", excluded
+                ).fetchall()
+                if isinstance(row["id"], str) and row["id"]
+            ]
     except sqlite3.Error:
         return None
 
@@ -408,6 +473,7 @@ def collect_usage(state_db: Path, profile_name: str | None = None) -> dict[str, 
             }
             for row in by_source
         ],
+        "session_ids": session_ids,
         "totals": {
             "sessions": _int(totals["sessions"]) if totals else None,
             "api_calls": _int(totals["api_calls"]) if totals else None,
@@ -430,8 +496,19 @@ def _merge_sessions(payloads: list[dict[str, Any]]) -> dict[str, Any] | None:
     sessions: list[dict[str, Any]] = []
     messages: list[dict[str, Any]] = []
     truncated = False
+    # A profile copied or migrated from another carries the same session ids.
+    # Concatenating would list the session twice and, in the usage totals, bill
+    # its tokens twice. First occurrence wins — the default profile is read
+    # first, and it is the one the id actually belongs to.
+    seen: set[str] = set()
     for payload in payloads:
-        sessions.extend(payload.get("sessions") or [])
+        for row in payload.get("sessions") or []:
+            key = row.get("id")
+            if isinstance(key, str) and key:
+                if key in seen:
+                    continue
+                seen.add(key)
+            sessions.append(row)
         messages.extend(payload.get("recent_messages") or [])
         truncated = truncated or bool(payload.get("truncated"))
 
@@ -488,7 +565,10 @@ def _merge_usage(payloads: list[dict[str, Any]]) -> dict[str, Any] | None:
                 "cache_write_tokens",
                 "reasoning_tokens",
             ):
-                entry[field] = (entry.get(field) or 0) + (model.get(field) or 0)
+                reported = model.get(field)
+                if reported is None and entry.get(field) is None:
+                    continue
+                entry[field] = (entry.get(field) or 0) + (reported or 0)
             for field in ("estimated_cost_usd", "actual_cost_usd"):
                 if model.get(field) is not None:
                     entry[field] = (entry.get(field) or 0.0) + model[field]
@@ -501,7 +581,12 @@ def _merge_usage(payloads: list[dict[str, Any]]) -> dict[str, Any] | None:
                 key, {"source": key, "sessions": 0, "input_tokens": 0, "output_tokens": 0}
             )
             for field in ("sessions", "input_tokens", "output_tokens"):
-                entry[field] += source.get(field) or 0
+                value = source.get(field)
+                if value is None:
+                    # Unknown must stay unknown; 0 would read as "no spend".
+                    entry[field] = None
+                elif entry[field] is not None:
+                    entry[field] += value
 
         for field, value in (payload.get("totals") or {}).items():
             if field in totals and value is not None:
@@ -528,11 +613,24 @@ def collect_memory(hermes_home: Path) -> dict[str, Any] | None:
     if not memories_dir.is_dir():
         return None
     files: list[dict[str, Any]] = []
+    truncated = False
     try:
-        entries = sorted(memories_dir.glob("*.md"), key=lambda p: p.name)
+        entries = sorted(
+            (p for p in memories_dir.glob("*.md") if _contained(p, memories_dir)),
+            key=lambda p: p.name,
+        )
     except OSError:
         return None
+    # Per-file caps alone leave the payload unbounded: 60 files of 200 KB is a
+    # 12 MB row posted to Supabase every five minutes. Cap the set too.
+    if len(entries) > _MAX_MEMORY_FILES:
+        truncated = True
+        entries = entries[:_MAX_MEMORY_FILES]
+    total_bytes = 0
     for path in entries:
+        if total_bytes >= _MAX_MEMORY_TOTAL_BYTES:
+            truncated = True
+            break
         try:
             size = path.stat().st_size
             if size > _MAX_MEMORY_FILE_BYTES:
@@ -547,18 +645,33 @@ def collect_memory(hermes_home: Path) -> dict[str, Any] | None:
                 continue
             content = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
+            # Unreadable is not absent: record the file so the page can say so
+            # instead of quietly showing a shorter, complete-looking list.
+            files.append(
+                {"name": path.name, "size_bytes": None, "content": None, "truncated": True}
+            )
             continue
+        total_bytes += size
         files.append(
             {
                 "name": path.name,
                 "size_bytes": size,
-                "content": content,
+                # Memory files routinely hold API keys. This content is published
+                # to Supabase and rendered in a browser, so it is redacted first.
+                "content": redact_sensitive_text(content),
                 "truncated": False,
             }
         )
     return {
         "files": files,
-        "total_bytes": sum(f["size_bytes"] for f in files),
+        # None when any member's size is unknown — a partial sum would read as
+        # a complete total.
+        "total_bytes": (
+            None
+            if any(f["size_bytes"] is None for f in files)
+            else sum(f["size_bytes"] for f in files)
+        ),
+        "truncated": truncated,
     }
 
 
@@ -607,8 +720,10 @@ def collect_logs(hermes_home: Path) -> dict[str, Any] | None:
         return None
     try:
         candidates = sorted(
-            (p for p in logs_dir.glob("*.log") if p.is_file()),
-            key=lambda p: p.stat().st_mtime,
+            (p for p in logs_dir.glob("*.log") if p.is_file() and _contained(p, logs_dir)),
+            # stat() can still fail here for a dangling symlink or a file being
+            # rotated; fall back to 0 so one broken file cannot blank the source.
+            key=lambda p: p.stat().st_mtime if _safe_stat(p) else 0,
             reverse=True,
         )[:_MAX_LOG_FILES]
     except OSError:
@@ -631,7 +746,9 @@ def collect_logs(hermes_home: Path) -> dict[str, Any] | None:
                 "name": path.name,
                 "size_bytes": stat.st_size,
                 "modified_at": datetime.fromtimestamp(stat.st_mtime, tz=UTC).isoformat(),
-                "lines": [_CONTROL.sub("", line)[:600] for line in lines],
+                # Every line leaves this host: to Supabase and then to a
+                # browser. A token pasted into a log must not travel with it.
+                "lines": [redact_sensitive_text(_CONTROL.sub("", line))[:600] for line in lines],
             }
         )
     return {"files": files}
@@ -706,11 +823,19 @@ def collect_dashboard_state(hermes_home: Path | None = None) -> dict[str, dict[s
     # database and merge. Everything else is host-level and reads once.
     profile_dbs = _profile_state_dbs(home)
 
-    def _read_profiles(reader) -> list[dict[str, Any]]:
+    def _read_profiles(reader, *, dedupe_sessions: bool = False) -> list[dict[str, Any]]:
         payloads = []
+        # Usage totals arrive pre-aggregated per database, so a session shared by
+        # two profiles can only be excluded while reading the second one.
+        counted: set[str] = set()
         for profile_name, database in profile_dbs:
             try:
-                payload = reader(database, profile_name)
+                if dedupe_sessions:
+                    payload = reader(
+                        database, profile_name, exclude_session_ids=frozenset(counted)
+                    )
+                else:
+                    payload = reader(database, profile_name)
             except Exception:  # noqa: BLE001 - one bad profile must not sink the rest
                 logger.warning(
                     "mission_control_profile_failed",
@@ -719,12 +844,14 @@ def collect_dashboard_state(hermes_home: Path | None = None) -> dict[str, dict[s
                 continue
             if payload is not None:
                 payloads.append(payload)
+                if dedupe_sessions:
+                    counted.update(payload.get("session_ids") or ())
         return payloads
 
     collectors = {
         "tasks": lambda: collect_tasks(home / "kanban.db"),
         "sessions": lambda: _merge_sessions(_read_profiles(collect_sessions)),
-        "usage": lambda: _merge_usage(_read_profiles(collect_usage)),
+        "usage": lambda: _merge_usage(_read_profiles(collect_usage, dedupe_sessions=True)),
         "memory": lambda: collect_memory(home),
         "folders": lambda: collect_folders(home),
         "logs": lambda: collect_logs(home),

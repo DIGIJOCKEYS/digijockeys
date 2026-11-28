@@ -130,14 +130,32 @@ export function buildSourceCards(bundle: MonitoringSnapshotBundle | null): Sourc
     describe("ninerouter", "9Router", bundle?.ninerouter, (data) => {
       const router = data as NineRouterMonitoringData;
       const count = router.requests?.request_count;
-      return count === undefined ? "Service reachable" : `${formatCount(count)} requests · 24h`;
+      if (count === undefined || count === null) return "Service reachable";
+      return `${formatCount(count)} requests · 24h`;
     }),
     describe("vps", "VPS Infrastructure", bundle?.vps, (data) => {
       const vps = data as VpsMonitoringData;
       if (!vps.memory) return "Host reachable";
-      return `${formatPercent(vps.memory.utilization_percent)} memory used`;
+      // Unvalidated payload: a null here used to throw and blank the Overview.
+      const used = vps.memory.utilization_percent;
+      if (typeof used !== "number" || !Number.isFinite(used)) return "Host reachable";
+      return `${formatPercent(used)} memory used`;
     }),
   ];
+}
+
+/**
+ * True only when the router reported a usable amount.
+ *
+ * The block's presence is not evidence of a cost: `{amount: ""}` formatted to
+ * "$0.00" and was flagged available, which reads as a verified zero spend.
+ */
+function hasCostAmount(
+  costs: { amount: string; currency: string } | null | undefined,
+): costs is { amount: string; currency: string } {
+  if (!costs) return false;
+  const amount = Number(costs.amount);
+  return costs.amount.trim() !== "" && Number.isFinite(amount);
 }
 
 export function buildMetrics(bundle: MonitoringSnapshotBundle | null): MetricCard[] {
@@ -179,14 +197,24 @@ export function buildMetrics(bundle: MonitoringSnapshotBundle | null): MetricCar
     },
     {
       id: "token-usage",
-      value: router?.token_usage ? formatTokens(router.token_usage.total_tokens) : "Not available",
-      available: Boolean(router?.token_usage),
-      detail: router?.token_usage ? "Last 24 hours, all providers" : "No token telemetry",
+      value:
+        typeof router?.token_usage?.total_tokens === "number"
+          ? formatTokens(router.token_usage.total_tokens)
+          : "Not available",
+      available: typeof router?.token_usage?.total_tokens === "number",
+      detail:
+        typeof router?.token_usage?.total_tokens === "number"
+          ? "Last 24 hours, all providers"
+          : "No token telemetry",
     },
     {
       id: "estimated-costs",
-      value: router?.costs ? formatCurrency(router.costs.amount, router.costs.currency) : "Not available",
-      available: Boolean(router?.costs),
+      value: hasCostAmount(router?.costs)
+        ? formatCurrency(router!.costs!.amount, router!.costs!.currency)
+        : "Not available",
+      // Presence of the block is not evidence of a cost: an empty amount used to
+      // render "$0.00" as a measurement.
+      available: hasCostAmount(router?.costs),
       detail: router?.costs?.estimated ? "Provider-reported, estimated" : "No verified cost source",
     },
   ];
@@ -384,8 +412,11 @@ export function overallFreshness(bundle: MonitoringSnapshotBundle | null): {
   if (timestamps.length === 0) {
     return { label: "Not available", detail: "No source has reported", state: "unavailable" };
   }
-  const newest = Math.max(...timestamps);
-  const ageSeconds = Math.max(0, Math.round((Date.now() - newest) / 1000));
+  // The stack is only as fresh as its stalest configured source: taking the
+  // newest timestamp labelled everything "Live" while hermes and ninerouter
+  // were hours behind.
+  const oldest = Math.min(...timestamps);
+  const ageSeconds = Math.max(0, Math.round((Date.now() - oldest) / 1000));
   const stale = ageSeconds > 300;
   return {
     label: stale ? "Stale" : "Live",

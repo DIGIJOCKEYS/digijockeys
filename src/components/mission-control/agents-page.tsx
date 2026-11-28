@@ -161,7 +161,15 @@ export function AgentsPage({
           <span className={styles.summaryLabel}>Runtime source</span>
           <strong className={styles.summaryValue}>
             <AvailabilityBadge
-              state={hermesStatus === "connected" ? "connected" : "not-connected"}
+              state={
+                hermesStatus === "connected"
+                  ? "connected"
+                  : hermesStatus === "stale"
+                    ? "stale"
+                    : hermesStatus === "error"
+                      ? "error"
+                      : "unknown"
+              }
               compact
             />
           </strong>
@@ -259,8 +267,10 @@ export function AgentsPage({
                     <dd className={styles.mono}>D{String(selected.seat).padStart(2, "0")}</dd>
                   </div>
                   <div>
-                    <dt>Room</dt>
-                    <dd>{selected.room}</dd>
+                    <dt>Seating</dt>
+                    <dd>
+                      {selected.room === "Lounge" ? "Lounge (roaming)" : "Workspace desk"}
+                    </dd>
                   </div>
                   <div>
                     <dt>Last activity</dt>

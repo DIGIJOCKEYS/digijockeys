@@ -41,9 +41,9 @@ def _write_state(path: Path, *, profile_name: str | None, session_id: str, token
             content TEXT, timestamp REAL
         );
         CREATE TABLE session_model_usage (
-            id INTEGER PRIMARY KEY, model TEXT, billing_provider TEXT,
-            billing_mode TEXT, api_call_count INTEGER, input_tokens INTEGER,
-            output_tokens INTEGER, cache_read_tokens INTEGER,
+            id INTEGER PRIMARY KEY, session_id TEXT, model TEXT,
+            billing_provider TEXT, billing_mode TEXT, api_call_count INTEGER,
+            input_tokens INTEGER, output_tokens INTEGER, cache_read_tokens INTEGER,
             cache_write_tokens INTEGER, reasoning_tokens INTEGER,
             estimated_cost_usd REAL, actual_cost_usd REAL, last_seen REAL
         );
@@ -75,8 +75,23 @@ def _write_state(path: Path, *, profile_name: str | None, session_id: str, token
         ),
     )
     connection.execute(
-        "INSERT INTO session_model_usage VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-        (1, "general-manager", "custom", "subscription", 3, tokens, 100, 0, 0, 0, 0.0, 0.0, 1795700000.0),
+        "INSERT INTO session_model_usage VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            1,
+            session_id,
+            "general-manager",
+            "custom",
+            "subscription",
+            3,
+            tokens,
+            100,
+            0,
+            0,
+            0,
+            0.0,
+            0.0,
+            1795700000.0,
+        ),
     )
     connection.commit()
     connection.close()

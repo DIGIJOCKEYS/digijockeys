@@ -124,8 +124,17 @@ describe("parseLogs and parseSchedules", () => {
     expect(parsed?.jobs[0]).toMatchObject({ jobId: "j1", enabled: false });
   });
 
-  it("treats a missing enabled flag as enabled", () => {
+  it("keeps a missing enabled flag unknown instead of assuming enabled", () => {
+    // `enabled !== false` used to promote a missing flag to true, and the
+    // calendar then drew future runs for a job whose state was never reported.
     const parsed = parseSchedules({ jobs: [{ job_id: "j1" }] });
-    expect(parsed?.jobs[0].enabled).toBe(true);
+    expect(parsed?.jobs[0].enabled).toBeNull();
+  });
+
+  it("keeps an explicit enabled flag as reported", () => {
+    const parsed = parseSchedules({
+      jobs: [{ job_id: "j1", enabled: true }, { job_id: "j2", enabled: false }],
+    });
+    expect(parsed?.jobs.map((job) => job.enabled)).toEqual([true, false]);
   });
 });

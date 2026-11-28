@@ -72,6 +72,10 @@ export function OfficeShell({
   missionControl: MissionControlView | null;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Live scene location per agent. The station's own `room` field is only the
+  // placement hint the layout used, so it says "Lounge" even while the agent is
+  // asleep upstairs; the scene reports where they actually are.
+  const [locations, setLocations] = useState<Record<string, string>>({});
   const [tab, setTab] = useState<Tab>("crew");
 
   const selected = useMemo(
@@ -153,7 +157,9 @@ export function OfficeShell({
         <div className={styles.stage}>
           <Office3D
             stations={stations}
+            selectedId={selectedId}
             onSelect={(station) => setSelectedId(station.id)}
+            onLocations={setLocations}
           />
           {selected && (
             <aside className={styles.detail} aria-live="polite">
@@ -190,8 +196,8 @@ export function OfficeShell({
                   </dd>
                 </div>
                 <div>
-                  <dt>Room</dt>
-                  <dd>{selected.room}</dd>
+                  <dt>Location</dt>
+                  <dd>{locations[selected.id] ?? selected.room}</dd>
                 </div>
               </dl>
               <p className={styles.detailSource}>

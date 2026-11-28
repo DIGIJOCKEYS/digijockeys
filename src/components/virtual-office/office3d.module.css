@@ -4,6 +4,14 @@
    only the three.js lights change. Font sizes stay at 9px minimum to match the
    rest of the dashboard's accessibility floor. */
 
+/* The scene and its controls are siblings: overlaying the floor picker on the
+   canvas covered the trees and the roofline at the top-left of the render. */
+.office3dWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .office3d {
   aspect-ratio: 2.1 / 1;
   background: #15201c;
@@ -61,6 +69,47 @@
   white-space: nowrap;
 }
 
+/* The scene behind a label can be a bright wall or the balcony floor, so the
+   name plate carries its own shadow instead of relying on the render. */
+.agentTag3d .pixelStationName,
+.agentTag3d .badge,
+.agentTag3d .pixelDeskId,
+.agentTag3d .pixelFloorTag {
+  box-shadow: 0 1px 4px rgba(6, 12, 10, 0.85);
+}
+
+.agentTag3d .pixelStationName {
+  border: 1px solid rgba(238, 249, 239, 0.28);
+}
+
+/* A label lifted clear of a neighbouring label no longer sits over its avatar.
+   The stem ties it back down to the head it names, so a stack of labels stays
+   readable as a stack of agents rather than free-floating captions. */
+.agentTag3d::after {
+  border-left: 1px dashed rgba(238, 249, 239, 0.55);
+  content: "";
+  height: var(--label-stem, 0px);
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  top: 100%;
+}
+
+.agentTag3d[data-selected="true"] .pixelStationName {
+  background: #f5bd6d;
+  color: #1b2420;
+}
+
+.agentTag3d[data-selected="true"] .badge {
+  outline: 1px solid #f5bd6d;
+}
+
+/* Clamped to the canvas edge because the agent wandered out of frame: dim it so
+   it does not read as standing in that corner of the room. */
+.agentTag3d[data-offscreen="true"] {
+  opacity: 0.55;
+}
+
 .agentTag3d:focus-visible {
   outline: 2px solid #f5bd6d;
   outline-offset: 3px;
@@ -74,6 +123,29 @@
   align-items: center;
   display: flex;
   gap: 4px;
+}
+
+.pixelDeskId {
+  background: #f5bd6d;
+  border-radius: 2px;
+  color: #1b2420;
+  font: 600 9px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.02em;
+  padding: 2px 4px;
+}
+
+.pixelFloorTag {
+  background: #2a3a34;
+  border-radius: 2px;
+  color: #a9c4b7;
+  font: 600 9px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 2px 4px;
+}
+
+/* The agent is on the other floor: dim the tag so the label still points at
+   where they are without pretending they are in this room. */
+.agentTag3d[data-offfloor="true"] {
+  opacity: 0.6;
 }
 
 .pixelStationName {
@@ -160,14 +232,17 @@
 
 /* -- overlay controls --------------------------------------------------- */
 
+.office3dBar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+}
+
 .office3dFloors {
   display: flex;
-  flex-direction: column;
   gap: 6px;
-  left: 10px;
-  position: absolute;
-  top: 10px;
-  z-index: 2;
 }
 
 .office3dFloors button {
@@ -225,10 +300,6 @@
 .office3dTools {
   display: flex;
   gap: 6px;
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  z-index: 2;
 }
 
 .office3dTools button {

@@ -38,7 +38,8 @@ function absolute(iso: string | null): string {
 }
 
 function jobBadge(job: MissionJob): BadgeState {
-  if (!job.enabled) return "unavailable";
+  if (job.enabled === false) return "unavailable";
+  if (job.enabled === null) return "unknown";
   if (job.lastStatus === "ok") return "healthy";
   if (job.lastStatus === "error") return "error";
   return "unknown";
@@ -83,10 +84,15 @@ export function CalendarPage({
     const map = new Map<string, { job: MissionJob; at: Date }[]>();
 
     for (const job of visibleJobs) {
-      if (!job.enabled) continue;
+      // Only a job known to be enabled gets future runs drawn.
+      if (job.enabled !== true) continue;
       const parsed = parseSchedule(job.schedule);
       if (parsed.kind === "unparsed") continue;
-      for (const at of nextRuns(parsed, start, end, 400)) {
+      // A `*/5` job fires ~8.9k times in a 31-day window. Capping the run list
+      // truncated the month (days past the cap rendered empty) and made the
+      // dense-day counter under-report. Ask for the whole window; the grid
+      // collapses dense days to a count, so this stays cheap.
+      for (const at of nextRuns(parsed, start, end, 20_000)) {
         const key = dayKey(at);
         const list = map.get(key) ?? [];
         list.push({ job, at });
@@ -249,7 +255,7 @@ export function CalendarPage({
             <PanelHeader>
               <span className={styles.note}>
                 {visibleJobs.length} job{visibleJobs.length === 1 ? "" : "s"} ·{" "}
-                {visibleJobs.filter((job) => job.enabled).length} enabled
+                {visibleJobs.filter((job) => job.enabled === true).length} enabled
               </span>
             </PanelHeader>
             <table className={styles.table}>
@@ -284,7 +290,11 @@ export function CalendarPage({
                         <AvailabilityBadge state={jobBadge(job)} compact />
                       </td>
                       <td title={absolute(job.nextRunAt)}>
-                        {job.enabled ? relative(job.nextRunAt) : "paused"}
+                        {job.enabled === true
+                          ? relative(job.nextRunAt)
+                          : job.enabled === false
+                            ? "paused"
+                            : "unknown"}
                       </td>
                       <td title={absolute(job.lastRunAt)}>{relative(job.lastRunAt)}</td>
                       <td>{job.lastStatus ?? "—"}</td>

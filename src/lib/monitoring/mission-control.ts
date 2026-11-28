@@ -44,7 +44,8 @@ export type MissionSession = {
   title: string | null;
   startedAt: string | null;
   endedAt: string | null;
-  open: boolean;
+  /** null when the collector did not report it. */
+  open: boolean | null;
   messageCount: number | null;
   toolCallCount: number | null;
   inputTokens: number | null;
@@ -107,12 +108,19 @@ export type MissionUsage = {
 
 export type MissionMemoryFile = {
   name: string;
-  sizeBytes: number;
+  /** null when the collector did not report a size. */
+  sizeBytes: number | null;
   content: string | null;
   truncated: boolean;
 };
 
-export type MissionMemory = { files: MissionMemoryFile[]; totalBytes: number };
+export type MissionMemory = {
+  files: MissionMemoryFile[];
+  /** null when any file's size is unknown — a partial sum is not a total. */
+  totalBytes: number | null;
+  /** true when the collector capped the file list. */
+  truncated: boolean;
+};
 
 export type MissionFolderGroup = {
   name: string;
@@ -135,7 +143,8 @@ export type MissionJob = {
   jobId: string;
   name: string | null;
   schedule: string | null;
-  enabled: boolean;
+  /** null when the collector did not report it. */
+  enabled: boolean | null;
   state: string | null;
   nextRunAt: string | null;
   lastRunAt: string | null;
@@ -234,7 +243,9 @@ export function parseSessions(payload: unknown): MissionSessions | null {
     title: str(session.title),
     startedAt: str(session.started_at),
     endedAt: str(session.ended_at),
-    open: session.open === true,
+    // null when the collector did not say: rendering a missing flag as "closed"
+    // is a claim about the session the payload never made.
+    open: typeof session.open === "boolean" ? session.open : null,
     messageCount: num(session.message_count),
     toolCallCount: num(session.tool_call_count),
     inputTokens: num(session.input_tokens),
@@ -307,13 +318,19 @@ export function parseMemory(payload: unknown): MissionMemory | null {
   if (!root) return null;
   const files = bagList(root.files).map((file) => ({
     name: str(file.name) ?? "(unnamed)",
-    sizeBytes: num(file.size_bytes) ?? 0,
+    sizeBytes: num(file.size_bytes),
     content: typeof file.content === "string" ? file.content : null,
     truncated: file.truncated === true,
   }));
+  const reportedTotal = num(root.total_bytes);
+  const allSizesKnown = files.every((f) => f.sizeBytes !== null);
   return {
     files,
-    totalBytes: num(root.total_bytes) ?? files.reduce((sum, f) => sum + f.sizeBytes, 0),
+    // A sum over files whose sizes are unknown would read as an exact total.
+    totalBytes:
+      reportedTotal ??
+      (allSizesKnown ? files.reduce((sum, f) => sum + (f.sizeBytes ?? 0), 0) : null),
+    truncated: root.truncated === true,
   };
 }
 
@@ -359,7 +376,9 @@ export function parseSchedules(payload: unknown): MissionSchedules | null {
           jobId,
           name: str(job.name),
           schedule: str(job.schedule),
-          enabled: job.enabled !== false,
+          // Only an explicit `true` means enabled. `!== false` made a missing
+          // flag look enabled, and the calendar then drew future runs for it.
+          enabled: typeof job.enabled === "boolean" ? job.enabled : null,
           state: str(job.state),
           nextRunAt: str(job.next_run_at),
           lastRunAt: str(job.last_run_at),

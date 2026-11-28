@@ -68,11 +68,16 @@ export function MemoryPage({
           <div className={styles.summaryRow}>
             <div className={styles.summaryCard}>
               <span className={styles.summaryLabel}>Files</span>
-              <strong className={styles.summaryValue}>{memory.files.length}</strong>
+              <strong className={styles.summaryValue}>
+                {memory.files.length}
+                {memory.truncated ? "+" : ""}
+              </strong>
             </div>
             <div className={styles.summaryCard}>
               <span className={styles.summaryLabel}>Total size</span>
-              <strong className={styles.summaryValue}>{bytes(memory.totalBytes)}</strong>
+              <strong className={styles.summaryValue}>
+                {memory.totalBytes === null ? "unknown" : bytes(memory.totalBytes)}
+              </strong>
             </div>
             <div className={styles.summaryCard}>
               <span className={styles.summaryLabel}>Collected</span>
@@ -108,12 +113,15 @@ export function MemoryPage({
                   <div className={styles.fileHead}>
                     <span className={styles.fileName}>{file.name}</span>
                     <span className={styles.fileMeta}>
-                      {bytes(file.sizeBytes)}
+                      {file.sizeBytes === null ? "size unknown" : bytes(file.sizeBytes)}
                       {file.truncated ? " · truncated" : ""}
                     </span>
                   </div>
                   <pre className={styles.fileBody}>
-                    {file.content ?? "(empty file)"}
+                    {file.content ??
+                      (file.truncated
+                        ? "(content not published — the file exceeds the collector's size cap)"
+                        : "(empty file)")}
                   </pre>
                   {file.truncated && (
                     <p className={styles.fileMeta}>

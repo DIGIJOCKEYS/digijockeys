@@ -153,7 +153,7 @@ describe("monitoring view model", () => {
     expect(summary?.uptime).toBe("1d 3h");
   });
 
-  it("reports freshness from the newest successful collection", () => {
+  it("reports freshness from the stalest source, not the newest", () => {
     expect(overallFreshness(null).state).toBe("unavailable");
 
     // Pin the clock so the assertion tests the rule, not the wall time.
@@ -167,6 +167,45 @@ describe("monitoring view model", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("does not turn an empty cost amount into a zero spend", () => {
+    const noAmount = structuredClone(bundle);
+    noAmount.ninerouter.data!.costs = {
+      amount: "",
+      currency: "USD",
+      estimated: true,
+      source_note: null,
+    };
+    const card = buildMetrics(noAmount).find((metric) => metric.id === "estimated-costs");
+    // `{amount: ""}` used to format as "$0.00" and be flagged available.
+    expect(card).toMatchObject({ available: false, value: "Not available" });
+  });
+
+  it("does not turn a null token total into zero tokens", () => {
+    const nullTokens = structuredClone(bundle);
+    nullTokens.ninerouter.data!.token_usage = {
+      input_tokens: 0,
+      output_tokens: 0,
+      total_tokens: null,
+    } as never;
+    const card = buildMetrics(nullTokens).find((metric) => metric.id === "token-usage");
+    expect(card).toMatchObject({ available: false, value: "Not available" });
+  });
+
+  it("keeps a source description honest when a count is null", () => {
+    const nullCount = structuredClone(bundle);
+    nullCount.ninerouter.data!.requests = { request_count: null } as never;
+    const card = buildSourceCards(nullCount).find((entry) => entry.id === "ninerouter");
+    // `count === undefined` missed null, so this rendered "0 requests · 24h".
+    expect(card?.description).toBe("Service reachable");
+  });
+
+  it("does not crash the source list when memory usage is null", () => {
+    const nullMemory = structuredClone(bundle);
+    nullMemory.vps.data!.memory = { utilization_percent: null } as never;
+    const card = buildSourceCards(nullMemory).find((entry) => entry.id === "vps");
+    expect(card?.description).toBe("Host reachable");
   });
 
   it("counts only enabled cron jobs and keeps paused ones visible", () => {

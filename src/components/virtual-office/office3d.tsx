@@ -57,6 +57,7 @@ function Character({
   floor,
   onSelect,
   anchor,
+  selected = false,
 }: {
   station: OfficeStation;
   placement: Placement;
@@ -64,6 +65,8 @@ function Character({
   floor: Floor;
   onSelect: (station: OfficeStation) => void;
   anchor: (object: THREE.Object3D | null) => void;
+  /** Open in the shell's detail card: marked on the floor so the row matches. */
+  selected?: boolean;
 }) {
   const root = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
@@ -267,6 +270,14 @@ function Character({
             <meshBasicMaterial color="#e9c47b" transparent opacity={0.85} />
           </mesh>
         )}
+        {selected && (
+          // The Crew table row and the avatar share the desk id, but a marker on
+          // the floor is what makes the match obvious without reading text.
+          <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.62, 0.78, 32]} />
+            <meshBasicMaterial color="#f5bd6d" transparent opacity={0.9} />
+          </mesh>
+        )}
         <object3D ref={anchor} position={[0, 2.05, 0]} />
       </group>
     </group>
@@ -302,25 +313,26 @@ function LabelProjector({
     for (const [key, object] of anchors.current) {
       const element = labels.current.get(key);
       if (!element) continue;
-      let shown = true;
-      for (let node: THREE.Object3D | null = object; node; node = node.parent) {
-        if (!node.visible) {
-          shown = false;
-          break;
-        }
-      }
       object.getWorldPosition(point).project(camera);
-      const visible =
-        shown &&
-        point.z < 1 &&
-        Math.abs(point.x) <= 1.1 &&
-        Math.abs(point.y) <= 1.1;
-      element.style.visibility = visible ? "visible" : "hidden";
-      if (visible)
+      // Behind the camera means genuinely out of sight; in front but outside
+      // the frustum means the agent wandered off the edge of the view, which is
+      // exactly when its label is most useful. Those get clamped to the border
+      // instead of hidden, so a wandering agent can always be found.
+      const inFront = point.z < 1;
+      const onScreen =
+        inFront && Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1;
+      element.style.visibility = inFront ? "visible" : "hidden";
+      element.dataset.offscreen = inFront && !onScreen ? "true" : "false";
+      if (inFront)
         projected.push({
           element,
-          x: ((point.x + 1) / 2) * size.width,
-          y: ((1 - point.y) / 2) * size.height,
+          x:
+            Math.min(Math.max(((point.x + 1) / 2) * size.width, 0), size.width),
+          y:
+            Math.min(
+              Math.max(((1 - point.y) / 2) * size.height, 0),
+              size.height,
+            ),
           depth: point.z,
         });
     }
@@ -350,8 +362,16 @@ function LabelProjector({
         bottom = hit.top - 4;
       }
       placed.push({ left, right, top: bottom - height, bottom });
-      label.element.style.transform = `translate(${x}px, ${Math.max(bottom, height + 4)}px) translate(-50%, -100%)`;
+      const clamped = Math.max(bottom, height + 4);
+      label.element.style.transform = `translate(${x}px, ${clamped}px) translate(-50%, -100%)`;
       label.element.style.zIndex = String(Math.round((1 - label.depth) * 10_000));
+      // When a label is lifted to avoid a neighbour it drifts away from the
+      // avatar it names, which reads as a floating caption. Publish the gap so
+      // the label can draw a stem back down to its anchor.
+      label.element.style.setProperty(
+        "--label-stem",
+        `${Math.max(0, Math.round(label.y - clamped))}px`,
+      );
     }
   });
   return null;
@@ -543,13 +563,20 @@ function useStoredFlag(key: string): [boolean, (value: boolean) => void] {
   ];
 }
 
-function useFloor(): [Floor, (floor: Floor) => void] {
+/**
+ * The floor in view. A stored choice wins, but a first-time visitor opens on the
+ * floor their crew is actually standing on — otherwise an all-idle crew wanders
+ * upstairs and the scene looks empty on lantai 1 with every label hidden.
+ */
+function useFloor(initial: Floor): [Floor, (floor: Floor) => void] {
   const [floor, setFloor] = useState<Floor>(() => {
     try {
-      return localStorage.getItem(FLOOR_KEY) === "2" ? 2 : 1;
+      const stored = localStorage.getItem(FLOOR_KEY);
+      if (stored === "1" || stored === "2") return stored === "2" ? 2 : 1;
     } catch {
-      return 1;
+      /* fall through to the derived floor */
     }
+    return initial;
   });
   return [
     floor,
@@ -567,9 +594,19 @@ function useFloor(): [Floor, (floor: Floor) => void] {
 export default function Office3D({
   stations,
   onSelect,
+  selectedId = null,
+  onLocations,
 }: {
   stations: OfficeStation[];
   onSelect: (station: OfficeStation) => void;
+  /** Station currently open in the shell's detail card, highlighted in the scene. */
+  selectedId?: string | null;
+  /**
+   * Where each agent actually stands in the scene right now. The shell shows it
+   * in the detail card: the station's static `room` is only a placement hint and
+   * went stale the moment an idle agent wandered off to the pantry or upstairs.
+   */
+  onLocations?: (locations: Record<string, string>) => void;
 }) {
   const anchors = useRef(new Map<string, THREE.Object3D>());
   const labels = useRef(new Map<string, HTMLElement>());
@@ -577,7 +614,6 @@ export default function Office3D({
   const [panMode, setPanMode] = useState(false);
   const [keyTarget, setKeyTarget] = useState<HTMLElement | null>(null);
   const theme = useThemeName();
-  const [floor, setFloor] = useFloor();
   const [sleepMode, setSleepMode] = useStoredFlag(SLEEP_KEY);
   const now = useClock(2000);
   // One unlabeled desk per agent (hot desking); the building is sized for the crew.
@@ -600,9 +636,41 @@ export default function Office3D({
   const placement = (station: OfficeStation) =>
     wandering(station)?.placement ??
     placementFor(station, layout, Math.max(0, meetingOrder.indexOf(station.id)));
+  // Report the live location upward so the detail card can name the room the
+  // agent is actually in. The label on the avatar and the card must agree.
+  const locations = JSON.stringify(
+    Object.fromEntries(
+      stations.map((station) => {
+        const idle = wandering(station);
+        const place = placement(station);
+        const where = idle
+          ? (idle.placement.label ?? idle.stop.label)
+          : station.state === "Unknown"
+            ? "Location unverified"
+            : station.roomPosition === "meeting-area"
+              ? "Meeting area"
+              : "Workspace desk";
+        return [station.id, `${where} · Lantai ${floorOf(place.position)}`];
+      }),
+    ),
+  );
+  useEffect(() => {
+    if (!onLocations) return;
+    try {
+      onLocations(JSON.parse(locations) as Record<string, string>);
+    } catch {
+      // A malformed payload only costs the detail card its room line; the scene
+      // itself is unaffected, so never let it break the render loop.
+    }
+  }, [locations, onLocations]);
   const floorCount = (value: Floor) =>
     stations.filter((station) => floorOf(placement(station).position) === value)
       .length;
+  // Open on the floor the crew is actually on. An all-idle crew drifts upstairs
+  // to the beds and balcony, so a hardcoded lantai 1 start showed an empty
+  // office with every agent label hidden.
+  const crewFloor: Floor = floorCount(2) > 0 && floorCount(1) === 0 ? 2 : 1;
+  const [floor, setFloor] = useFloor(crewFloor);
   const occupiedSeats = new Set(
     stations
       .filter(
@@ -614,6 +682,7 @@ export default function Office3D({
       .map((station) => station.seat),
   );
   return (
+    <div className={styles.office3dWrap}>
     <div
       className={styles.office3d}
       ref={setKeyTarget}
@@ -651,6 +720,7 @@ export default function Office3D({
             placement={placement(station)}
             layout={layout}
             floor={floor}
+            selected={station.id === selectedId}
             onSelect={onSelect}
             anchor={(object) => {
               if (object) anchors.current.set(`agent-${station.id}`, object);
@@ -684,6 +754,10 @@ export default function Office3D({
               }}
               type="button"
               className={`${styles.agentTag3d} ${styles[`state${station.state}`]}`}
+              data-selected={station.id === selectedId ? "true" : undefined}
+              data-offfloor={
+                floorOf(placement(station).position) === floor ? "false" : "true"
+              }
               onClick={() => onSelect(station)}
               aria-label={`${station.name}. ${station.state}.${
                 station.activity ? ` ${station.activity}.` : ""
@@ -705,6 +779,14 @@ export default function Office3D({
                 </span>
               )}
               <span className={styles.agentTagRow}>
+                {/* The desk id is the join key between this label and the Crew
+                    table row, so an operator can match avatar to row. */}
+                <span className={styles.pixelDeskId}>
+                  D{String(station.seat).padStart(2, "0")}
+                </span>
+                <span className={styles.pixelFloorTag} aria-hidden="true">
+                  L{floorOf(placement(station).position)}
+                </span>
                 <span className={styles.pixelStationName}>{station.name}</span>
                 <span className={`${styles.badge} ${styles[badge.tone]}`}>
                   {station.state}
@@ -714,6 +796,8 @@ export default function Office3D({
           );
         })}
       </div>
+    </div>
+      <div className={styles.office3dBar}>
       <div className={styles.office3dFloors} role="group" aria-label="Floors">
         {FLOORS.map((item) => (
           <button
@@ -759,6 +843,7 @@ export default function Office3D({
         >
           ↺ Reset view
         </button>
+      </div>
       </div>
     </div>
   );

@@ -10,11 +10,15 @@ from typing import Any
 request_id_context: ContextVar[str | None] = ContextVar("request_id", default=None)
 
 _SECRET_ASSIGNMENT = re.compile(
-    r"(?i)\b(password|passwd|secret|token|api[_-]?key|authorization|credential|client[_-]?secret)\b"
-    r"([\"']?\s*[:=]\s*[\"']?)([^\s,;\"'}]+)"
+    r"(?i)\b("
+    r"[A-Za-z0-9_.-]*(?:password|passwd|secret|token|api[_-]?key|authorization"
+    r"|credential|private[_-]?key|access[_-]?key)"
+    r")\b([\"']?\s*[:=]\s*[\"']?)([^\s,;\"'}]+)"
 )
 _BEARER_TOKEN = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*")
-_URL_CREDENTIALS = re.compile(r"(?i)(https?://)[^/@\s:]+:[^/@\s]+@")
+_URL_CREDENTIALS = re.compile(
+    r"(?i)([a-z][a-z0-9+.\-]*://)[^/@\s:]*:[^/@\s]+@"
+)
 _SENSITIVE_PATH = re.compile(
     r"(?i)(?:[A-Z]:\\(?:Users|home|root|etc|var|opt|srv)\\[^\s\"']+|/(?:home|root|etc|var|opt|srv)/[^\s\"']+)"
 )

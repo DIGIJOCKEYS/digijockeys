@@ -74,7 +74,10 @@ export function ActivityPage({
           <div className={styles.summaryRow}>
             <div className={styles.summaryCard}>
               <span className={styles.summaryLabel}>Sessions</span>
-              <strong className={styles.summaryValue}>{sessions.sessions.length}</strong>
+              <strong className={styles.summaryValue}>
+                {sessions.sessions.length}
+                {sessions.truncated ? "+" : ""}
+              </strong>
             </div>
             <div className={styles.summaryCard}>
               <span className={styles.summaryLabel}>Still open</span>
@@ -130,7 +133,9 @@ export function ActivityPage({
                     <td className={styles.mono}>{session.profileName ?? "—"}</td>
                     <td>{session.source ?? "—"}</td>
                     <td className={styles.mono}>{session.model ?? "—"}</td>
-                    <td>{session.open ? "open" : "closed"}</td>
+                    <td>
+                      {session.open === null ? "unknown" : session.open ? "open" : "closed"}
+                    </td>
                     <td className={styles.numeric}>{session.messageCount ?? "—"}</td>
                     <td className={styles.numeric}>{session.toolCallCount ?? "—"}</td>
                     <td className={styles.numeric}>{compact(session.inputTokens)}</td>
