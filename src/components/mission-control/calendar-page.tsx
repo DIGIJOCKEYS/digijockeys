@@ -7,6 +7,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { AvailabilityBadge, type BadgeState } from "@/components/ui/availability-badge";
+import {
+  MARKETING_PLATFORMS,
+  platformShort,
+  type MarketingPlatform,
+  type ReplizSchedule,
+} from "@/lib/marketing/types";
 import type { MissionJob, MissionSchedules } from "@/lib/monitoring/mission-control";
 import { nextRuns, parseSchedule } from "@/lib/monitoring/cron";
 import styles from "./mission-pages.module.css";
@@ -52,12 +58,20 @@ function dayKey(date: Date): string {
 export function CalendarPage({
   schedules,
   collectedAt,
+  replizConfigured = false,
+  replizSchedules = [],
+  replizError = null,
 }: {
   schedules: MissionSchedules | null;
   collectedAt: string | null;
+  replizConfigured?: boolean;
+  replizSchedules?: ReplizSchedule[];
+  replizError?: string | null;
 }) {
   const [monthOffset, setMonthOffset] = useState(0);
   const [profile, setProfile] = useState<string>("all");
+  const [sourceFilter, setSourceFilter] = useState<"all" | "cron" | "repliz">("all");
+  const [platformFilter, setPlatformFilter] = useState<"all" | MarketingPlatform>("all");
 
   const jobs = schedules?.jobs ?? null;
 
@@ -69,11 +83,41 @@ export function CalendarPage({
 
   const visibleJobs = useMemo(
     () =>
-      (jobs ?? []).filter(
-        (job) => profile === "all" || (job.profileId ?? "default") === profile,
-      ),
-    [jobs, profile],
+      sourceFilter === "repliz"
+        ? []
+        : (jobs ?? []).filter(
+            (job) => profile === "all" || (job.profileId ?? "default") === profile,
+          ),
+    [jobs, profile, sourceFilter],
   );
+
+  const visibleRepliz = useMemo(
+    () =>
+      sourceFilter === "cron"
+        ? []
+        : replizSchedules.filter(
+            (item) => platformFilter === "all" || item.platform === platformFilter,
+          ),
+    [replizSchedules, sourceFilter, platformFilter],
+  );
+
+  const replizByDay = useMemo(() => {
+    const map = new Map<string, { item: ReplizSchedule; at: Date }[]>();
+    for (const item of visibleRepliz) {
+      if (!item.scheduleAt) continue;
+      const ms = Date.parse(item.scheduleAt);
+      if (!Number.isFinite(ms)) continue;
+      const at = new Date(ms);
+      const key = dayKey(at);
+      const list = map.get(key) ?? [];
+      list.push({ item, at });
+      map.set(key, list);
+    }
+    for (const list of map.values()) {
+      list.sort((a, b) => a.at.getTime() - b.at.getTime());
+    }
+    return map;
+  }, [visibleRepliz]);
 
   // Runs are computed for the visible month plus a week of padding so the grid's
   // leading/trailing days are populated too.
@@ -190,6 +234,45 @@ export function CalendarPage({
             ))}
           </div>
 
+          <div className={styles.filterRow}>
+            {(
+              [
+                { id: "all", label: "Semua Sumber" },
+                { id: "cron", label: "Agent Cron" },
+                { id: "repliz", label: `Repliz Posts (${replizSchedules.length})` },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className={sourceFilter === opt.id ? styles.chipActive : styles.chip}
+                onClick={() => setSourceFilter(opt.id)}
+              >
+                {opt.label}
+              </button>
+            ))}
+            <span style={{ flex: 1 }} />
+            <button
+              type="button"
+              className={platformFilter === "all" ? styles.chipActive : styles.chip}
+              onClick={() => setPlatformFilter("all")}
+            >
+              Semua Platform
+            </button>
+            {MARKETING_PLATFORMS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className={platformFilter === p.id ? styles.chipActive : styles.chip}
+                onClick={() => setPlatformFilter(p.id)}
+              >
+                {p.short}
+              </button>
+            ))}
+          </div>
+
+          {replizError && <p className={styles.warning}>Repliz: {replizError}</p>}
+
           <Panel label="Month calendar">
             <div className={styles.calendarGrid}>
               {WEEKDAYS.map((day) => (
@@ -200,6 +283,7 @@ export function CalendarPage({
               {grid.cells.map(({ date, inMonth }) => {
                 const key = dayKey(date);
                 const runs = runsByDay.get(key) ?? [];
+                const posts = replizByDay.get(key) ?? [];
                 const className = !inMonth
                   ? styles.dayMuted
                   : key === today
@@ -208,6 +292,17 @@ export function CalendarPage({
                 return (
                   <div className={className} key={key}>
                     <span className={styles.dayNumber}>{date.getDate()}</span>
+                    {posts.map(({ item, at }) => (
+                      <span
+                        className={styles.runChip}
+                        key={`repliz-${item.id}`}
+                        title={`[${platformShort(item.platform)}] ${item.title} · ${at.toLocaleTimeString()} · ${item.status}`}
+                      >
+                        {at.getHours().toString().padStart(2, "0")}:
+                        {at.getMinutes().toString().padStart(2, "0")}{" "}
+                        [{platformShort(item.platform)}] {item.title}
+                      </span>
+                    ))}
                     {/* A five-minute job produces 288 runs a day. Listing three
                         and then "+285 more" is noise, so dense days collapse to a
                         per-job count instead of a truncated sample. */}
@@ -305,6 +400,53 @@ export function CalendarPage({
                   <tr>
                     <td colSpan={7} className={styles.emptyBody}>
                       No jobs for this agent.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </Panel>
+
+          <Panel label="Repliz Scheduled Posts">
+            <PanelHeader>
+              <span className={styles.note}>
+                {replizConfigured
+                  ? `${visibleRepliz.length} jadwal post di Repliz`
+                  : "Repliz API belum dikonfigurasi di environment server"}
+              </span>
+            </PanelHeader>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Judul / Konten</th>
+                  <th scope="col">Platform</th>
+                  <th scope="col">Tipe</th>
+                  <th scope="col">Jadwal</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleRepliz.map((post) => (
+                  <tr key={post.id}>
+                    <td>
+                      {post.title}
+                      {post.description && (
+                        <div className={styles.fileMeta}>
+                          {post.description.slice(0, 90)}
+                          {post.description.length > 90 ? "…" : ""}
+                        </div>
+                      )}
+                    </td>
+                    <td>{platformShort(post.platform)}</td>
+                    <td className={styles.mono}>{post.type}</td>
+                    <td title={absolute(post.scheduleAt)}>{relative(post.scheduleAt)}</td>
+                    <td>{post.status}</td>
+                  </tr>
+                ))}
+                {visibleRepliz.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className={styles.emptyBody}>
+                      Belum ada jadwal post Repliz pada filter ini.
                     </td>
                   </tr>
                 )}

@@ -1,0 +1,163 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.headerRow {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.platformStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.platformPill {
+  align-items: center;
+  background: var(--surface, #171e1c);
+  border: 1px solid var(--border, #2a3431);
+  border-radius: 999px;
+  color: var(--text-muted, #8b9a94);
+  display: inline-flex;
+  font-size: 11px;
+  gap: 6px;
+  padding: 4px 10px;
+}
+
+.platformPillConnected {
+  border-color: color-mix(in srgb, #41b883 55%, var(--border, #2a3431));
+  color: var(--text, #e8efe9);
+}
+
+.dot {
+  background: var(--text-muted, #62706b);
+  border-radius: 999px;
+  height: 7px;
+  width: 7px;
+}
+
+.dotConnected {
+  background: #41b883;
+}
+
+.btnPrimary {
+  background: var(--accent, #6fb6d6);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #0b1114;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 12px;
+}
+
+.btnPrimary:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.btnSecondary {
+  background: var(--surface, #171e1c);
+  border: 1px solid var(--border, #2a3431);
+  border-radius: 7px;
+  color: var(--text, #e8efe9);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 12px;
+}
+
+.btnSecondary:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.btnDanger {
+  background: color-mix(in srgb, #d46b6b 16%, var(--surface, #171e1c));
+  border: 1px solid color-mix(in srgb, #d46b6b 55%, var(--border, #2a3431));
+  border-radius: 7px;
+  color: #f3b5b5;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 12px;
+}
+
+.formGrid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field label {
+  color: var(--text-muted, #8b9a94);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.input,
+.select,
+.textarea {
+  background: var(--bg, #0e1412);
+  border: 1px solid var(--border, #2a3431);
+  border-radius: 7px;
+  color: var(--text, #e8efe9);
+  font-family: inherit;
+  font-size: 12px;
+  padding: 7px 9px;
+}
+
+.textarea {
+  min-height: 78px;
+  resize: vertical;
+}
+
+.actionsRow {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.miniBadge {
+  background: color-mix(in srgb, var(--accent, #6fb6d6) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent, #6fb6d6) 35%, transparent);
+  border-radius: 5px;
+  color: var(--text, #e8efe9);
+  font-size: 10px;
+  padding: 1px 6px;
+}
+
+.pillarBadge {
+  background: color-mix(in srgb, #e5b567 14%, transparent);
+  border-color: color-mix(in srgb, #e5b567 35%, transparent);
+}
+
+.statusMessage {
+  background: color-mix(in srgb, #41b883 12%, var(--surface, #171e1c));
+  border: 1px solid color-mix(in srgb, #41b883 45%, var(--border, #2a3431));
+  border-radius: 7px;
+  color: var(--text, #e8efe9);
+  font-size: 12px;
+  margin: 0;
+  padding: 8px 12px;
+}

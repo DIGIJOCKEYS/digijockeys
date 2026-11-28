@@ -6,6 +6,8 @@ import { ClipboardList, Search } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Panel } from "@/components/ui/panel";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { MarketingPipeline } from "@/components/mission-control/marketing-pipeline";
+import type { ContentItem, ReplizAccount } from "@/lib/marketing/types";
 import type { MissionTask, MissionTasks } from "@/lib/monitoring/mission-control";
 import styles from "./mission-pages.module.css";
 
@@ -47,15 +49,29 @@ function laneLabel(status: string): string {
   return status.charAt(0).toUpperCase() + status.slice(1);
 }
 
+export type MarketingProps = {
+  items: ContentItem[];
+  tableReady: boolean;
+  contentError: string | null;
+  replizConfigured: boolean;
+  replizAccounts: ReplizAccount[];
+  replizError: string | null;
+};
+
 export function TaskBoardPage({
   tasks,
   collectedAt,
   error,
+  marketing,
 }: {
   tasks: MissionTasks | null;
   collectedAt: string | null;
   error: string | null;
+  marketing?: MarketingProps;
 }) {
+  const [view, setView] = useState<"marketing" | "agents">(
+    marketing ? "marketing" : "agents",
+  );
   const [query, setQuery] = useState("");
   const [assignee, setAssignee] = useState<string>("all");
   const [openTask, setOpenTask] = useState<MissionTask | null>(null);
@@ -97,10 +113,40 @@ export function TaskBoardPage({
     <div className={styles.page}>
       <SectionHeading
         title="Task Board"
-        description="Every task from the Hermes Kanban, in board order. Read-only: this page never moves, claims or completes a task."
+        description="Kelola pipeline konten marketing (brief, draf, approval, Repliz) dan pantau antrean tugas agent Hermes."
       />
 
-      {error && (
+      {marketing && (
+        <div className={styles.filterRow}>
+          <button
+            type="button"
+            className={view === "marketing" ? styles.chipActive : styles.chip}
+            onClick={() => setView("marketing")}
+          >
+            Content Pipeline ({marketing.items.length})
+          </button>
+          <button
+            type="button"
+            className={view === "agents" ? styles.chipActive : styles.chip}
+            onClick={() => setView("agents")}
+          >
+            Agent Kanban ({tasks?.total ?? 0})
+          </button>
+        </div>
+      )}
+
+      {view === "marketing" && marketing ? (
+        <MarketingPipeline
+          initialItems={marketing.items}
+          tableReady={marketing.tableReady}
+          contentError={marketing.contentError}
+          replizConfigured={marketing.replizConfigured}
+          replizAccounts={marketing.replizAccounts}
+          replizError={marketing.replizError}
+        />
+      ) : (
+        <>
+          {error && (
         <p className={styles.warning}>
           Task data is unavailable: {error}. An unreadable board is not an empty
           board, so no lane counts are shown.
@@ -297,6 +343,8 @@ export function TaskBoardPage({
           <p className={styles.footNote} title={absolute(collectedAt)}>
             Board collected {relative(collectedAt)}.
           </p>
+        </>
+      )}
         </>
       )}
     </div>
