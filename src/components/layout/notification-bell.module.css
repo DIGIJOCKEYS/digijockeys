@@ -50,8 +50,8 @@
   top: calc(100% + 8px);
   right: 0;
   z-index: 60;
-  width: 340px;
-  max-width: calc(100vw - 32px);
+  width: min(340px, calc(100vw - 32px));
+  max-width: 100%;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface-raised);
@@ -222,5 +222,47 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (max-width: 430px) {
+  .dropdown {
+    right: -2px;
+    width: min(292px, calc(100vw - 28px));
+  }
+
+  .dropdownHeader {
+    padding: 10px 11px;
+  }
+
+  .dropdownTitle {
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .markAllButton {
+    padding: 4px 5px;
+    font-size: 10px;
+  }
+
+  .item {
+    gap: 8px;
+    padding: 9px 11px;
+  }
+
+  .itemTitle {
+    font-size: 11px;
+  }
+
+  .itemMessage {
+    font-size: 10px;
+  }
+
+  .itemTime {
+    font-size: 9px;
+  }
+
+  .dropdownFooter {
+    padding: 9px 11px;
   }
 }
