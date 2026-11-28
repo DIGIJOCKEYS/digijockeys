@@ -4,12 +4,107 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { MotionConfig } from "motion/react";
-import { ChevronRight, Menu, ShieldCheck, X } from "lucide-react";
-import { navigationGroups, primaryNavigation, getNavigationItem } from "@/config/navigation";
+import { ChevronDown, ChevronRight, Menu, X } from "lucide-react";
+import {
+  primaryNavigation,
+  getNavigationItem,
+  notificationNavItem,
+  type NavigationGroup,
+} from "@/config/navigation";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import styles from "./dashboard-shell.module.css";
+
+function SidebarGroupItem({
+  group,
+  pathname,
+  onNavigate,
+}: {
+  group: NavigationGroup;
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  // If group is Workspace, render directly without collapsible dropdown
+  const isWorkspace = group.label === "Workspace";
+
+  // Check if any child is active
+  const isAnyChildActive = group.items.some(
+    (item) => pathname === item.href || (item.href !== "/overview" && pathname.startsWith(item.href + "/")),
+  );
+
+  const [expanded, setExpanded] = useState<boolean>(true);
+
+  if (isWorkspace) {
+    return (
+      <div className={styles.navigationGroup}>
+        <p className={styles.groupLabel}>{group.label}</p>
+        <ul className={styles.navigationList}>
+          {group.items.map(({ href, label, icon: Icon }) => {
+            const active = pathname === href || (href !== "/overview" && pathname.startsWith(`${href}/`));
+            return (
+              <li key={href}>
+                <Link
+                  className={`${styles.navigationLink} ${active ? styles.navigationLinkActive : ""}`}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={onNavigate}
+                >
+                  <Icon className={styles.navigationIcon} aria-hidden="true" size={18} strokeWidth={1.8} />
+                  <span>{label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  }
+
+  const GroupIcon = group.icon;
+
+  return (
+    <div className={styles.navigationGroup}>
+      <button
+        type="button"
+        className={styles.groupDropdownButton}
+        onClick={() => setExpanded((v) => !v)}
+        aria-expanded={expanded}
+      >
+        <span className={styles.groupDropdownLabel}>
+          {GroupIcon && <GroupIcon size={14} className={styles.groupIcon} />}
+          <span>{group.label}</span>
+        </span>
+        <ChevronDown
+          size={14}
+          className={`${styles.groupChevron} ${expanded ? styles.groupChevronOpen : ""}`}
+        />
+      </button>
+
+      {expanded && (
+        <ul className={styles.navigationListSub}>
+          {group.items.map(({ href, label, icon: Icon }) => {
+            const active = pathname === href || (href !== "/overview" && pathname.startsWith(`${href}/`));
+            return (
+              <li key={href}>
+                <Link
+                  className={`${styles.navigationLinkSub} ${active ? styles.navigationLinkActive : ""}`}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={onNavigate}
+                >
+                  <Icon className={styles.navigationIcon} aria-hidden="true" size={16} strokeWidth={1.8} />
+                  <span>{label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 function Sidebar({ onNavigate, userEmail }: { onNavigate: () => void; userEmail: string | null }) {
   const pathname = usePathname();
@@ -24,7 +119,7 @@ function Sidebar({ onNavigate, userEmail }: { onNavigate: () => void; userEmail:
           </span>
           <span className={styles.brandCopy}>
             <span className={styles.brandName}>DigiJockeys</span>
-            <span className={styles.brandCaption}>AI Operations Center</span>
+            <span className={styles.brandCaption}>Operations Center</span>
           </span>
         </Link>
         <button className={styles.closeSidebarButton} type="button" aria-label="Close navigation" onClick={onNavigate}>
@@ -33,43 +128,34 @@ function Sidebar({ onNavigate, userEmail }: { onNavigate: () => void; userEmail:
       </div>
 
       <nav className={styles.navigation} aria-label="Primary navigation">
-        {navigationGroups.map((group) => {
-          const items = primaryNavigation.filter((item) => item.group === group);
-          return (
-            <div className={styles.navigationGroup} key={group}>
-              <p className={styles.groupLabel}>{group}</p>
-              <ul className={styles.navigationList}>
-                {items.map(({ href, label, icon: Icon }) => {
-                  const active = pathname === href || (href !== "/overview" && pathname.startsWith(`${href}/`));
-                  return (
-                    <li key={href}>
-                      <Link
-                        className={`${styles.navigationLink} ${active ? styles.navigationLinkActive : ""}`}
-                        href={href}
-                        aria-current={active ? "page" : undefined}
-                        onClick={onNavigate}
-                      >
-                        <Icon className={styles.navigationIcon} aria-hidden="true" size={18} strokeWidth={1.8} />
-                        <span>{label}</span>
-                        {active && <span className={styles.activeIndicator} aria-hidden="true" />}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          );
-        })}
+        {primaryNavigation.map((group) => (
+          <SidebarGroupItem
+            key={group.label}
+            group={group}
+            pathname={pathname}
+            onNavigate={onNavigate}
+          />
+        ))}
+
+        <div className={styles.navigationGroup} style={{ marginTop: 8 }}>
+          <p className={styles.groupLabel}>AUDIT</p>
+          <ul className={styles.navigationList}>
+            <li>
+              <Link
+                className={`${styles.navigationLink} ${pathname === notificationNavItem.href ? styles.navigationLinkActive : ""}`}
+                href={notificationNavItem.href}
+                aria-current={pathname === notificationNavItem.href ? "page" : undefined}
+                onClick={onNavigate}
+              >
+                <notificationNavItem.icon className={styles.navigationIcon} aria-hidden="true" size={18} strokeWidth={1.8} />
+                <span>Notifikasi</span>
+              </Link>
+            </li>
+          </ul>
+        </div>
       </nav>
 
       <div className={styles.sidebarBottom}>
-        <div className={styles.readOnlyNote}>
-          <span className={styles.noteIcon}><ShieldCheck aria-hidden="true" size={17} /></span>
-          <div>
-            <p className={styles.noteTitle}>Read-only by design</p>
-            <p className={styles.noteCopy}>Monitored services cannot be changed here.</p>
-          </div>
-        </div>
         <SignOutButton email={userEmail} />
         <p className={styles.sidebarFooter}>DIGI JOCKEYS OFFICE <span>·</span> 2026</p>
       </div>
@@ -77,26 +163,12 @@ function Sidebar({ onNavigate, userEmail }: { onNavigate: () => void; userEmail:
   );
 }
 
-export type SourceStatusSummary = {
-  label: string;
-  ariaLabel: string;
-  state: "connected" | "partial" | "disconnected";
-};
-
-const defaultSourceStatus: SourceStatusSummary = {
-  label: "Sources not connected",
-  ariaLabel: "Monitoring sources not connected",
-  state: "disconnected",
-};
-
 export function DashboardShell({
   children,
   userEmail = null,
-  sourceStatus = defaultSourceStatus,
 }: Readonly<{
   children: ReactNode;
   userEmail?: string | null;
-  sourceStatus?: SourceStatusSummary;
 }>) {
   const pathname = usePathname();
   const page = getNavigationItem(pathname);
@@ -146,6 +218,9 @@ export function DashboardShell({
     };
   }, [mobileOpen, closeMenu]);
 
+  const breadcrumbGroup = page?.group ?? "Workspace";
+  const breadcrumbLabel = page?.label ?? "Overview";
+
   return (
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
@@ -181,22 +256,14 @@ export function DashboardShell({
                   {mobileOpen ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
                 </button>
                 <div className={styles.breadcrumbs} aria-label="Breadcrumb">
-                  <span>Operations</span>
+                  <span>{breadcrumbGroup}</span>
                   <ChevronRight aria-hidden="true" size={14} />
-                  <span className={styles.currentBreadcrumb}>{page?.label ?? "Overview"}</span>
+                  <span className={styles.currentBreadcrumb}>{breadcrumbLabel}</span>
                 </div>
               </div>
 
               <div className={styles.headerActions}>
-                <div
-                className={styles.connectionBadge}
-                role="status"
-                aria-label={sourceStatus.ariaLabel}
-                data-state={sourceStatus.state}
-              >
-                <span className={styles.connectionDot} aria-hidden="true" />
-                <span>{sourceStatus.label}</span>
-              </div>
+                <NotificationBell />
                 <span className={styles.headerDivider} aria-hidden="true" />
                 <ThemeSwitcher />
               </div>

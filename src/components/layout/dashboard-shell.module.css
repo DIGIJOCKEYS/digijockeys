@@ -53,8 +53,6 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 2px 5px rgb(6 12 18 / 26%);
 }
 
-/* The mark is taller than it is wide, so constrain by height and let the width
-   follow — forcing a 24x24 box shrank it into an unreadable sliver. */
 .brandMark img { display: block; width: auto; height: 23px; }
 
 .brandCopy { display: flex; flex-direction: column; gap: 2px; }
@@ -66,20 +64,64 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   overflow-y: auto;
-  margin: 34px -4px 16px;
+  margin: 24px -4px 16px;
   padding: 0 4px 8px;
 }
 
-.navigationGroup { display: grid; gap: 8px; }
-.groupLabel { margin: 0 10px 1px; color: var(--text-faint); font-size: 10px; font-weight: 700; letter-spacing: 0.105em; text-transform: uppercase; }
+.navigationGroup { display: grid; gap: 4px; }
+.groupLabel { margin: 0 10px 4px; color: var(--text-faint); font-size: 10px; font-weight: 700; letter-spacing: 0.105em; text-transform: uppercase; }
+
+.groupDropdownButton {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.groupDropdownButton:hover {
+  background: var(--surface-soft);
+}
+
+.groupDropdownLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.groupIcon {
+  color: var(--accent-strong);
+}
+
+.groupChevron {
+  color: var(--text-muted);
+  transition: transform 160ms ease;
+}
+
+.groupChevronOpen {
+  transform: rotate(180deg);
+}
+
 .navigationList { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.navigationListSub { display: grid; gap: 2px; margin: 0; padding-left: 12px; list-style: none; border-left: 1px solid var(--border); margin-left: 12px; }
 
 .navigationLink {
   position: relative;
   display: flex;
-  min-height: 42px;
+  min-height: 40px;
   align-items: center;
   gap: 11px;
   padding: 0 11px;
@@ -96,14 +138,30 @@
 .navigationLink:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .navigationLinkActive { border-color: var(--active-border); background: var(--accent-soft); color: var(--accent-strong); font-weight: 650; }
 .navigationLinkActive:hover { background: var(--accent-soft); color: var(--accent-strong); }
-.navigationIcon { flex: 0 0 auto; }
-.activeIndicator { width: 5px; height: 5px; margin-left: auto; border-radius: 50%; background: var(--accent); }
 
-.sidebarBottom { display: grid; gap: 19px; margin-top: auto; }
-.readOnlyNote { display: flex; gap: 10px; padding: 13px 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-raised); }
-.noteIcon { display: grid; width: 27px; height: 27px; flex: 0 0 auto; place-items: center; border-radius: 7px; background: var(--accent-soft); color: var(--accent-strong); }
-.noteTitle { margin: 1px 0 4px; font-size: 11px; font-weight: 680; }
-.noteCopy { margin: 0; color: var(--text-muted); font-size: 10px; line-height: 1.45; }
+.navigationLinkSub {
+  position: relative;
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 540;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.navigationLinkSub:hover { background: var(--surface-soft); color: var(--text); }
+.navigationLinkSub:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.navigationLinkSubActive { border-color: var(--active-border); background: var(--accent-soft); color: var(--accent-strong); font-weight: 650; }
+
+.navigationIcon { flex: 0 0 auto; }
+
+.sidebarBottom { display: grid; gap: 14px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
 .sidebarFooter { margin: 0 9px; color: var(--text-faint); font-size: 9px; font-weight: 650; letter-spacing: 0.08em; }
 .sidebarFooter span { padding: 0 3px; color: var(--accent); }
 
@@ -113,7 +171,7 @@
   z-index: 20;
   top: 0;
   display: flex;
-  min-height: 74px;
+  min-height: 70px;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
@@ -123,38 +181,12 @@
   backdrop-filter: blur(14px);
 }
 
-.headerLeft, .headerActions { display: flex; min-width: 0; align-items: center; gap: 17px; }
+.headerLeft, .headerActions { display: flex; min-width: 0; align-items: center; gap: 14px; }
 .breadcrumbs { display: flex; min-width: 0; align-items: center; gap: 8px; color: var(--text-faint); font-size: 12px; font-weight: 550; }
 .breadcrumbs svg { flex: 0 0 auto; }
 .currentBreadcrumb { overflow: hidden; color: var(--text); font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
-.headerActions { gap: 13px; }
 
-.connectionBadge {
-  display: inline-flex;
-  min-height: 34px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 10px;
-  border: 1px solid var(--warning-border);
-  border-radius: 7px;
-  background: var(--warning-soft);
-  color: var(--warning-text);
-  font-size: 11px;
-  font-weight: 620;
-  white-space: nowrap;
-}
-
-/* The badge must not claim a blanket failure while the page shows live values. */
-.connectionBadge[data-state="connected"] {
-  border-color: color-mix(in srgb, var(--success) 30%, transparent);
-  background: color-mix(in srgb, var(--success) 9%, var(--surface));
-  color: var(--success);
-}
-.connectionBadge[data-state="connected"] .connectionDot { border-color: currentColor; background: currentColor; }
-.connectionBadge[data-state="partial"] .connectionDot { background: currentColor; }
-
-.connectionDot { width: 7px; height: 7px; border: 1.5px solid currentColor; border-radius: 50%; opacity: 0.8; }
-.headerDivider { width: 1px; height: 27px; background: var(--border); }
+.headerDivider { width: 1px; height: 24px; background: var(--border); }
 .menuButton { display: none; }
 .mobileBackdrop { display: none; }
 .mainContent { width: min(100%, 1650px); margin: 0 auto; padding: 32px clamp(24px, 3vw, 48px) 50px; outline: none; }
@@ -164,7 +196,6 @@
   .mainColumn { margin-left: 232px; }
   .header { padding-right: 24px; padding-left: 24px; }
   .mainContent { padding-right: 24px; padding-left: 24px; }
-  .connectionBadge span:last-child { max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
 }
 
 @media (max-width: 780px) {
@@ -182,13 +213,11 @@
   .closeSidebarButton:hover { background: var(--surface-soft); color: var(--text); }
   .mobileBackdrop { position: fixed; z-index: 45; inset: 0; display: block; width: 100%; height: 100%; border: 0; background: rgb(16 27 18 / 38%); backdrop-filter: blur(2px); }
   .mainColumn { margin-left: 0; }
-  .header { min-height: 66px; padding: 10px 18px; }
+  .header { min-height: 64px; padding: 10px 18px; }
   .headerLeft { gap: 12px; }
-  .menuButton { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--text); cursor: pointer; }
+  .menuButton { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--text); cursor: pointer; }
   .menuButton:hover { background: var(--surface-soft); }
   .headerActions { gap: 9px; }
-  .connectionBadge { min-height: 38px; width: 38px; justify-content: center; padding: 0; }
-  .connectionBadge span:last-child { display: none; }
   .headerDivider { display: none; }
   .mainContent { padding: 25px 18px 38px; }
 }
@@ -202,5 +231,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .navigationLink, .sidebar, .mobileBackdrop { transition: none; }
+  .navigationLink, .navigationLinkSub, .sidebar, .mobileBackdrop { transition: none; }
 }

@@ -74,8 +74,7 @@ export function ThemeSwitcher() {
         onKeyDown={handleTriggerKeyDown}
       >
         <SelectedIcon aria-hidden="true" size={16} strokeWidth={1.8} />
-        <span>{selected.label}</span>
-        <ChevronDown className={styles.chevron} aria-hidden="true" size={14} />
+        <ChevronDown className={styles.chevron} aria-hidden="true" size={12} />
       </button>
       {isOpen && (
         <div className={styles.menu} id={menuId} role="menu" aria-label="Color theme" onKeyDown={handleMenuKeyDown}>

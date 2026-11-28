@@ -239,37 +239,44 @@ export function CalendarPage({
               [
                 { id: "all", label: "Semua Sumber" },
                 { id: "cron", label: "Agent Cron" },
-                { id: "repliz", label: `Repliz Posts (${replizSchedules.length})` },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                className={sourceFilter === opt.id ? styles.chipActive : styles.chip}
-                onClick={() => setSourceFilter(opt.id)}
-              >
-                {opt.label}
-              </button>
-            ))}
-            <span style={{ flex: 1 }} />
-            <button
-              type="button"
-              className={platformFilter === "all" ? styles.chipActive : styles.chip}
-              onClick={() => setPlatformFilter("all")}
-            >
-              Semua Platform
-            </button>
-            {MARKETING_PLATFORMS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className={platformFilter === p.id ? styles.chipActive : styles.chip}
-                onClick={() => setPlatformFilter(p.id)}
-              >
-                {p.short}
-              </button>
-            ))}
-          </div>
+                { id: "repliz", label: `Repliz/Google (${replizSchedules.length})` },
+] as const
+).map((opt) => (
+<button
+  key={opt.id}
+  type="button"
+  className={sourceFilter === opt.id ? styles.chipActive : styles.chip}
+  onClick={() => setSourceFilter(opt.id)}
+>
+  {opt.label}
+</button>
+))}
+<span style={{ flex: 1 }} />
+<button
+type="button"
+className={platformFilter === "all" ? styles.chipActive : styles.chip}
+onClick={() => setPlatformFilter("all")}
+>
+Semua Platform
+</button>
+{MARKETING_PLATFORMS.map((p) => (
+<button
+  key={p.id}
+  type="button"
+  className={platformFilter === p.id ? styles.chipActive : styles.chip}
+  onClick={() => setPlatformFilter(p.id)}
+>
+  {p.short}
+</button>
+))}
+<button
+  type="button"
+  className={platformFilter === ("google" as MarketingPlatform) ? styles.chipActive : styles.chip}
+  onClick={() => setPlatformFilter("google" as MarketingPlatform)}
+>
+  Google
+</button>
+</div>
 
           {replizError && <p className={styles.warning}>Repliz: {replizError}</p>}
 

@@ -8,7 +8,7 @@ import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "
 import { Activity, AlertCircle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, AudioLines, Box, Building2, CalendarClock, Camera, Check, ChevronRight, CircleHelp, ClipboardList, Clock, Files, Layers2, Menu, Minus, Monitor, Move, Plus, RotateCcw, Users, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { primaryNavigation } from "@/config/navigation";
+import { allNavigationItems } from "@/config/navigation";
 import { officeRoomById, roomsByFloor, workstationPositions } from "@/components/virtual-office/rooms";
 import { OfficePlan2D } from "@/components/virtual-office/office-plan-2d";
 import type { OfficeFloor, OfficeRoom, OfficeRoomId } from "@/types/virtual-office";
@@ -258,7 +258,7 @@ function NavDrawer({ onClose, drawerRef }: { onClose: () => void; drawerRef: Ref
             DigiJockeys
           </span><button className={styles.iconButton} type="button" onClick={onClose} aria-label="Close office menu"><X aria-hidden="true" size={17} /></button></div>
       <p className={styles.panelEyebrow}>AI OPERATIONS CENTER</p>
-      <nav className={styles.drawerLinks} aria-label="Dashboard pages">{primaryNavigation.map(({ href, label, icon: Icon }) => <Link key={href} href={href} onClick={onClose}><Icon aria-hidden="true" size={17} /><span>{label}</span>{href === "/virtual-office" && <Check aria-hidden="true" size={14} />}</Link>)}</nav>
+      <nav className={styles.drawerLinks} aria-label="Dashboard pages">{allNavigationItems().map(({ href, label, icon: Icon }) => <Link key={href} href={href} onClick={onClose}><Icon aria-hidden="true" size={17} /><span>{label}</span>{href === "/virtual-office" && <Check aria-hidden="true" size={14} />}</Link>)}</nav>
       <div className={styles.drawerReadOnly}><AlertCircle aria-hidden="true" size={16} /><span>Read-only office view<br /><small>Monitored services cannot be changed here.</small></span></div>
     </motion.aside>
   </>;

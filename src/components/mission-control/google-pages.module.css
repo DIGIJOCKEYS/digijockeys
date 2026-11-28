@@ -1,0 +1,83 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btnSecondary {
+  align-items: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 6px;
+  padding: 7px 12px;
+}
+
+.btnAction {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+}
+
+.btnAction:hover {
+  color: var(--accent);
+}
+
+.senderWrap {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.sender {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subject {
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.fileRow {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+.fileName {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mimeType {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

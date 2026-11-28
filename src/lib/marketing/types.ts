@@ -6,7 +6,7 @@ export const MARKETING_PLATFORMS = [
   { id: "facebook", label: "Facebook", short: "FB" },
 ] as const;
 
-export type MarketingPlatform = (typeof MARKETING_PLATFORMS)[number]["id"];
+export type MarketingPlatform = "instagram" | "tiktok" | "x" | "threads" | "facebook" | "google";
 
 export const CONTENT_PILLARS = [
   { id: "tech_edu", label: "Edukasi Tech" },
