@@ -1,78 +1,48 @@
 import Link from 'next/link';
-import { ArrowRight, Compass, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Reveal } from '@/components/website/Motion';
 
 export default function CTASection() {
   return (
-    <section className="relative px-4 py-20 sm:px-6 sm:py-28 lg:py-32">
-      <Reveal className="mx-auto max-w-7xl">
-        <div
-          className="relative isolate overflow-hidden rounded-[2.5rem] border border-white/20 px-6 py-14 text-white shadow-2xl backdrop-blur-2xl sm:px-12 sm:py-20 lg:px-16"
-          style={{
-            background:
-              'linear-gradient(135deg, rgba(27,66,66,0.96) 0%, rgba(35,82,76,0.92) 50%, rgba(18,48,45,0.97) 100%)',
-          }}
-        >
-          {/* Ambient shapes & orbs */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-36 -z-10 size-[32rem] rounded-full border border-white/10 opacity-70"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-4 -top-20 -z-10 size-[24rem] rounded-full border border-white/10 opacity-50"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-36 left-1/3 -z-10 size-96 rounded-full bg-emerald-400/20 blur-[100px]"
-          />
+    <section className="px-4 py-20 sm:px-6 sm:py-28">
+      <Reveal className="mx-auto max-w-6xl">
+        <div className="rounded-2xl border border-border bg-card px-6 py-14 text-center sm:px-12 sm:py-20">
+          {/* Heading */}
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+            Let&apos;s Work Together
+          </p>
+          <h2 className="mt-4 text-balance text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+            Ada rencana yang ingin dibahas?
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground sm:text-lg">
+            Ceritakan kebutuhan Anda kepada tim DigiJockeys.
+          </p>
 
-          <div className="relative mx-auto max-w-3xl text-center">
-            {/* Eyebrow */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1 text-xs font-bold uppercase tracking-[0.22em] text-emerald-200 backdrop-blur-md">
-              <Sparkles className="size-3.5" />
-              LET&apos;S WORK TOGETHER
-            </div>
-
-            {/* Heading */}
-            <h2 className="mt-5 text-balance text-3xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-              Ada rencana yang ingin dibahas?
-            </h2>
-
-            {/* Subtitle */}
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg sm:leading-8">
-              Ceritakan kebutuhan Anda kepada tim DigiJockeys.
-            </p>
-
-            {/* Dual CTAs */}
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-              <Button
-                render={<Link href="/contact" />}
-                size="lg"
-                className="group h-13 rounded-2xl bg-white px-8 text-sm font-bold text-primary shadow-xl shadow-black/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/95"
-              >
-                Hubungi DigiJockeys
-                <ArrowRight className="size-4 text-primary transition-transform duration-300 group-hover:translate-x-1" />
-              </Button>
-              <Button
-                render={<Link href="/services" />}
-                size="lg"
-                variant="outline"
-                className="h-13 rounded-2xl border-white/30 bg-white/10 px-8 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white hover:border-white/50"
-              >
-                <Compass className="size-4" />
-                Lihat layanan
-              </Button>
-            </div>
-
-            {/* Brand Manifesto Badge */}
-            <div className="mt-14 border-t border-white/15 pt-8">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-200">
-                Ide Anda, solusi kami.
-              </p>
-            </div>
+          {/* CTAs */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Button
+              render={<Link href="/contact" />}
+              size="lg"
+              className="h-11 rounded-xl bg-primary px-7 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              Hubungi DigiJockeys
+              <ArrowRight className="size-4" />
+            </Button>
+            <Button
+              render={<Link href="/services" />}
+              size="lg"
+              variant="outline"
+              className="h-11 rounded-xl border-border px-7 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+            >
+              Lihat layanan
+            </Button>
           </div>
+
+          {/* Tagline */}
+          <p className="mt-10 border-t border-border pt-6 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            Ide Anda, solusi kami.
+          </p>
         </div>
       </Reveal>
     </section>

@@ -3,14 +3,14 @@
 @import 'shadcn/tailwind.css';
 
 /* =========================================
-   1. THEME CONFIGURATION
+   1. THEME CONFIGURATION (MINIMALIST DARK-SAAS)
 ========================================= */
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   /* Typography */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Brand */
@@ -80,152 +80,142 @@
 }
 
 /* =========================================
-   2. LIGHT MODE
+   2. LIGHT MODE (Clean, subtle slate)
 ========================================= */
 
 :root {
   color-scheme: light;
 
   /* Brand Colors */
-  --brand: #1b4242;
-  --brand-secondary: #dce6e2;
-  --brand-accent: #39766d;
+  --brand: #0f172a;
+  --brand-secondary: #f1f5f9;
+  --brand-accent: #10b981;
 
   /* Background */
-  --background: #f4f6f5;
-  --foreground: #172322;
+  --background: #fcfcfd;
+  --foreground: #09090b;
 
   /* Card */
   --card: #ffffff;
-  --card-foreground: #172322;
+  --card-foreground: #09090b;
 
   /* Popover */
   --popover: #ffffff;
-  --popover-foreground: #172322;
+  --popover-foreground: #09090b;
 
   /* Primary */
-  --primary: #1b4242;
-  --primary-foreground: #ffffff;
+  --primary: #09090b;
+  --primary-foreground: #fafafa;
 
   /* Secondary */
-  --secondary: #dce6e2;
-  --secondary-foreground: #1b4242;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
 
   /* Muted */
-  --muted: #e0e5e2;
-  --muted-foreground: #64736f;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
 
   /* Accent */
-  --accent: #39766d;
+  --accent: #10b981;
   --accent-foreground: #ffffff;
 
   /* Feedback */
-  --destructive: #dc2626;
+  --destructive: #ef4444;
 
   /* Border & Input */
-  --border: #d0dad6;
-  --input: #d0dad6;
-  --ring: #39766d;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #10b981;
 
   /* Charts */
-  --chart-1: #1b4242;
-  --chart-2: #39766d;
-  --chart-3: #77b6a8;
-  --chart-4: #a5c9be;
-  --chart-5: #285b58;
+  --chart-1: #09090b;
+  --chart-2: #10b981;
+  --chart-3: #64748b;
+  --chart-4: #94a3b8;
+  --chart-5: #cbd5e1;
 
   /* Sidebar */
-  --sidebar: #f7f8f7;
-  --sidebar-foreground: #172322;
-  --sidebar-primary: #1b4242;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #dce6e2;
-  --sidebar-accent-foreground: #1b4242;
-  --sidebar-border: #d0dad6;
-  --sidebar-ring: #39766d;
-
-  /* Glassmorphism */
-  --glass-background: rgba(247, 248, 247, 0.72);
-  --glass-border: rgba(27, 66, 66, 0.1);
-  --glass-shadow: 0 8px 32px rgba(27, 66, 66, 0.06);
+  --sidebar: #fafafa;
+  --sidebar-foreground: #09090b;
+  --sidebar-primary: #09090b;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #f4f4f5;
+  --sidebar-accent-foreground: #18181b;
+  --sidebar-border: #e4e4e7;
+  --sidebar-ring: #10b981;
 
   /* Radius */
-  --radius: 0.875rem;
+  --radius: 0.75rem;
 }
 
 /* =========================================
-   3. DARK MODE
+   3. DARK MODE (Minimalist Clean Dark-SAAS)
 ========================================= */
 
 .dark {
   color-scheme: dark;
 
   /* Brand Colors */
-  --brand: #1b4242;
-  --brand-secondary: #285b58;
-  --brand-accent: #77b6a8;
+  --brand: #10b981;
+  --brand-secondary: #18181b;
+  --brand-accent: #34d399;
 
-  /* Background */
-  --background: #08080a;
-  --foreground: #e8e8e8;
+  /* Background: Deep rich slate/black */
+  --background: #09090b;
+  --foreground: #f4f4f5;
 
-  /* Card */
-  --card: #111719;
-  --card-foreground: #e8e8e8;
+  /* Card: Elevated clean matte surface */
+  --card: #111114;
+  --card-foreground: #f4f4f5;
 
   /* Popover */
-  --popover: #111719;
-  --popover-foreground: #e8e8e8;
+  --popover: #111114;
+  --popover-foreground: #f4f4f5;
 
-  /* Primary */
-  --primary: #1b4242;
-  --primary-foreground: #ffffff;
+  /* Primary: Emerald / Green accent or clean high contrast */
+  --primary: #10b981;
+  --primary-foreground: #042f2e;
 
   /* Secondary */
-  --secondary: #285b58;
-  --secondary-foreground: #e8e8e8;
+  --secondary: #18181b;
+  --secondary-foreground: #e4e4e7;
 
   /* Muted */
-  --muted: #182322;
-  --muted-foreground: #a0ada8;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
 
   /* Accent */
-  --accent: #77b6a8;
-  --accent-foreground: #08080a;
+  --accent: #10b981;
+  --accent-foreground: #09090b;
 
   /* Feedback */
   --destructive: #ef4444;
 
-  /* Border & Input */
-  --border: #263331;
-  --input: #263331;
-  --ring: #77b6a8;
+  /* Border & Input: Crisp 1px thin outline */
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #10b981;
 
   /* Charts */
-  --chart-1: #77b6a8;
-  --chart-2: #39766d;
-  --chart-3: #285b58;
-  --chart-4: #a5c9be;
-  --chart-5: #1b4242;
+  --chart-1: #10b981;
+  --chart-2: #34d399;
+  --chart-3: #6ee7b7;
+  --chart-4: #27272a;
+  --chart-5: #3f3f46;
 
   /* Sidebar */
-  --sidebar: #111719;
-  --sidebar-foreground: #e8e8e8;
-  --sidebar-primary: #77b6a8;
-  --sidebar-primary-foreground: #08080a;
-  --sidebar-accent: #1b4242;
-  --sidebar-accent-foreground: #e8e8e8;
-  --sidebar-border: #263331;
-  --sidebar-ring: #77b6a8;
-
-  /* Glassmorphism */
-  --glass-background: rgba(17, 23, 25, 0.75);
-  --glass-border: rgba(119, 182, 168, 0.12);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  --sidebar: #111114;
+  --sidebar-foreground: #f4f4f5;
+  --sidebar-primary: #10b981;
+  --sidebar-primary-foreground: #042f2e;
+  --sidebar-accent: #18181b;
+  --sidebar-accent-foreground: #f4f4f5;
+  --sidebar-border: #27272a;
+  --sidebar-ring: #10b981;
 }
 
 /* =========================================
-   4. GLOBAL RESET
+   4. GLOBAL RESET & BASE STYLES
 ========================================= */
 
 * {
@@ -236,19 +226,17 @@ html {
   max-width: 100%;
   overflow-x: clip;
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
+  scroll-padding-top: 5.5rem;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   max-width: 100%;
   overflow-x: clip;
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-
-  transition:
-    background-color 200ms ease,
-    color 200ms ease;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
 }
 
 button,
@@ -263,111 +251,45 @@ button {
 }
 
 ::selection {
-  background: var(--brand);
-  color: #ffffff;
+  background: rgba(16, 185, 129, 0.25);
+  color: #f4f4f5;
 }
 
 /* =========================================
-   5. GLOBAL INTERACTIONS
+   5. MINIMALIST PATTERNS & UTILITIES
 ========================================= */
 
-.website-motion :where(a, button, [role="button"], [data-slot="card"]) {
-  transition-duration: 320ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+/* Faint grid background */
+.bg-grid-faint {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
 }
 
-/* =========================================
-   6. GLASSMORPHISM UTILITIES
-========================================= */
-
-.glass-panel {
-  background: var(--glass-background);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: var(--glass-shadow);
+/* Top radial ambient glow */
+.ambient-glow-top {
+  background: radial-gradient(ellipse 70% 40% at 50% -10%, rgba(16, 185, 129, 0.12), transparent 70%);
 }
 
-/* =========================================
-   7. HERO ANIMATIONS
-========================================= */
-
-/* Hero Glow */
-.hero-orb-drift {
-  animation: hero-orb-drift 18s ease-in-out infinite;
+/* Subtle border glow on hover */
+.card-hover-border {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-.hero-orb-drift-reverse {
-  animation: hero-orb-drift-reverse 22s ease-in-out infinite;
+.card-hover-border:hover {
+  border-color: rgba(16, 185, 129, 0.35);
+  box-shadow: 0 0 24px -6px rgba(16, 185, 129, 0.1);
+  transform: translateY(-2px);
 }
 
-.hero-star {
-  animation: hero-star 3.5s ease-in-out infinite;
-}
-
-@keyframes hero-orb-drift {
-  0%,
-  100% { transform: translate3d(0, 0, 0) scale(1); }
-  35% { transform: translate3d(45px, -40px, 0) scale(1.15); }
-  70% { transform: translate3d(-30px, 30px, 0) scale(0.95); }
-}
-
-@keyframes hero-orb-drift-reverse {
-  0%,
-  100% { transform: translate3d(0, 0, 0) scale(1); }
-  35% { transform: translate3d(-50px, 50px, 0) scale(1.1); }
-  70% { transform: translate3d(40px, -35px, 0) scale(0.9); }
-}
-
-@keyframes hero-star {
-  0%,
-  100% { opacity: 0.15; transform: scale(0.8); }
-  50% { opacity: 0.9; transform: scale(1.3); }
-}
-
-.hero-glow {
-  animation: hero-glow 9s ease-in-out infinite alternate;
-}
-
-@keyframes hero-glow {
-  from {
-    opacity: 0.65;
-    scale: 0.96;
-  }
-
-  to {
-    opacity: 1;
-    scale: 1.04;
-  }
-}
-
-/* Hero Orbit */
-.hero-orbit {
-  animation: hero-orbit 22s ease-in-out infinite alternate;
-}
-
-.hero-orbit-delayed {
-  animation-delay: -11s;
-}
-
-@keyframes hero-orbit {
-  from {
-    rotate: -8deg;
-    scale: 0.98;
-  }
-
-  to {
-    rotate: 8deg;
-    scale: 1.02;
-  }
-}
-
+/* Caret for typing */
 .typing-caret {
-  height: 1em;
+  height: 1.1em;
   width: 2px;
-  vertical-align: -0.1em;
-  background: currentColor;
-  animation: typing-caret 0.8s steps(2, jump-none) infinite;
+  vertical-align: -0.15em;
+  background: var(--primary);
+  animation: typing-caret 0.9s steps(2, jump-none) infinite;
 }
 
 @keyframes typing-caret {
@@ -376,36 +298,21 @@ button {
   }
 }
 
-/* =========================================
-   8. ACCESSIBILITY
-========================================= */
-
+/* Accessibility */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
   }
 
-  .hero-glow,
-  .hero-orbit,
-  .hero-orb-drift,
-  .hero-orb-drift-reverse,
-  .hero-star,
   .typing-caret {
     animation: none !important;
+    opacity: 1 !important;
   }
 
-  .typing-caret {
-    visibility: hidden;
-  }
-
-  .website-motion :where(a, button, [role="button"], [data-slot="card"]) {
-    transition-duration: 0.01ms !important;
+  .card-hover-border {
+    transform: none !important;
   }
 }
-
-/* =========================================
-   9. SHADCN BASE STYLES
-========================================= */
 
 @layer base {
   * {
@@ -414,9 +321,5 @@ button {
 
   body {
     @apply bg-background text-foreground;
-  }
-
-  html {
-    @apply font-sans;
   }
 }

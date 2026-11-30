@@ -46,10 +46,10 @@ async function WebsiteChrome({
       >
         Lewati ke konten utama
       </a>
-      <Navbar settings={settings} />
+      <Navbar />
       <main id="main-content" className="website-motion min-h-screen pt-24">{children}</main>
 
-      <Footer settings={settings} />
+      <Footer />
       <WhatsAppButton number={settings.whatsapp || settings.phone_number} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, '\\u003c') }} />
     </>

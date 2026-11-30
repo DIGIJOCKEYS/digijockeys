@@ -11,7 +11,6 @@ export const servicePillars = [
     tag: 'Website & sistem',
     icon: Code2,
     tagline: 'Website dan sistem digital untuk kebutuhan bisnis maupun personal.',
-    badgeColor: 'border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10',
   },
   {
     key: 'creative-design',
@@ -19,7 +18,6 @@ export const servicePillars = [
     tag: 'Visual & konten',
     icon: Palette,
     tagline: 'Materi visual yang mendukung identitas dan komunikasi Anda.',
-    badgeColor: 'border-teal-500/30 text-teal-600 dark:text-teal-400 bg-teal-500/10',
   },
   {
     key: 'academic-support',
@@ -27,69 +25,61 @@ export const servicePillars = [
     tag: 'Riset & penulisan',
     icon: GraduationCap,
     tagline: 'Dukungan untuk riset, analisis data, dan penyiapan dokumen akademik.',
-    badgeColor: 'border-primary/30 text-primary bg-primary/10',
   },
 ];
 
 export default function ServicesSection() {
   return (
-    <section id="services" className="relative isolate overflow-hidden scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28 lg:py-32">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-48 top-1/3 -z-10 size-[32rem] rounded-full bg-emerald-300/10 blur-[130px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-48 bottom-10 -z-10 size-[30rem] rounded-full bg-primary/10 blur-[120px]" />
-
-      <div className="mx-auto max-w-7xl">
+    <section id="services" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
+      <div className="mx-auto max-w-6xl">
         {/* Section Header */}
-        <Reveal className="mx-auto max-w-3xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1 text-xs font-bold uppercase tracking-[0.22em] text-primary">
-            LAYANAN
-          </div>
-          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+        <Reveal className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+            Layanan
+          </p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             Tiga bidang, satu langkah awal.
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Pilih bidang yang paling dekat dengan kebutuhan Anda untuk melihat katalog layanan.
+          <p className="mt-3 text-base text-muted-foreground">
+            Pilih bidang yang paling dekat dengan kebutuhan Anda.
           </p>
         </Reveal>
 
-        {/* 3 Core Category Pillars */}
-        <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {/* Cards */}
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
           {servicePillars.map((pillar, index) => {
             const Icon = pillar.icon;
             return (
-              <Reveal key={pillar.key} delay={index * 0.08} className="h-full">
-                <Card className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card/85 p-6 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:bg-card hover:shadow-xl hover:shadow-primary/10 sm:p-7">
-                  {/* Subtle top accent bar */}
-                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-primary/40 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
+              <Reveal key={pillar.key} delay={index * 0.07} className="h-full">
+                <Card className="card-hover-border flex h-full flex-col justify-between rounded-2xl border border-border bg-card p-6">
                   <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <span className="flex size-13 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-all duration-300 group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-foreground">
-                        <Icon className="size-6" />
+                    <div className="flex items-center gap-3">
+                      <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                        <Icon className="size-5" />
                       </span>
-                      <span className={`rounded-full border px-3 py-1 text-[11px] font-bold tracking-wide ${pillar.badgeColor}`}>
+                      <span className="rounded-full border border-border px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                         {pillar.tag}
                       </span>
                     </div>
 
-                    <CardHeader className="p-0 pt-6">
-                      <CardTitle className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                    <CardHeader className="p-0 pt-5">
+                      <CardTitle className="text-lg font-bold tracking-tight text-foreground">
                         {pillar.pillar}
                       </CardTitle>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                         {pillar.tagline}
                       </p>
                     </CardHeader>
-
                   </div>
 
-                  <div className="mt-8 border-t border-border/60 pt-5">
+                  <div className="mt-6 border-t border-border pt-4">
                     <Button
                       render={<Link href={`/services#${pillar.key}`} />}
-                      variant="outline"
-                      className="group/btn h-11 w-full rounded-xl border-border/80 bg-background/60 text-xs font-semibold hover:border-primary/50 hover:bg-primary hover:text-primary-foreground"
+                      variant="ghost"
+                      className="h-9 w-full rounded-lg text-xs font-semibold text-primary hover:bg-primary/5"
                     >
-                      <span>Jelajahi bidang ini</span>
-                      <ArrowRight className="size-3.5 transition-transform duration-200 group-hover/btn:translate-x-1" />
+                      Jelajahi bidang ini
+                      <ArrowRight className="size-3.5" />
                     </Button>
                   </div>
                 </Card>
@@ -98,15 +88,15 @@ export default function ServicesSection() {
           })}
         </div>
 
-        {/* CTA to view all services */}
-        <Reveal delay={0.25} className="mt-12 text-center">
+        {/* CTA */}
+        <Reveal delay={0.22} className="mt-10 text-center">
           <Button
             render={<Link href="/services" />}
             size="lg"
-            className="group h-13 rounded-2xl bg-primary px-8 text-sm font-semibold text-primary-foreground shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary/95 hover:shadow-lg"
+            className="h-11 rounded-xl bg-primary px-7 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
             Lihat katalog layanan
-            <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <ArrowRight className="size-4" />
           </Button>
         </Reveal>
       </div>

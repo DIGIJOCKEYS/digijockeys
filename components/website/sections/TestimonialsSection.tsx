@@ -9,14 +9,25 @@ type Review = Awaited<ReturnType<typeof getTestimonials>>[number];
 
 export default function TestimonialsSection({ reviews = [] }: { reviews?: Review[] }) {
   return (
-    <section id="testimonials" className="relative isolate overflow-hidden border-y border-border/70 bg-muted/20 px-4 py-16 sm:px-6 sm:py-20">
-      <div className="mx-auto max-w-7xl">
-        <Reveal className="mb-9 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <section
+      id="testimonials"
+      className="border-t border-border px-4 py-16 sm:px-6 sm:py-24"
+    >
+      <div className="mx-auto max-w-6xl">
+        <Reveal className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">ULASAN PELANGGAN</p>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">Cerita dari pelanggan</h2>
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+              Ulasan Pelanggan
+            </p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              Cerita dari pelanggan
+            </h2>
           </div>
-          <Button render={<Link href="/testimonials" />} variant="outline" className="w-fit rounded-xl">
+          <Button
+            render={<Link href="/testimonials" />}
+            variant="outline"
+            className="w-fit rounded-xl border-border text-sm font-semibold transition-colors hover:border-primary/40 hover:text-primary"
+          >
             Baca semua ulasan <ArrowRight className="size-4" />
           </Button>
         </Reveal>

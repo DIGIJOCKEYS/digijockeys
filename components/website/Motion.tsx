@@ -1,7 +1,7 @@
 
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from '@/lib/motion';
 import type { ReactNode } from 'react';
 
 export function Reveal({

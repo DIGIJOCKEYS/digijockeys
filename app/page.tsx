@@ -49,7 +49,7 @@ async function HomeContent() {
       >
         Lewati ke konten utama
       </a>
-      <Navbar settings={settings} />
+      <Navbar />
       <main id="main-content" className="website-motion">
         <HeroSection />
         <AboutSection />
@@ -58,7 +58,7 @@ async function HomeContent() {
         <TestimonialsSection reviews={reviews} />
         <CTASection />
       </main>
-      <Footer settings={settings} />
+      <Footer />
       <WhatsAppButton number={settings.whatsapp || settings.phone_number} />
     </>
   );

@@ -28,68 +28,52 @@ export default async function ContactPage() {
         text="Pilih WhatsApp, email, atau Instagram untuk memulai percakapan."
       />
 
-      <section className="relative isolate px-4 py-16 sm:px-6 sm:py-24">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-36 top-1/4 -z-10 size-[32rem] rounded-full bg-emerald-400/10 blur-[130px]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -left-36 bottom-10 -z-10 size-[30rem] rounded-full bg-primary/10 blur-[120px]" />
-
-        <div className="mx-auto grid max-w-7xl items-start gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
-          {/* Left Column: Direct channels (no jam operasional box) */}
-          <Reveal className="relative isolate flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card/85 p-6 shadow-sm backdrop-blur-md sm:p-9">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.2em] text-primary">
-                HUBUNGI KAMI
-              </div>
-              <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                Pilih kanal komunikasi
-              </h2>
-              <div className="mt-8">
-                <ContactSection settings={settings} />
-              </div>
-
-              {!settings.email && !settings.phone_number && !settings.instagram && (
-                <p className="mt-6 rounded-2xl border border-dashed border-border/80 bg-background/50 p-5 text-sm text-muted-foreground">
-                  Informasi kontak belum tersedia. Silakan kunjungi kembali halaman ini nanti.
-                </p>
-              )}
+      <section className="px-4 py-16 sm:px-6 sm:py-24">
+        <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-2 lg:gap-12">
+          {/* Left: Contact channels */}
+          <Reveal className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">Hubungi Kami</p>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Pilih kanal komunikasi
+            </h2>
+            <div className="mt-6">
+              <ContactSection settings={settings} />
             </div>
+
+            {!settings.email && !settings.phone_number && !settings.instagram && (
+              <p className="mt-6 rounded-xl border border-dashed border-border bg-muted/50 p-4 text-sm text-muted-foreground">
+                Informasi kontak belum tersedia. Silakan kunjungi kembali halaman ini nanti.
+              </p>
+            )}
           </Reveal>
 
-          {/* Right Column: WhatsApp Direct Callout */}
-          <Reveal delay={0.1}>
-            <Card
-              className="relative isolate overflow-hidden rounded-3xl border border-white/20 p-8 text-white shadow-2xl backdrop-blur-2xl sm:p-10"
-              style={{
-                background:
-                  'linear-gradient(135deg, rgba(27,66,66,0.98) 0%, rgba(35,82,76,0.94) 50%, rgba(18,48,45,0.98) 100%)',
-              }}
-            >
-              <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 -z-10 size-72 rounded-full border border-white/10" />
-              <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-20 -z-10 size-72 rounded-full bg-emerald-400/20 blur-3xl" />
-
-              <div className="flex size-14 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-emerald-200 shadow-inner">
-                <Image src="/icon/whatsapp.svg" alt="" width={30} height={30} />
+          {/* Right: WhatsApp callout */}
+          <Reveal delay={0.08}>
+            <Card className="card-hover-border rounded-2xl border border-border bg-card p-7 sm:p-9">
+              <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
+                <Image src="/icon/whatsapp.svg" alt="" width={26} height={26} />
               </div>
 
-              <CardHeader className="p-0 pt-6">
-                <CardTitle className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              <CardHeader className="p-0 pt-5">
+                <CardTitle className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                   Ceritakan kebutuhan Anda.
                 </CardTitle>
               </CardHeader>
 
-              <CardContent className="p-0 pt-8">
+              <CardContent className="p-0 pt-6">
                 {whatsapp ? (
                   <Button
                     render={<a href={whatsapp} target="_blank" rel="noreferrer" />}
                     size="lg"
-                    className="group h-13 w-full rounded-2xl bg-white text-sm font-bold text-primary shadow-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/95"
+                    className="h-11 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                   >
-                    <Image src="/icon/whatsapp.svg" alt="" width={20} height={20} />
-                    <span>Mulai Chat via WhatsApp</span>
-                    <ArrowUpRight className="size-4 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <Image src="/icon/whatsapp.svg" alt="" width={18} height={18} />
+                    Mulai Chat via WhatsApp
+                    <ArrowUpRight className="size-4" />
                   </Button>
                 ) : (
-                  <p className="rounded-2xl border border-white/20 bg-white/10 p-4 text-center text-sm text-white/80">
-                    Silakan gunakan kontak email di samping untuk menghubungi tim kami.
+                  <p className="rounded-xl border border-dashed border-border bg-muted/50 p-4 text-center text-sm text-muted-foreground">
+                    Gunakan kontak email di samping untuk menghubungi tim kami.
                   </p>
                 )}
               </CardContent>

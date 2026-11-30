@@ -21,9 +21,8 @@ export default async function PortfolioPage() {
         text="Jelajahi proyek website dan desain yang telah dikerjakan untuk klien."
       />
 
-      <section className="relative isolate px-4 py-12 sm:px-6 sm:py-20">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-48 top-1/3 -z-10 size-[32rem] rounded-full bg-emerald-400/10 blur-[130px]" />
-        <div className="mx-auto max-w-7xl">
+      <section className="px-4 py-12 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-6xl">
           <PortfolioGallery projects={projects} />
         </div>
       </section>

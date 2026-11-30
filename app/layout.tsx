@@ -36,8 +36,8 @@ export async function generateMetadata(): Promise<Metadata> {
   'use cache';
   cacheLife('minutes');
   const settings = await getSiteSettings();
-  const title = settings.meta_title?.trim() || `${settings.business_name} | Jasa Website & Solusi Digital Kreatif`;
-  const description = settings.meta_description?.trim() || settings.description?.trim() || siteDescription;
+  const title = settings.meta_title?.trim() || `${settings.business_name} | Premium Tech Solutions`;
+  const description = settings.meta_description?.trim() || settings.description?.trim() || "Solusi digital kreatif & pendampingan akademik terintegrasi.";
   const logoUrl = settings.logo_path?.startsWith('http')
     ? settings.logo_path
     : new URL(settings.logo_path || '/logo.png', siteUrl).toString();
