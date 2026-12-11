@@ -20,7 +20,6 @@ export default async function ServicesPage() {
   return (
     <>
       <PageIntro
-        eyebrow={<T en="Services">Layanan</T>}
         title={<T en="DigiJockeys services">Layanan DigiJockeys</T>}
         text={<T en="Pick a service area, then see what is available right now.">Pilih bidang layanan, lalu lihat pilihan yang tersedia saat ini.</T>}
       />
@@ -29,7 +28,6 @@ export default async function ServicesPage() {
         <div className="container-site">
           <SectionHeading
             id="areas-title"
-            eyebrow={<T en="Service areas">Bidang layanan</T>}
             title={<T en="Three main areas for different needs.">Tiga bidang utama untuk kebutuhan yang berbeda.</T>}
           />
           <div className="mt-12 grid gap-5 md:grid-cols-3">
@@ -77,7 +75,7 @@ export default async function ServicesPage() {
 
       <section id="katalog" aria-labelledby="catalog-title" className="scroll-mt-20 border-t border-border py-24 sm:py-32">
         <div className="container-site">
-          <SectionHeading id="catalog-title" eyebrow={<T en="Catalogue">Katalog</T>} title={<T en="Service catalogue">Katalog layanan</T>} />
+          <SectionHeading id="catalog-title" title={<T en="Service catalogue">Katalog layanan</T>} />
           <div className="mt-12">
             <ServiceCards services={services} />
           </div>

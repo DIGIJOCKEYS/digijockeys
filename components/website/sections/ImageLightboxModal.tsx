@@ -106,8 +106,10 @@ export default function ImageLightboxModal({
           )}
 
           <div className="relative flex max-h-[86vh] max-w-[95vw] items-center justify-center overflow-auto rounded-2xl">
+            {/* eslint-disable-next-line @next/next/no-img-element -- full-size view of an image of unknown size; the grid thumbnails already use next/image */}
             <img
               key={image.src}
+              decoding="async"
               src={image.src}
               alt={image.alt}
               className="max-h-[84vh] max-w-[92vw] rounded-2xl object-contain shadow-2xl"

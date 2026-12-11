@@ -46,8 +46,7 @@ function Intro({ className = '', headingId }: { className?: string; headingId?: 
   const { t } = useLang();
   return (
     <div className={className}>
-      <p className="eyebrow">{t('Layanan', 'Services')}</p>
-      <h2 id={headingId} className="mt-5 max-w-[14ch] text-balance text-[clamp(2rem,4.2vw,3.25rem)] font-bold leading-[1.08] tracking-[-0.03em] text-foreground">
+      <h2 id={headingId} className="max-w-[14ch] text-balance text-[clamp(2rem,4.2vw,3.25rem)] font-bold leading-[1.08] tracking-[-0.03em] text-foreground">
         {t('Tiga bidang, satu langkah awal.', 'Three areas, one first step.')}
       </h2>
       <p className="mt-4 max-w-[36ch] text-base leading-relaxed text-muted-foreground sm:text-lg">

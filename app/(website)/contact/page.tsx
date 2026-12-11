@@ -19,7 +19,6 @@ export default async function ContactPage() {
   return (
     <>
       <PageIntro
-        eyebrow={<T en="Contact">Kontak</T>}
         title={<T en="Contact DigiJockeys">Hubungi DigiJockeys</T>}
         text={<T en="Choose WhatsApp, email or Instagram to start the conversation.">Pilih WhatsApp, email, atau Instagram untuk memulai percakapan.</T>}
       />
@@ -27,10 +26,7 @@ export default async function ContactPage() {
       <section aria-labelledby="channels-title" className="py-24 sm:py-32">
         <div className="container-site grid items-start gap-12 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
           <Reveal className="lg:sticky lg:top-32">
-            <p className="eyebrow">
-              <T en="Reach us">Hubungi kami</T>
-            </p>
-            <h2 id="channels-title" className="mt-5 max-w-[16ch] text-balance text-[clamp(1.85rem,3.6vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] text-foreground">
+            <h2 id="channels-title" className="max-w-[16ch] text-balance text-[clamp(1.85rem,3.6vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] text-foreground">
               <T en="Tell us what you need.">Ceritakan kebutuhan Anda.</T>
             </h2>
             <p className="mt-4 max-w-[40ch] text-base leading-relaxed text-muted-foreground sm:text-lg">

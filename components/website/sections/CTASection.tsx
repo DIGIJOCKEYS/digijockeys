@@ -10,13 +10,9 @@ export default function CTASection() {
     <section aria-labelledby="cta-title" className="py-20 sm:py-28">
       <div className="container-site">
         <Reveal className="relative overflow-hidden rounded-[2rem] bg-primary px-6 py-16 text-primary-foreground sm:px-14 sm:py-20">
-          <div aria-hidden="true" className="dot-ground pointer-events-none absolute inset-0 opacity-25 [--dot:currentColor] [mask-image:linear-gradient(to_left,black,transparent_70%)]" />
           <div className="relative flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] opacity-70">
-                <T en="Let's work together">Mari bekerja sama</T>
-              </p>
-              <h2 id="cta-title" className="mt-4 max-w-[16ch] text-balance text-[clamp(2rem,4.6vw,3.5rem)] font-bold leading-[1.06] tracking-[-0.03em]">
+              <h2 id="cta-title" className="max-w-[16ch] text-balance text-[clamp(2rem,4.6vw,3.5rem)] font-bold leading-[1.06] tracking-[-0.03em]">
                 <T en="Have a plan you'd like to talk through?">Ada rencana yang ingin dibahas?</T>
               </h2>
               <p className="mt-4 max-w-[40ch] text-base leading-relaxed opacity-80 sm:text-lg">

@@ -17,7 +17,6 @@ export default async function PortfolioPage() {
   return (
     <>
       <PageIntro
-        eyebrow={<T en="Portfolio">Portofolio</T>}
         title={<T en="DigiJockeys digital work">Karya digital DigiJockeys</T>}
         text={<T en="Browse website and design projects we have built for clients.">Jelajahi proyek website dan desain yang telah dikerjakan untuk klien.</T>}
       />

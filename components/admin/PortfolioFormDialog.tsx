@@ -1,6 +1,7 @@
 'use client';
+/* eslint-disable @next/next/no-img-element -- previews of files picked on this device (blob: URLs), which next/image cannot load or optimize. */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { LoaderCircle, Plus, Save, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import { Label } from '@/components/ui/label';
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { notify } from '@/components/shared/ActionToast';
+import { useObjectUrls } from '@/lib/use-object-urls';
 
 export type PortfolioStatus = 'Published' | 'Draft';
 
@@ -47,6 +49,8 @@ export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, init
   const [form, setForm] = useState<PortfolioFormData>(emptyForm);
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
+  const [thumbnailPreview] = useObjectUrls(useMemo(() => [thumbnailFile], [thumbnailFile]));
+  const galleryPreviews = useObjectUrls(galleryFiles);
   const [imageError, setImageError] = useState('');
 
   const isEditing = Boolean(initialData);
@@ -132,7 +136,7 @@ export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, init
             {form.thumbnail && (
               <div className="overflow-hidden rounded-lg border border-border bg-muted">
                 <img
-                  src={thumbnailFile ? URL.createObjectURL(thumbnailFile) : form.thumbnail}
+                  src={thumbnailPreview ?? form.thumbnail}
                   alt="Portfolio thumbnail preview"
                   className="h-40 w-full object-cover"
                   onError={(event) => {
@@ -155,7 +159,7 @@ export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, init
             <p className="text-xs text-muted-foreground">Add multiple project photos for the detail gallery.</p>
             <div className="flex flex-wrap gap-2">
               {(form.galleryPaths ?? []).map((path, index) => <div key={`${path}-${index}`} className="relative size-16 overflow-hidden rounded-md border"><img src={path} alt={`Gallery photo ${index + 1}`} className="size-full object-cover" /><button type="button" className="absolute right-0 top-0 rounded-bl bg-background/90 p-1" onClick={() => setForm((current) => ({ ...current, galleryPaths: (current.galleryPaths ?? []).filter((_, itemIndex) => itemIndex !== index) }))} aria-label="Remove gallery photo"><X className="size-3" /></button></div>)}
-              {galleryFiles.map((file, index) => <div key={`${file.name}-${index}`} className="relative size-16 overflow-hidden rounded-md border"><img src={URL.createObjectURL(file)} alt={file.name} className="size-full object-cover" /><button type="button" className="absolute right-0 top-0 rounded-bl bg-background/90 p-1" onClick={() => setGalleryFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))} aria-label="Remove selected photo"><X className="size-3" /></button></div>)}
+              {galleryFiles.map((file, index) => <div key={`${file.name}-${index}`} className="relative size-16 overflow-hidden rounded-md border"><img src={galleryPreviews[index] ?? undefined} alt={file.name} className="size-full object-cover" /><button type="button" className="absolute right-0 top-0 rounded-bl bg-background/90 p-1" onClick={() => setGalleryFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))} aria-label="Remove selected photo"><X className="size-3" /></button></div>)}
             </div>
           </div>
 

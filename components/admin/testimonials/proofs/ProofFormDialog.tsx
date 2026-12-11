@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable @next/next/no-img-element -- previews of files picked on this device (blob: URLs), which next/image cannot load or optimize. */
 
 import { useEffect, useRef, useState } from 'react';
 import { Plus, Save, Upload, LoaderCircle, ImagePlus, X, Image as ImageIcon } from 'lucide-react';

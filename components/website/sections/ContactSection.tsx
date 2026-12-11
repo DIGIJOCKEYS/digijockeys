@@ -7,7 +7,7 @@ import { ArrowUpRight, Copy, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Reveal } from '@/components/website/Motion';
 import type { SiteSettings } from '@/lib/supabase/public-data';
-import { getWhatsAppUrl } from '@/lib/whatsapp';
+import { getInstagramHandle, getInstagramUrl, getWhatsAppUrl } from '@/lib/social';
 
 export default function ContactSection({ settings }: { settings: SiteSettings }) {
   const { t } = useLang();
@@ -26,12 +26,8 @@ export default function ContactSection({ settings }: { settings: SiteSettings })
   const whatsappNumber = settings.whatsapp || settings.phone_number;
   const whatsappUrl = getWhatsAppUrl(whatsappNumber);
 
-  const instagramHref = settings.instagram
-    ? settings.instagram.startsWith('http')
-      ? settings.instagram
-      : `https://instagram.com/${settings.instagram.replace(/^@/, '')}`
-    : null;
-  const instagramHandle = settings.instagram ? `@${settings.instagram.replace(/\/+$/, '').split('/').pop()?.replace(/^@/, '')}` : null;
+  const instagramHref = getInstagramUrl(settings.instagram);
+  const instagramHandle = getInstagramHandle(settings.instagram);
 
   return (
     <div className="flex flex-col gap-4">

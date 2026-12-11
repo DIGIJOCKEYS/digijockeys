@@ -5,6 +5,7 @@ import Footer from '@/components/website/layout/Footer';
 import WhatsAppButton from '@/components/website/layout/WhatsAppButton';
 import SmoothScroll from '@/components/website/SmoothScroll';
 import SkipLink from '@/components/website/layout/SkipLink';
+import { getInstagramUrl } from '@/lib/social';
 import { getSiteSettings } from '@/lib/supabase/public-data';
 import { siteUrl } from '@/lib/seo';
 
@@ -14,11 +15,7 @@ async function WebsiteChrome({
   children: React.ReactNode;
 }>) {
   const settings = await getSiteSettings();
-  const instagram = settings.instagram
-    ? settings.instagram.startsWith('http')
-      ? settings.instagram
-      : `https://instagram.com/${settings.instagram.replace(/^@/, '')}`
-    : null;
+  const instagram = getInstagramUrl(settings.instagram);
   const organization = {
     '@context': 'https://schema.org',
     '@type': 'Organization',

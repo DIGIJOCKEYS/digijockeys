@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import { T } from '@/components/website/i18n';
 import { getSiteSettings } from '@/lib/supabase/public-data';
-import { getWhatsAppUrl } from '@/lib/whatsapp';
+import { getInstagramUrl, getWhatsAppUrl } from '@/lib/social';
 
 const footerLinks = [
   { id: 'Layanan', en: 'Services', href: '/services' },
@@ -15,11 +15,7 @@ const footerLinks = [
 
 export default async function Footer() {
   const settings = await getSiteSettings();
-  const instagram = settings.instagram
-    ? settings.instagram.startsWith('http')
-      ? settings.instagram
-      : `https://instagram.com/${settings.instagram.replace(/^@/, '')}`
-    : null;
+  const instagram = getInstagramUrl(settings.instagram);
   const whatsapp = getWhatsAppUrl(settings.whatsapp || settings.phone_number);
 
   return (

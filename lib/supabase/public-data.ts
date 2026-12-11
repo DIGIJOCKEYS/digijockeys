@@ -1,5 +1,6 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { cacheLife } from 'next/cache';
+import { fallbackLinks, isAllowedLinkUrl, type HubLink } from '@/lib/links';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -25,7 +26,7 @@ export type SiteSettings = {
 
 export const defaultSettings: SiteSettings = {
   business_name: 'DigiJockeys', tagline: null, description: null, logo_path: '/logo.png',
-  email: 'digijockeys@gmail.com', phone_number: '082241826598', whatsapp: '6282241826598', instagram: 'https://www.instagram.com/digijockeys__/',
+  email: 'digijockeys@gmail.com', phone_number: '082241826598', whatsapp: '6282241826598', instagram: 'https://www.instagram.com/digijockeys/',
   meta_title: null, meta_description: null, keywords: [], favicon_path: '/logo.png',
 };
 
@@ -89,4 +90,20 @@ export async function getProofs() {
   if (!publicDb) return [];
   const { data } = await publicDb.from('customer_proofs').select('id,image_path,description,proof_date,services(name)').eq('status', 'published').order('proof_date', { ascending: false });
   return (data ?? []).map((proof) => ({ ...proof, image_path: mediaUrl(proof.image_path) ?? proof.image_path }));
+}
+
+/** Active links for /links, in the admin's order. Falls back to the built-in list if the table is missing or empty. */
+export async function getHubLinks(): Promise<HubLink[]> {
+  'use cache';
+  cacheLife('seconds');
+  if (!publicDb) return fallbackLinks;
+  const { data, error } = await publicDb
+    .from('hub_links')
+    .select('id,key,label,detail_id,detail_en,url,icon,sort_order,is_active')
+    .eq('is_active', true)
+    .order('sort_order')
+    .order('created_at');
+  if (error || !data?.length) return fallbackLinks;
+  // The database already rejects other schemes; checked again because this is what the public page links to.
+  return data.filter((link) => isAllowedLinkUrl(link.url));
 }

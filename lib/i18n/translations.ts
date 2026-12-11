@@ -1,5 +1,417 @@
 export const idTranslations: Record<string, string> = Object.fromEntries([
   [
+    "7 days",
+    "7 hari"
+  ],
+  [
+    "30 days",
+    "30 hari"
+  ],
+  [
+    "90 days",
+    "90 hari"
+  ],
+  [
+    "Clicks per platform",
+    "Klik per platform"
+  ],
+  [
+    "How often each link was clicked in this period. Pick a platform to see its clicks per day.",
+    "Berapa kali tiap link diklik di periode ini. Pilih platform untuk melihat kliknya per hari."
+  ],
+  [
+    "All platforms",
+    "Semua platform"
+  ],
+  [
+    "Platform",
+    "Platform"
+  ],
+  [
+    "Share",
+    "Porsi"
+  ],
+  [
+    "Previous period",
+    "Periode sebelumnya"
+  ],
+  [
+    "Change",
+    "Perubahan"
+  ],
+  [
+    "Per 100 visits",
+    "Per 100 kunjungan"
+  ],
+  [
+    "Total",
+    "Total"
+  ],
+  [
+    "Show in the chart",
+    "Tampilkan di grafik"
+  ],
+  [
+    "Manage Links",
+    "Kelola Link"
+  ],
+  [
+    "Manage links",
+    "Kelola link"
+  ],
+  [
+    "The links on your public /links page. Changes appear there within a few seconds.",
+    "Link di halaman publik /links. Perubahan tampil di sana dalam beberapa detik."
+  ],
+  [
+    "View page",
+    "Lihat halaman"
+  ],
+  [
+    "Analytics",
+    "Analitik"
+  ],
+  [
+    "Add link",
+    "Tambah link"
+  ],
+  [
+    "Edit link",
+    "Ubah link"
+  ],
+  [
+    "Shown on the public /links page.",
+    "Ditampilkan di halaman publik /links."
+  ],
+  [
+    "Name",
+    "Nama"
+  ],
+  [
+    "Address (URL)",
+    "Alamat (URL)"
+  ],
+  [
+    "https:// for websites, mailto: for email, tel: for phone.",
+    "https:// untuk website, mailto: untuk email, tel: untuk telepon."
+  ],
+  [
+    "Icon",
+    "Ikon"
+  ],
+  [
+    "Analytics key",
+    "Kunci analitik"
+  ],
+  [
+    "Fixed, so past clicks stay counted.",
+    "Tetap, agar klik lama tetap terhitung."
+  ],
+  [
+    "Cannot be changed later.",
+    "Tidak bisa diubah nanti."
+  ],
+  [
+    "Subtitle (Indonesian)",
+    "Subjudul (Indonesia)"
+  ],
+  [
+    "Subtitle (English)",
+    "Subjudul (Inggris)"
+  ],
+  [
+    "Show on the /links page",
+    "Tampilkan di halaman /links"
+  ],
+  [
+    "Save changes",
+    "Simpan perubahan"
+  ],
+  [
+    "Hidden",
+    "Disembunyikan"
+  ],
+  [
+    "Deleted",
+    "Dihapus"
+  ],
+  [
+    "Hide",
+    "Sembunyikan"
+  ],
+  [
+    "Show",
+    "Tampilkan"
+  ],
+  [
+    "Move up",
+    "Naikkan"
+  ],
+  [
+    "Move down",
+    "Turunkan"
+  ],
+  [
+    "Delete this link?",
+    "Hapus link ini?"
+  ],
+  [
+    "Links table not set up yet",
+    "Tabel link belum dibuat"
+  ],
+  [
+    "Run supabase/link-hub.sql once in the Supabase SQL Editor, then refresh this page.",
+    "Jalankan supabase/link-hub.sql sekali di Supabase SQL Editor, lalu muat ulang halaman ini."
+  ],
+  [
+    "Could not load links",
+    "Link gagal dimuat"
+  ],
+  [
+    "No links yet. The page shows the built-in list until you add one.",
+    "Belum ada link. Halaman memakai daftar bawaan sampai Anda menambahkan link."
+  ],
+  [
+    "Name is required.",
+    "Nama wajib diisi."
+  ],
+  [
+    "Use lowercase letters, numbers and dashes only.",
+    "Gunakan huruf kecil, angka, dan tanda hubung saja."
+  ],
+  [
+    "Another link already uses this key.",
+    "Kunci ini sudah dipakai link lain."
+  ],
+  [
+    "Start with https://, mailto: or tel:.",
+    "Awali dengan https://, mailto:, atau tel:."
+  ],
+  [
+    "How many people open your /links page, which links they click, and when.",
+    "Berapa orang membuka halaman /links, link mana yang diklik, dan kapan."
+  ],
+  [
+    "Period",
+    "Periode"
+  ],
+  [
+    "1 year",
+    "1 tahun"
+  ],
+  [
+    "Export CSV",
+    "Ekspor CSV"
+  ],
+  [
+    "Analytics update not installed yet",
+    "Pembaruan analitik belum dipasang"
+  ],
+  [
+    "Unique visitors",
+    "Pengunjung unik"
+  ],
+  [
+    "Times /links was opened",
+    "Jumlah /links dibuka"
+  ],
+  [
+    "Different browser sessions",
+    "Sesi browser yang berbeda"
+  ],
+  [
+    "Link clicks \u00f7 page visits",
+    "Klik link ÷ kunjungan halaman"
+  ],
+  [
+    "Visitors who clicked",
+    "Pengunjung yang mengklik"
+  ],
+  [
+    "Visitors who clicked at least one link",
+    "Pengunjung yang mengklik minimal satu link"
+  ],
+  [
+    "vs previous period",
+    "dibanding periode sebelumnya"
+  ],
+  [
+    "New this period",
+    "Baru di periode ini"
+  ],
+  [
+    "No data before",
+    "Belum ada data sebelumnya"
+  ],
+  [
+    "Visits and clicks per day",
+    "Kunjungan dan klik per hari"
+  ],
+  [
+    "Hover or use the arrow keys to read a day (Jakarta time).",
+    "Arahkan kursor atau pakai tombol panah untuk membaca tiap hari (waktu Jakarta)."
+  ],
+  [
+    "Show as table",
+    "Tampilkan sebagai tabel"
+  ],
+  [
+    "Hide table",
+    "Sembunyikan tabel"
+  ],
+  [
+    "Share of all clicks, and the change against the previous period",
+    "Porsi dari semua klik, dan perubahannya dibanding periode sebelumnya"
+  ],
+  [
+    "No link clicks in this period.",
+    "Belum ada klik link di periode ini."
+  ],
+  [
+    "Busy hours",
+    "Jam ramai"
+  ],
+  [
+    "Visits and clicks by hour of the day",
+    "Kunjungan dan klik per jam"
+  ],
+  [
+    "Busiest hour:",
+    "Jam paling ramai:"
+  ],
+  [
+    "No activity yet in this period.",
+    "Belum ada aktivitas di periode ini."
+  ],
+  [
+    "Devices",
+    "Perangkat"
+  ],
+  [
+    "Page visits by screen size",
+    "Kunjungan halaman menurut ukuran layar"
+  ],
+  [
+    "No visits in this period.",
+    "Belum ada kunjungan di periode ini."
+  ],
+  [
+    "Where visitors come from",
+    "Asal pengunjung"
+  ],
+  [
+    "The site that sent them; \u201cdirect\u201d means typed, bookmarked or opened from an app",
+    "Situs yang mengirim mereka; “langsung” berarti diketik, dari bookmark, atau dibuka dari aplikasi"
+  ],
+  [
+    "Direct / app",
+    "Langsung / aplikasi"
+  ],
+  [
+    "Recent activity",
+    "Aktivitas terbaru"
+  ],
+  [
+    "The latest 25 visits and clicks",
+    "25 kunjungan dan klik terakhir"
+  ],
+  [
+    "Time",
+    "Waktu"
+  ],
+  [
+    "Event",
+    "Kejadian"
+  ],
+  [
+    "Link",
+    "Link"
+  ],
+  [
+    "Device",
+    "Perangkat"
+  ],
+  [
+    "Source",
+    "Sumber"
+  ],
+  [
+    "Click",
+    "Klik"
+  ],
+  [
+    "Visit",
+    "Kunjungan"
+  ],
+  [
+    "Loading\u2026",
+    "Memuat…"
+  ],
+  [
+    "No activity in this period.",
+    "Belum ada aktivitas di periode ini."
+  ],
+  [
+    "Mobile",
+    "HP"
+  ],
+  [
+    "Desktop",
+    "Desktop"
+  ],
+  [
+    "Tablet",
+    "Tablet"
+  ],
+  [
+    "Unknown",
+    "Tidak diketahui"
+  ],
+  [
+    "Link Analytics",
+    "Analitik Link"
+  ],
+  [
+    "Page visits",
+    "Kunjungan halaman"
+  ],
+  [
+    "Link clicks",
+    "Klik link"
+  ],
+  [
+    "Clicks on all links",
+    "Klik pada semua link"
+  ],
+  [
+    "Clicks per visit",
+    "Klik per kunjungan"
+  ],
+  [
+    "Per day",
+    "Per hari"
+  ],
+  [
+    "Visits",
+    "Kunjungan"
+  ],
+  [
+    "Clicks",
+    "Klik"
+  ],
+  [
+    "Refresh",
+    "Muat ulang"
+  ],
+  [
+    "Could not load analytics",
+    "Analitik gagal dimuat"
+  ],
+  [
+    "Check your connection and admin access, then refresh.",
+    "Periksa koneksi dan akses admin, lalu muat ulang."
+  ],
+  [
     "Dashboard Overview",
     "Ringkasan Dasbor"
   ],

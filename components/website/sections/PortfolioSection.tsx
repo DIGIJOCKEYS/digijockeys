@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProjectCards, SectionHeading } from '@/components/website/sections/ContentSections';
-import { Reveal } from '@/components/website/Motion';
 import { T } from '@/components/website/i18n';
 import type { getProjects } from '@/lib/supabase/public-data';
 
@@ -12,7 +11,6 @@ export default function PortfolioSection({ projects }: { projects: Awaited<Retur
       <div className="container-site">
         <SectionHeading
           id="portfolio-title"
-          eyebrow={<T en="Portfolio">Portofolio</T>}
           title={<T en="Selected work.">Beberapa karya pilihan.</T>}
           text={<T en="Website and design projects built for our clients.">Proyek website dan desain yang dikerjakan untuk kebutuhan klien.</T>}
           action={
@@ -22,9 +20,9 @@ export default function PortfolioSection({ projects }: { projects: Awaited<Retur
             </Button>
           }
         />
-        <Reveal className="mt-12">
-          <ProjectCards projects={projects.slice(0, 3)} />
-        </Reveal>
+        <div className="mt-12">
+          <ProjectCards projects={projects} />
+        </div>
       </div>
     </section>
   );

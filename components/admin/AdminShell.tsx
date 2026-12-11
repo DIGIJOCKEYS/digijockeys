@@ -27,6 +27,8 @@ const pageTitles: Record<string, string> = {
   '/admin/services': 'Services',
   '/admin/portfolio': 'Portfolio',
   '/admin/testimonials': 'Testimonials',
+  '/admin/links': 'Link Analytics',
+  '/admin/links/manage': 'Manage Links',
   '/admin/settings': 'Settings',
 };
 

@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Reveal } from '@/components/website/Motion';
+import LoadMoreGrid from '@/components/website/LoadMoreGrid';
 import ImageLightboxModal from '@/components/website/sections/ImageLightboxModal';
 import { extractServiceName } from '@/lib/supabase/client-utils';
 import type { getProofs } from '@/lib/supabase/public-data';
@@ -33,8 +33,8 @@ export default function ProofGallery({ proofs = [] }: { proofs?: Proof[] }) {
 
   return (
     <>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {proofs.map((proof, index) => {
+      <LoadMoreGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {proofs.map((proof) => {
           const serviceName = extractServiceName(proof.services);
           const formattedDate = proof.proof_date
             ? new Date(`${proof.proof_date}T00:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'id-ID', {
@@ -45,8 +45,8 @@ export default function ProofGallery({ proofs = [] }: { proofs?: Proof[] }) {
             : null;
 
           return (
-            <Reveal key={proof.id} delay={index * 0.06} className="h-full">
               <Card
+                key={proof.id}
                 role="button"
                 tabIndex={0}
                 aria-label={t(`Lihat detail bukti ${serviceName}`, `View proof details: ${serviceName}`)}
@@ -106,10 +106,9 @@ export default function ProofGallery({ proofs = [] }: { proofs?: Proof[] }) {
                   </div>
                 </CardContent>
               </Card>
-            </Reveal>
           );
         })}
-      </div>
+      </LoadMoreGrid>
 
       {/* Lightbox Modal Dialog */}
       <Dialog open={!!selectedProof} onOpenChange={(open) => !open && setSelectedProof(null)}>

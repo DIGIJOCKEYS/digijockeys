@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, BriefcaseBusiness, FolderKanban, MessageSquareQuote, Settings } from 'lucide-react';
+import { LayoutDashboard, BriefcaseBusiness, FolderKanban, MessageSquareQuote, Settings, Link2, ChartColumn } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/components/providers/LanguageProvider';
@@ -30,6 +30,16 @@ const navigation = [
     icon: MessageSquareQuote,
   },
   {
+    title: 'Link Analytics',
+    href: '/admin/links',
+    icon: ChartColumn,
+  },
+  {
+    title: 'Manage Links',
+    href: '/admin/links/manage',
+    icon: Link2,
+  },
+  {
     title: 'Settings',
     href: '/admin/settings',
     icon: Settings,
@@ -42,8 +52,13 @@ interface AdminSidebarProps {
 
 export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
   const pathname = usePathname();
+  // The most specific menu item wins, so /admin/links/manage does not also light up /admin/links.
+  const activeHref = navigation
+    .map((item) => item.href)
+    .filter((href) => (href === '/admin' ? pathname === '/admin' : pathname === href || pathname.startsWith(`${href}/`)))
+    .sort((a, b) => b.length - a.length)[0];
   const { language } = useLanguage();
-  const labels: Record<string, string> = language === 'en' ? {} : { Dashboard: 'Dasbor', Services: 'Layanan', Portfolio: 'Portofolio', Testimonials: 'Testimoni', Settings: 'Pengaturan' };
+  const labels: Record<string, string> = language === 'en' ? {} : { Dashboard: 'Dasbor', Services: 'Layanan', Portfolio: 'Portofolio', Testimonials: 'Testimoni', 'Link Analytics': 'Analitik Link', 'Manage Links': 'Kelola Link', Settings: 'Pengaturan' };
 
   return (
     <aside className="flex h-full w-64 flex-col bg-card">
@@ -66,7 +81,7 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
         {navigation.map((item) => {
           const Icon = item.icon;
 
-          const isActive = item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
+          const isActive = item.href === activeHref;
 
           return (
             <Link

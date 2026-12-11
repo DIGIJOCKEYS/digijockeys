@@ -9,11 +9,11 @@ export default function AboutSection() {
   return (
     <section id="about" aria-labelledby="about-title" className="scroll-mt-24 border-t border-border py-24 sm:py-32">
       <div className="container-site">
-        <h2 id="about-title" className="eyebrow">
+        <h2 id="about-title" className="sr-only">
           <T en="About DigiJockeys">Tentang DigiJockeys</T>
         </h2>
         <ScrollHighlight
-          className="mt-8 max-w-[24ch] text-balance text-[clamp(1.85rem,4.4vw,3.5rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-foreground"
+          className="max-w-[24ch] text-balance text-[clamp(1.85rem,4.4vw,3.5rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-foreground"
           id="Solusi yang baik dimulai dari kebutuhan yang jelas. Kami mulai dari tujuan Anda, lalu menemukan langkah yang sesuai."
           en="Good solutions start with clear needs. We begin with your goal, then find the steps that fit."
         />

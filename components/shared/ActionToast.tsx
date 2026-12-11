@@ -1,13 +1,22 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CheckCircle2, CircleAlert, LoaderCircle } from 'lucide-react';
+import { CheckCircle2, CircleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 export type ToastMessage = { message: string; type: 'success' | 'error' };
 
 const translations: Record<string, string> = {
+  "Link added.": "Link berhasil ditambahkan.",
+  "Link updated.": "Link berhasil diperbarui.",
+  "Link deleted.": "Link berhasil dihapus.",
+  "Link hidden.": "Link disembunyikan.",
+  "Link shown.": "Link ditampilkan.",
+  "Another link already uses this key.": "Kunci ini sudah dipakai link lain.",
+  "Could not save the link.": "Link gagal disimpan.",
+  "Could not save the new order.": "Urutan baru gagal disimpan.",
+  "Could not delete the link.": "Link gagal dihapus.",
   'Service created successfully.': 'Layanan berhasil ditambahkan.',
   'Service updated successfully.': 'Layanan berhasil diperbarui.',
   'Service deleted successfully.': 'Layanan berhasil dihapus.',
@@ -62,8 +71,4 @@ export default function ActionToast() {
       </DialogContent>
     </Dialog>
   );
-}
-
-export function LoadingIcon() {
-  return <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />;
 }

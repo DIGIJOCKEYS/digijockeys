@@ -35,18 +35,17 @@ export default function AboutPage() {
   return (
     <>
       <PageIntro
-        eyebrow={<T en="About us">Tentang kami</T>}
         title={<T en="About DigiJockeys">Tentang DigiJockeys</T>}
         text={<T en="A creative digital studio for technology, design and academic needs.">Studio digital kreatif untuk kebutuhan teknologi, desain, dan akademik.</T>}
       />
 
       <section aria-labelledby="approach-title" className="py-24 sm:py-32">
         <div className="container-site">
-          <h2 id="approach-title" className="eyebrow">
+          <h2 id="approach-title" className="sr-only">
             <T en="Our approach">Pendekatan kami</T>
           </h2>
           <ScrollHighlight
-            className="mt-8 max-w-[26ch] text-balance text-[clamp(1.85rem,4.2vw,3.25rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-foreground"
+            className="max-w-[26ch] text-balance text-[clamp(1.85rem,4.2vw,3.25rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-foreground"
             id="Mulai dari memahami konteks. Kami bekerja bersama individu, mahasiswa, dan bisnis untuk memperjelas kebutuhan sebelum menentukan langkah."
             en="It starts with understanding the context. We work with individuals, students and businesses to clarify needs before choosing the next step."
           />
@@ -57,10 +56,7 @@ export default function AboutPage() {
       <section aria-labelledby="principles-title" className="border-t border-border py-24 sm:py-32">
         <div className="container-site grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
           <div className="lg:sticky lg:top-32 lg:self-start">
-            <p className="eyebrow">
-              <T en="How we work">Prinsip kerja</T>
-            </p>
-            <h2 id="principles-title" className="mt-5 max-w-[16ch] text-balance text-[clamp(1.85rem,3.6vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] text-foreground">
+            <h2 id="principles-title" className="max-w-[16ch] text-balance text-[clamp(1.85rem,3.6vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] text-foreground">
               <T en="Clear, careful collaboration.">Kolaborasi yang jelas dan cermat.</T>
             </h2>
           </div>

@@ -58,6 +58,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-visits: var(--chart-visits);
+  --color-chart-clicks: var(--chart-clicks);
 
   /* Sidebar */
   --color-sidebar: var(--sidebar);
@@ -129,6 +131,9 @@
   --sidebar-ring: #047857;
 
   --radius: 0.75rem;
+  /* Link analytics series, validated for colour-blind separation on the card surface. */
+  --chart-visits: #257de0;
+  --chart-clicks: #f47230;
 }
 
 /* =========================================
@@ -178,6 +183,8 @@
   --sidebar-accent-foreground: #eef1f5;
   --sidebar-border: #1f2a3c;
   --sidebar-ring: #34d399;
+  --chart-visits: #338ced;
+  --chart-clicks: #e76624;
 }
 
 /* =========================================
@@ -248,24 +255,6 @@ button {
   }
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--brand-accent);
-}
-
-.eyebrow::before {
-  content: '';
-  width: 1.25rem;
-  height: 1px;
-  background: currentColor;
-}
-
 /* Linked card: lifts 2px, border warms to the accent. */
 .card-hover-border {
   transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
@@ -324,27 +313,6 @@ button {
 .enter {
   animation: enter-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: var(--enter-delay, 0s);
-}
-
-/* Caret for the hero typing line */
-.typing-caret {
-  height: 1.05em;
-  width: 2px;
-  vertical-align: -0.15em;
-  background: currentColor;
-  animation: typing-caret 0.9s steps(2, jump-none) infinite;
-}
-
-@keyframes typing-caret {
-  50% {
-    opacity: 0;
-  }
-}
-
-/* Dotted ground for the hero visual and the closing band (set --dot to recolour) */
-.dot-ground {
-  background-image: radial-gradient(var(--dot, color-mix(in oklab, var(--foreground) 14%, transparent)) 1px, transparent 1px);
-  background-size: 22px 22px;
 }
 
 /* shortcut: effects stay on under prefers-reduced-motion at the owner's request; add a reduce block here if visitors need it. */

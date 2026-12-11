@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExte
 
 export type SiteLanguage = 'id' | 'en';
 
-export const LANG_STORAGE_KEY = 'digijockeys-lang';
+const LANG_STORAGE_KEY = 'digijockeys-lang';
 const LANG_EVENT = 'digijockeys-lang-change';
 
 function readLanguage(): SiteLanguage {

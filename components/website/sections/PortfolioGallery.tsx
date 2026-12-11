@@ -2,24 +2,28 @@
 
 import { useLang } from '@/components/website/i18n';
 import Image from 'next/image';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import { ArrowUpRight, BriefcaseBusiness, Images, Search, ZoomIn } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Reveal } from '@/components/website/Motion';
+import LoadMoreGrid from '@/components/website/LoadMoreGrid';
 import ImageLightboxModal from '@/components/website/sections/ImageLightboxModal';
 import type { getProjects } from '@/lib/supabase/public-data';
 
 type Project = Awaited<ReturnType<typeof getProjects>>[number];
 
 const ALL = '__all__';
+const noop = () => () => {};
+const readHash = () => decodeURIComponent(window.location.hash.slice(1));
 
 export default function PortfolioGallery({ projects = [] }: { projects?: Project[] }) {
   const { t } = useLang();
   const [selected, setSelected] = useState<Project | null>(null);
+  // A link to /portfolio#<id> opens enough pages for that project to be on screen.
+  const hash = useSyncExternalStore(noop, readHash, () => '');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(ALL);
   const [fullscreenIndex, setFullscreenIndex] = useState<number | null>(null);
@@ -98,10 +102,10 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
 
       {/* Projects Grid from Database */}
       {visible.length ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((project, i) => (
-            <Reveal key={project.id} delay={(i % 3) * 0.06} className="h-full">
+        <LoadMoreGrid key={`${category}|${query}|${hash}`} initial={visible.findIndex((project) => project.id === hash) + 1} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((project) => (
               <Card
+                key={project.id}
                 id={project.id}
                 className="card-hover-border group relative flex h-full scroll-mt-28 flex-col overflow-hidden rounded-3xl border border-border bg-card"
               >
@@ -166,9 +170,8 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
                   )}
                 </CardContent>
               </Card>
-            </Reveal>
           ))}
-        </div>
+        </LoadMoreGrid>
       ) : (
         <div className="rounded-3xl border border-dashed border-border/80 bg-card/60 px-6 py-20 text-center">
           <p className="text-lg font-bold text-foreground">{t('Belum ada proyek yang cocok', 'No matching projects')}</p>

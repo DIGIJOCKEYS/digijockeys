@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { getWhatsAppUrl } from '@/lib/whatsapp';
+import { getWhatsAppUrl } from '@/lib/social';
 
 export default function WhatsAppButton({ number }: { number: string | null }) {
   const href = getWhatsAppUrl(number);
