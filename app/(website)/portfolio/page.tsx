@@ -1,5 +1,6 @@
 import { PageIntro } from '@/components/website/sections/ContentSections';
 import PortfolioGallery from '@/components/website/sections/PortfolioGallery';
+import { T } from '@/components/website/i18n';
 import { getProjects } from '@/lib/supabase/public-data';
 import { pageMetadata } from '@/lib/seo';
 
@@ -16,13 +17,12 @@ export default async function PortfolioPage() {
   return (
     <>
       <PageIntro
-        eyebrow="PORTOFOLIO"
-        title="Karya digital DigiJockeys"
-        text="Jelajahi proyek website dan desain yang telah dikerjakan untuk klien."
+        eyebrow={<T en="Portfolio">Portofolio</T>}
+        title={<T en="DigiJockeys digital work">Karya digital DigiJockeys</T>}
+        text={<T en="Browse website and design projects we have built for clients.">Jelajahi proyek website dan desain yang telah dikerjakan untuk klien.</T>}
       />
-
-      <section className="px-4 py-12 sm:px-6 sm:py-20">
-        <div className="mx-auto max-w-6xl">
+      <section aria-label="Portfolio" className="py-16 sm:py-24">
+        <div className="container-site">
           <PortfolioGallery projects={projects} />
         </div>
       </section>

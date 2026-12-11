@@ -1,5 +1,6 @@
 'use client';
 
+import { useLang } from '@/components/website/i18n';
 import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, BriefcaseBusiness, Images, Search, ZoomIn } from 'lucide-react';
@@ -14,10 +15,13 @@ import type { getProjects } from '@/lib/supabase/public-data';
 
 type Project = Awaited<ReturnType<typeof getProjects>>[number];
 
+const ALL = '__all__';
+
 export default function PortfolioGallery({ projects = [] }: { projects?: Project[] }) {
+  const { t } = useLang();
   const [selected, setSelected] = useState<Project | null>(null);
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('Semua');
+  const [category, setCategory] = useState(ALL);
   const [fullscreenIndex, setFullscreenIndex] = useState<number | null>(null);
   const fullscreenImages = useMemo(() => {
     if (!selected) return [];
@@ -32,7 +36,7 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
 
   // ONLY real data from database. No sample data!
   const categories = useMemo(
-    () => ['Semua', ...Array.from(new Set(projects.map((p) => p.category).filter(Boolean)))],
+    () => [ALL, ...Array.from(new Set(projects.map((p) => p.category).filter(Boolean)))],
     [projects]
   );
 
@@ -40,7 +44,7 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
     () =>
       projects.filter(
         (p) =>
-          (category === 'Semua' || p.category === category) &&
+          (category === ALL || p.category === category) &&
           `${p.project_name} ${p.category} ${p.description ?? ''}`
             .toLocaleLowerCase()
             .includes(query.toLocaleLowerCase())
@@ -52,8 +56,8 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
     return (
       <div className="rounded-3xl border border-dashed border-border/80 bg-card/60 p-16 text-center text-muted-foreground">
         <BriefcaseBusiness className="mx-auto size-12 text-muted-foreground/60" />
-        <p className="mt-4 text-lg font-bold text-foreground">Belum ada portofolio yang dipublikasikan.</p>
-        <p className="mt-1 text-sm">Proyek-proyek terbaru kami sedang dipersiapkan untuk ditampilkan di sini.</p>
+        <p className="mt-4 text-lg font-bold text-foreground">{t('Belum ada portofolio yang dipublikasikan.', 'No portfolio projects published yet.')}</p>
+        <p className="mt-1 text-sm">{t('Proyek-proyek terbaru kami sedang dipersiapkan untuk ditampilkan di sini.', 'Our latest projects are being prepared for this page.')}</p>
       </div>
     );
   }
@@ -61,7 +65,7 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
   return (
     <>
       {/* Filters and Search Bar */}
-      <div className="mb-10 flex flex-col gap-4 rounded-3xl border border-border/80 bg-card/85 p-5 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2">
           {categories.map((item) => (
             <Button
@@ -69,25 +73,25 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
               type="button"
               size="sm"
               variant={category === item ? 'default' : 'outline'}
-              className={`rounded-full px-4 text-xs font-semibold transition-all ${
+              className={`h-11 rounded-full px-5 text-sm font-semibold ${
                 category === item
                   ? 'bg-primary text-primary-foreground shadow-sm'
                   : 'border-border/80 hover:border-primary/40'
               }`}
               onClick={() => setCategory(item)}
             >
-              {item}
+              {item === ALL ? t('Semua', 'All') : item}
             </Button>
           ))}
         </div>
         <div className="relative w-full sm:max-w-xs">
           <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            aria-label="Cari proyek"
-            placeholder="Cari nama atau jenis karya..."
+            aria-label={t('Cari proyek', 'Search projects')}
+            placeholder={t('Cari nama atau jenis karya...', 'Search by name or type...')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="h-11 rounded-2xl border-border/80 bg-background/60 pl-10 text-xs sm:text-sm"
+            className="h-11 rounded-full bg-card pl-10 text-sm"
           />
         </div>
       </div>
@@ -99,7 +103,7 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
             <Reveal key={project.id} delay={(i % 3) * 0.06} className="h-full">
               <Card
                 id={project.id}
-                className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-card/85 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:bg-card hover:shadow-xl hover:shadow-primary/10"
+                className="card-hover-border group relative flex h-full scroll-mt-28 flex-col overflow-hidden rounded-3xl border border-border bg-card"
               >
                 {project.cover_image ? (
                   <div className="relative aspect-[16/10] overflow-hidden bg-muted">
@@ -108,7 +112,7 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
                       alt={`${project.project_name}, ${project.category}`}
                       fill
                       sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                     />
                     <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                     <Badge variant="secondary" className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-background/85 px-3 py-1 text-xs font-semibold backdrop-blur-md">
@@ -123,7 +127,7 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
 
                 <CardHeader className="flex-1 p-6 sm:p-7">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-accent">
                       {project.category}
                     </span>
                     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -145,19 +149,19 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
                   <Button
                     variant="outline"
                     size="sm"
-                    className="rounded-xl border-border/80 text-xs font-semibold hover:border-primary hover:text-primary"
+                    className="h-11 rounded-full px-5 text-sm font-semibold"
                     onClick={() => setSelected(project)}
                   >
-                    Lihat Galeri <ArrowUpRight className="size-3.5" />
+                    {t('Lihat galeri', 'View gallery')} <ArrowUpRight className="size-3.5" />
                   </Button>
                   {project.project_url && (
                     <a
                       href={project.project_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs font-bold text-primary underline-offset-4 hover:underline"
+                      className="link-draw inline-flex min-h-11 items-center text-sm font-semibold text-foreground"
                     >
-                      Buka Tautan
+                      {t('Buka tautan', 'Open link')}
                     </a>
                   )}
                 </CardContent>
@@ -167,8 +171,8 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
         </div>
       ) : (
         <div className="rounded-3xl border border-dashed border-border/80 bg-card/60 px-6 py-20 text-center">
-          <p className="text-lg font-bold text-foreground">Belum ada proyek yang cocok</p>
-          <p className="mt-2 text-sm text-muted-foreground">Coba gunakan kata kunci pencarian atau kategori lainnya.</p>
+          <p className="text-lg font-bold text-foreground">{t('Belum ada proyek yang cocok', 'No matching projects')}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{t('Coba gunakan kata kunci pencarian atau kategori lainnya.', 'Try another keyword or category.')}</p>
         </div>
       )}
 
@@ -185,7 +189,7 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
                   {selected.project_name}
                 </DialogTitle>
                 <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
-                  {selected.description || 'Galeri dokumentasi proyek DigiJockeys. Klik pada setiap gambar untuk melihat layar penuh.'}
+                  {selected.description || t('Galeri dokumentasi proyek DigiJockeys. Klik gambar untuk melihat layar penuh.', 'DigiJockeys project gallery. Click an image to view it full screen.')}
                 </DialogDescription>
               </DialogHeader>
 
@@ -196,8 +200,8 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
                     onClick={() => setFullscreenIndex(0)}
                     role="button"
                     tabIndex={0}
-                    onKeyDown={(event) => event.key === 'Enter' && setFullscreenIndex(0)}
-                    aria-label={`Buka gambar ${selected.project_name} layar penuh`}
+                    onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && setFullscreenIndex(0)}
+                    aria-label={t(`Buka gambar ${selected.project_name} layar penuh`, `Open ${selected.project_name} image full screen`)}
                     className="group relative aspect-video cursor-zoom-in overflow-hidden rounded-2xl border border-border bg-muted shadow-sm transition-all hover:border-primary/50"
                   >
                     <Image
@@ -209,7 +213,7 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
                     />
                     <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md opacity-90 transition-opacity group-hover:opacity-100">
                       <ZoomIn className="size-3" />
-                      <span>Layar Penuh</span>
+                      <span>{t('Layar Penuh', 'Full screen')}</span>
                     </div>
                   </div>
                 )}
@@ -219,8 +223,8 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
                     onClick={() => setFullscreenIndex((selected.cover_image ? 1 : 0) + index)}
                     role="button"
                     tabIndex={0}
-                    onKeyDown={(event) => event.key === 'Enter' && setFullscreenIndex((selected.cover_image ? 1 : 0) + index)}
-                    aria-label={`Buka gambar ${index + 1} ${selected.project_name} layar penuh`}
+                    onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && setFullscreenIndex((selected.cover_image ? 1 : 0) + index)}
+                    aria-label={t(`Buka gambar ${index + 1} ${selected.project_name} layar penuh`, `Open ${selected.project_name} image ${index + 1} full screen`)}
                     className="group relative aspect-video cursor-zoom-in overflow-hidden rounded-2xl border border-border bg-muted shadow-sm transition-all hover:border-primary/50"
                   >
                     <Image
@@ -232,7 +236,7 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
                     />
                     <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md opacity-90 transition-opacity group-hover:opacity-100">
                       <ZoomIn className="size-3" />
-                      <span>Layar Penuh</span>
+                      <span>{t('Layar Penuh', 'Full screen')}</span>
                     </div>
                   </div>
                 ))}
@@ -240,14 +244,14 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
 
               {/* Modal footer action */}
               <div className="mt-8 flex items-center justify-between border-t border-border/60 pt-5">
-                <p className="text-xs text-muted-foreground">Proyek dikerjakan secara profesional oleh tim DigiJockeys.</p>
+                <p className="text-xs text-muted-foreground">{t('Proyek dikerjakan secara profesional oleh tim DigiJockeys.', 'Built by the DigiJockeys team.')}</p>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-xl text-xs"
+                  className="h-11 rounded-full px-5 text-sm"
                   onClick={() => setSelected(null)}
                 >
-                  Tutup Galeri
+                  {t('Tutup galeri', 'Close gallery')}
                 </Button>
               </div>
             </div>

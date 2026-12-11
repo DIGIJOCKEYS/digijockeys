@@ -1,142 +1,137 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { useReducedMotion } from '@/lib/motion';
-import { ArrowRight } from 'lucide-react';
+import Image from 'next/image';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { ArrowRight, Code2, GraduationCap, Palette } from 'lucide-react';
+import { motion, useScroll, useTransform } from '@/lib/motion';
 import { Button } from '@/components/ui/button';
-import { Reveal } from '@/components/website/Motion';
+import { useLang } from '@/components/website/i18n';
 
-const rotatingLines = [
-  'untuk bisnis yang ingin berkembang.',
-  'untuk ide yang siap diwujudkan.',
-  'untuk belajar dan riset terarah.',
-];
+const rotatingLines = {
+  id: ['untuk bisnis yang ingin berkembang.', 'untuk ide yang siap diwujudkan.', 'untuk belajar dan riset terarah.'],
+  en: ['for businesses ready to grow.', 'for ideas ready to be built.', 'for focused study and research.'],
+};
 
-export default function HeroSection() {
-  const reduceMotion = useReducedMotion();
-  const [typedLine, setTypedLine] = useState(rotatingLines[0]);
+function useTypedLine(lines: string[]) {
+  const [typed, setTyped] = useState(lines[0]);
 
   useEffect(() => {
-    if (reduceMotion) return;
-
     let lineIndex = 0;
-    let characterIndex = rotatingLines[0].length;
+    let characterIndex = lines[0].length;
     let deleting = false;
     let timer: ReturnType<typeof setTimeout>;
 
     const tick = () => {
-      const currentLine = rotatingLines[lineIndex];
-
+      const line = lines[lineIndex];
       if (!deleting) {
-        if (characterIndex < currentLine.length) {
+        if (characterIndex < line.length) {
           characterIndex += 1;
-          setTypedLine(currentLine.slice(0, characterIndex));
-          timer = setTimeout(tick, 60);
+          setTyped(line.slice(0, characterIndex));
+          timer = setTimeout(tick, 55);
         } else {
           deleting = true;
-          timer = setTimeout(tick, 1600);
+          timer = setTimeout(tick, 1800);
         }
         return;
       }
-
       if (characterIndex > 0) {
         characterIndex -= 1;
-        setTypedLine(currentLine.slice(0, characterIndex));
-        timer = setTimeout(tick, 28);
+        setTyped(line.slice(0, characterIndex));
+        timer = setTimeout(tick, 26);
       } else {
-        lineIndex = (lineIndex + 1) % rotatingLines.length;
+        lineIndex = (lineIndex + 1) % lines.length;
         deleting = false;
-        timer = setTimeout(tick, 220);
+        timer = setTimeout(tick, 240);
       }
     };
 
-    timer = setTimeout(tick, 2000);
+    timer = setTimeout(tick, 2200);
     return () => clearTimeout(timer);
-  }, [reduceMotion]);
+  }, [lines]);
+
+  return typed;
+}
+
+function TypedLine({ lines }: { lines: string[] }) {
+  const typed = useTypedLine(lines);
+  return <>{typed}</>;
+}
+
+const enter = (delay: number) => ({ '--enter-delay': `${delay}s` }) as CSSProperties;
+
+export default function HeroSection() {
+  const { lang, t } = useLang();
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  // Parallax: the visual layers drift at different speeds as the hero scrolls away.
+  const tileY = useTransform(scrollYProgress, [0, 1], [0, -90]);
+  const chipFastY = useTransform(scrollYProgress, [0, 1], [0, -200]);
+  const chipSlowY = useTransform(scrollYProgress, [0, 1], [0, -40]);
+  const groundY = useTransform(scrollYProgress, [0, 1], [0, 60]);
+
+  const chips = [
+    { icon: Code2, label: t('Website & sistem', 'Websites & systems'), y: chipFastY, className: 'left-0 top-[14%] sm:-left-6' },
+    { icon: Palette, label: t('Visual & konten', 'Visuals & content'), y: chipSlowY, className: 'right-0 top-[46%] sm:-right-6' },
+    { icon: GraduationCap, label: t('Riset & penulisan', 'Research & writing'), y: chipFastY, className: 'bottom-[8%] left-[8%]' },
+  ];
 
   return (
-    <section
-      id="home"
-      className="relative isolate overflow-hidden px-4 pb-24 pt-36 sm:px-6 sm:pb-32 sm:pt-44"
-    >
-      {/* Minimal top ambient — single subtle glow, no orbs */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[460px]"
-        style={{
-          background:
-            'radial-gradient(ellipse 72% 55% at 50% -5%, rgba(16,185,129,0.10), transparent 70%)',
-        }}
-      />
-
-      <div className="relative mx-auto flex w-full max-w-4xl flex-col items-center text-center">
-        {/* Eyebrow pill — minimal */}
-        <Reveal>
-          <div className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            <span className="size-1.5 rounded-full bg-primary" />
+    <section ref={ref} id="home" className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-16 pt-28 lg:pb-20">
+      <div className="container-site grid items-center gap-14 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
+        <div>
+          <p className="eyebrow enter" style={enter(0)}>
             DigiJockeys Studio
-          </div>
-        </Reveal>
-
-        {/* H1 */}
-        <Reveal delay={0.07}>
-          <h1 className="mt-8 max-w-3xl text-balance text-[clamp(2.2rem,5.5vw,4.5rem)] font-bold leading-[1.1] tracking-tight text-foreground">
-            Jasa Website, Desain & Solusi Akademik.
+          </p>
+          <h1 className="enter mt-6 max-w-[14ch] text-balance text-[clamp(2.5rem,6.2vw,4.75rem)] font-bold leading-[1.04] tracking-[-0.035em] text-foreground" style={enter(0.08)}>
+            {t('Jasa Website, Desain & Solusi Akademik.', 'Websites, Design & Academic Solutions.')}
           </h1>
-        </Reveal>
-
-        {/* Rotating subtitle */}
-        <Reveal delay={0.13}>
-          <p
-            aria-hidden="true"
-            className="mt-4 min-h-[1.4em] text-lg font-medium text-primary sm:text-xl"
-          >
-            {typedLine}
+          <p aria-hidden="true" className="enter mt-5 min-h-[1.5em] text-lg font-medium text-brand-accent sm:text-xl" style={enter(0.16)}>
+            {/* keyed by language so the loop restarts in the new language */}
+            <TypedLine key={lang} lines={rotatingLines[lang]} />
             <span className="typing-caret ml-0.5 inline-block" />
           </p>
-        </Reveal>
-
-        {/* Body copy */}
-        <Reveal delay={0.19}>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            DigiJockeys membantu bisnis, individu, dan mahasiswa menemukan solusi
-            yang sesuai dengan kebutuhannya.
+          <p className="enter mt-4 max-w-[46ch] text-base leading-relaxed text-muted-foreground sm:text-lg" style={enter(0.22)}>
+            {t(
+              'DigiJockeys membantu bisnis, individu, dan mahasiswa menemukan solusi yang sesuai dengan kebutuhannya.',
+              'DigiJockeys helps businesses, individuals and students find the solution that fits what they need.'
+            )}
           </p>
-        </Reveal>
-
-        {/* CTAs */}
-        <Reveal delay={0.25}>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Button
-              render={<Link href="/contact" />}
-              size="lg"
-              className="h-11 rounded-xl bg-primary px-7 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              Diskusikan kebutuhan
+          <div className="enter mt-9 flex flex-col gap-3 sm:flex-row" style={enter(0.3)}>
+            <Button render={<Link href="/contact" />} size="lg" className="h-12 rounded-full px-7 text-[15px] font-semibold">
+              {t('Diskusikan kebutuhan', 'Discuss your project')}
               <ArrowRight className="size-4" />
             </Button>
-            <Button
-              render={<Link href="#services" />}
-              variant="outline"
-              size="lg"
-              className="h-11 rounded-xl border-border px-7 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
-            >
-              Lihat Layanan
+            <Button render={<Link href="#services" />} variant="outline" size="lg" className="h-12 rounded-full bg-transparent px-7 text-[15px] font-semibold">
+              {t('Lihat layanan', 'View services')}
             </Button>
           </div>
-        </Reveal>
+          <ul className="enter mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground" style={enter(0.38)}>
+            {[t('Tanpa template, full custom', 'No templates, fully custom'), t('Tim in-house', 'In-house team'), t('Dukungan 7/24', 'Support 7/24')].map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <span className="size-1.5 rounded-full bg-brand-accent" aria-hidden="true" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
 
-        {/* Trust signals */}
-        <Reveal delay={0.31}>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-6 text-xs text-muted-foreground/70">
-            <span>No Template · Full Custom</span>
-            <span className="hidden sm:block">·</span>
-            <span>Tim In-House</span>
-            <span className="hidden sm:block">·</span>
-            <span>Support 7/24</span>
-          </div>
-        </Reveal>
+        <div className="enter relative mx-auto aspect-square w-full max-w-[26rem] lg:max-w-[30rem]" style={enter(0.2)} aria-hidden="true">
+          <motion.div style={{ y: groundY }} className="dot-ground absolute -inset-10 rounded-[2.5rem] [mask-image:radial-gradient(closest-side,black,transparent)]" />
+          <motion.div style={{ y: tileY }} className="absolute inset-[12%] overflow-hidden rounded-[2rem] shadow-[0_40px_80px_-40px_rgba(15,26,42,0.55)] ring-1 ring-border">
+            <Image src="/logo.png" alt="" fill priority sizes="(max-width: 1024px) 80vw, 400px" className="object-cover transition-transform duration-700 hover:scale-[1.03]" />
+          </motion.div>
+          {chips.map(({ icon: Icon, label, y, className }) => (
+            <motion.div key={label} style={{ y }} className={`absolute ${className}`}>
+              <span className="flex items-center gap-2.5 rounded-full border border-border bg-card/95 py-2 pl-2 pr-4 text-sm font-semibold text-foreground shadow-lg shadow-black/5 backdrop-blur">
+                <span className="flex size-8 items-center justify-center rounded-full bg-brand-accent/12 text-brand-accent">
+                  <Icon className="size-4" />
+                </span>
+                {label}
+              </span>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );

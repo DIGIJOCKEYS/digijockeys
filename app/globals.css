@@ -3,14 +3,14 @@
 @import 'shadcn/tailwind.css';
 
 /* =========================================
-   1. THEME CONFIGURATION (MINIMALIST DARK-SAAS)
+   1. THEME CONFIGURATION (DigiJockeys: light default, navy + emerald)
 ========================================= */
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   /* Typography */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Brand */
@@ -79,156 +79,127 @@
   --radius-4xl: calc(var(--radius) + 16px);
 }
 
+
 /* =========================================
-   2. LIGHT MODE (Clean, subtle slate)
+   2. LIGHT MODE (default) — warm paper, logo navy ink, emerald accent
+   Contrast: fg 16:1, muted-fg 6.4:1, brand-accent 5.3:1 on --background.
 ========================================= */
 
 :root {
   color-scheme: light;
 
-  /* Brand Colors */
-  --brand: #0f172a;
-  --brand-secondary: #f1f5f9;
-  --brand-accent: #10b981;
+  --brand: #0f1a2a;
+  --brand-secondary: #eeeee9;
+  --brand-accent: #047857;
 
-  /* Background */
-  --background: #fcfcfd;
-  --foreground: #09090b;
-
-  /* Card */
+  --background: #f7f7f4;
+  --foreground: #0f1a2a;
   --card: #ffffff;
-  --card-foreground: #09090b;
-
-  /* Popover */
+  --card-foreground: #0f1a2a;
   --popover: #ffffff;
-  --popover-foreground: #09090b;
+  --popover-foreground: #0f1a2a;
 
-  /* Primary */
-  --primary: #09090b;
-  --primary-foreground: #fafafa;
+  --primary: #0f1a2a;
+  --primary-foreground: #f7f7f4;
+  --secondary: #eeeee9;
+  --secondary-foreground: #0f1a2a;
+  --muted: #eeeee9;
+  --muted-foreground: #4f5a6a;
+  --accent: #eeeee9;
+  --accent-foreground: #0f1a2a;
+  --destructive: #dc2626;
 
-  /* Secondary */
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
+  --border: #e2e2dc;
+  --input: #d9d9d2;
+  --ring: #047857;
 
-  /* Muted */
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-
-  /* Accent */
-  --accent: #10b981;
-  --accent-foreground: #ffffff;
-
-  /* Feedback */
-  --destructive: #ef4444;
-
-  /* Border & Input */
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #10b981;
-
-  /* Charts */
-  --chart-1: #09090b;
-  --chart-2: #10b981;
+  --chart-1: #0f1a2a;
+  --chart-2: #047857;
   --chart-3: #64748b;
   --chart-4: #94a3b8;
   --chart-5: #cbd5e1;
 
-  /* Sidebar */
-  --sidebar: #fafafa;
-  --sidebar-foreground: #09090b;
-  --sidebar-primary: #09090b;
-  --sidebar-primary-foreground: #fafafa;
-  --sidebar-accent: #f4f4f5;
-  --sidebar-accent-foreground: #18181b;
-  --sidebar-border: #e4e4e7;
-  --sidebar-ring: #10b981;
+  --sidebar: #fafaf8;
+  --sidebar-foreground: #0f1a2a;
+  --sidebar-primary: #0f1a2a;
+  --sidebar-primary-foreground: #f7f7f4;
+  --sidebar-accent: #eeeee9;
+  --sidebar-accent-foreground: #0f1a2a;
+  --sidebar-border: #e2e2dc;
+  --sidebar-ring: #047857;
 
-  /* Radius */
   --radius: 0.75rem;
 }
 
 /* =========================================
-   3. DARK MODE (Minimalist Clean Dark-SAAS)
+   3. DARK MODE — deep navy from the logo
+   Contrast: fg 17:1, muted-fg 7.6:1, brand-accent 10:1 on --background.
 ========================================= */
 
 .dark {
   color-scheme: dark;
 
-  /* Brand Colors */
-  --brand: #10b981;
-  --brand-secondary: #18181b;
+  --brand: #34d399;
+  --brand-secondary: #141c2b;
   --brand-accent: #34d399;
 
-  /* Background: Deep rich slate/black */
-  --background: #09090b;
-  --foreground: #f4f4f5;
+  --background: #0a0f1a;
+  --foreground: #eef1f5;
+  --card: #111827;
+  --card-foreground: #eef1f5;
+  --popover: #111827;
+  --popover-foreground: #eef1f5;
 
-  /* Card: Elevated clean matte surface */
-  --card: #111114;
-  --card-foreground: #f4f4f5;
+  --primary: #34d399;
+  --primary-foreground: #052e22;
+  --secondary: #172033;
+  --secondary-foreground: #eef1f5;
+  --muted: #172033;
+  --muted-foreground: #a3adbb;
+  --accent: #1c2638;
+  --accent-foreground: #eef1f5;
+  --destructive: #f87171;
 
-  /* Popover */
-  --popover: #111114;
-  --popover-foreground: #f4f4f5;
+  --border: #1f2a3c;
+  --input: #273449;
+  --ring: #34d399;
 
-  /* Primary: Emerald / Green accent or clean high contrast */
-  --primary: #10b981;
-  --primary-foreground: #042f2e;
+  --chart-1: #34d399;
+  --chart-2: #6ee7b7;
+  --chart-3: #a7f3d0;
+  --chart-4: #273449;
+  --chart-5: #3b4a63;
 
-  /* Secondary */
-  --secondary: #18181b;
-  --secondary-foreground: #e4e4e7;
-
-  /* Muted */
-  --muted: #18181b;
-  --muted-foreground: #a1a1aa;
-
-  /* Accent */
-  --accent: #10b981;
-  --accent-foreground: #09090b;
-
-  /* Feedback */
-  --destructive: #ef4444;
-
-  /* Border & Input: Crisp 1px thin outline */
-  --border: #27272a;
-  --input: #27272a;
-  --ring: #10b981;
-
-  /* Charts */
-  --chart-1: #10b981;
-  --chart-2: #34d399;
-  --chart-3: #6ee7b7;
-  --chart-4: #27272a;
-  --chart-5: #3f3f46;
-
-  /* Sidebar */
-  --sidebar: #111114;
-  --sidebar-foreground: #f4f4f5;
-  --sidebar-primary: #10b981;
-  --sidebar-primary-foreground: #042f2e;
-  --sidebar-accent: #18181b;
-  --sidebar-accent-foreground: #f4f4f5;
-  --sidebar-border: #27272a;
-  --sidebar-ring: #10b981;
+  --sidebar: #0f1522;
+  --sidebar-foreground: #eef1f5;
+  --sidebar-primary: #34d399;
+  --sidebar-primary-foreground: #052e22;
+  --sidebar-accent: #172033;
+  --sidebar-accent-foreground: #eef1f5;
+  --sidebar-border: #1f2a3c;
+  --sidebar-ring: #34d399;
 }
 
 /* =========================================
-   4. GLOBAL RESET & BASE STYLES
+   4. BASE
 ========================================= */
-
-* {
-  box-sizing: border-box;
-}
 
 html {
   max-width: 100%;
   overflow-x: clip;
-  scroll-behavior: smooth;
   scroll-padding-top: 5.5rem;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Lenis drives smooth scroll; native smooth would fight it. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
 body {
@@ -236,7 +207,7 @@ body {
   overflow-x: clip;
   background-color: var(--background);
   color: var(--foreground);
-  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -251,44 +222,116 @@ button {
 }
 
 ::selection {
-  background: rgba(16, 185, 129, 0.25);
-  color: #f4f4f5;
+  background: color-mix(in oklab, var(--brand-accent) 28%, transparent);
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 /* =========================================
-   5. MINIMALIST PATTERNS & UTILITIES
+   5. WEBSITE PATTERNS
 ========================================= */
 
-/* Faint grid background */
-.bg-grid-faint {
-  background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+.container-site {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
 }
 
-/* Top radial ambient glow */
-.ambient-glow-top {
-  background: radial-gradient(ellipse 70% 40% at 50% -10%, rgba(16, 185, 129, 0.12), transparent 70%);
+@media (min-width: 640px) {
+  .container-site {
+    padding-inline: 2rem;
+  }
 }
 
-/* Subtle border glow on hover */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand-accent);
+}
+
+.eyebrow::before {
+  content: '';
+  width: 1.25rem;
+  height: 1px;
+  background: currentColor;
+}
+
+/* Linked card: lifts 2px, border warms to the accent. */
 .card-hover-border {
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 .card-hover-border:hover {
-  border-color: rgba(16, 185, 129, 0.35);
-  box-shadow: 0 0 24px -6px rgba(16, 185, 129, 0.1);
+  border-color: color-mix(in oklab, var(--brand-accent) 45%, var(--border));
+  box-shadow: 0 12px 32px -18px color-mix(in oklab, var(--foreground) 35%, transparent);
   transform: translateY(-2px);
 }
 
-/* Caret for typing */
+/* Text link whose underline draws on hover. */
+.link-draw {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.3s ease, color 0.2s ease;
+}
+
+.link-draw:hover {
+  background-size: 100% 1px;
+}
+
+/* Buttons step on hover and press on click (applies to every shadcn Button). */
+[data-slot='button'] {
+  transition: transform 0.18s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+[data-slot='button']:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+[data-slot='button']:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Fade on scroll. Hidden only once JS has marked <html class="js">, so content stays visible without JS. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero entrance on load (CSS only, no JS needed). */
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.enter {
+  animation: enter-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--enter-delay, 0s);
+}
+
+/* Caret for the hero typing line */
 .typing-caret {
-  height: 1.1em;
+  height: 1.05em;
   width: 2px;
   vertical-align: -0.15em;
-  background: var(--primary);
+  background: currentColor;
   animation: typing-caret 0.9s steps(2, jump-none) infinite;
 }
 
@@ -298,21 +341,13 @@ button {
   }
 }
 
-/* Accessibility */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto !important;
-  }
-
-  .typing-caret {
-    animation: none !important;
-    opacity: 1 !important;
-  }
-
-  .card-hover-border {
-    transform: none !important;
-  }
+/* Dotted ground for the hero visual and the closing band (set --dot to recolour) */
+.dot-ground {
+  background-image: radial-gradient(var(--dot, color-mix(in oklab, var(--foreground) 14%, transparent)) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
+
+/* shortcut: effects stay on under prefers-reduced-motion at the owner's request; add a reduce block here if visitors need it. */
 
 @layer base {
   * {

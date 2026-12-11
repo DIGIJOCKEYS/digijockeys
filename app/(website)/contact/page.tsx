@@ -1,12 +1,8 @@
-import Image from 'next/image';
-import { ArrowUpRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageIntro } from '@/components/website/sections/ContentSections';
 import ContactSection from '@/components/website/sections/ContactSection';
 import { Reveal } from '@/components/website/Motion';
+import { T } from '@/components/website/i18n';
 import { getSiteSettings } from '@/lib/supabase/public-data';
-import { getWhatsAppUrl } from '@/lib/whatsapp';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
@@ -18,67 +14,42 @@ export const metadata = pageMetadata({
 
 export default async function ContactPage() {
   const settings = await getSiteSettings();
-  const whatsapp = getWhatsAppUrl(settings.whatsapp || settings.phone_number);
+  const hasContact = settings.email || settings.phone_number || settings.whatsapp || settings.instagram;
 
   return (
     <>
       <PageIntro
-        eyebrow="KONTAK"
-        title="Hubungi DigiJockeys"
-        text="Pilih WhatsApp, email, atau Instagram untuk memulai percakapan."
+        eyebrow={<T en="Contact">Kontak</T>}
+        title={<T en="Contact DigiJockeys">Hubungi DigiJockeys</T>}
+        text={<T en="Choose WhatsApp, email or Instagram to start the conversation.">Pilih WhatsApp, email, atau Instagram untuk memulai percakapan.</T>}
       />
 
-      <section className="px-4 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-2 lg:gap-12">
-          {/* Left: Contact channels */}
-          <Reveal className="rounded-2xl border border-border bg-card p-6 sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">Hubungi Kami</p>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              Pilih kanal komunikasi
+      <section aria-labelledby="channels-title" className="py-24 sm:py-32">
+        <div className="container-site grid items-start gap-12 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
+          <Reveal className="lg:sticky lg:top-32">
+            <p className="eyebrow">
+              <T en="Reach us">Hubungi kami</T>
+            </p>
+            <h2 id="channels-title" className="mt-5 max-w-[16ch] text-balance text-[clamp(1.85rem,3.6vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] text-foreground">
+              <T en="Tell us what you need.">Ceritakan kebutuhan Anda.</T>
             </h2>
-            <div className="mt-6">
-              <ContactSection settings={settings} />
-            </div>
+            <p className="mt-4 max-w-[40ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <T en="WhatsApp is the fastest way to reach us. Email works well for longer briefs.">
+                WhatsApp adalah cara tercepat menghubungi kami. Email cocok untuk brief yang lebih panjang.
+              </T>
+            </p>
+          </Reveal>
 
-            {!settings.email && !settings.phone_number && !settings.instagram && (
-              <p className="mt-6 rounded-xl border border-dashed border-border bg-muted/50 p-4 text-sm text-muted-foreground">
-                Informasi kontak belum tersedia. Silakan kunjungi kembali halaman ini nanti.
+          <div>
+            <ContactSection settings={settings} />
+            {!hasContact && (
+              <p className="rounded-2xl border border-dashed border-border bg-muted/50 p-5 text-sm text-muted-foreground">
+                <T en="Contact details are not available yet. Please check back later.">
+                  Informasi kontak belum tersedia. Silakan kunjungi kembali halaman ini nanti.
+                </T>
               </p>
             )}
-          </Reveal>
-
-          {/* Right: WhatsApp callout */}
-          <Reveal delay={0.08}>
-            <Card className="card-hover-border rounded-2xl border border-border bg-card p-7 sm:p-9">
-              <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
-                <Image src="/icon/whatsapp.svg" alt="" width={26} height={26} />
-              </div>
-
-              <CardHeader className="p-0 pt-5">
-                <CardTitle className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  Ceritakan kebutuhan Anda.
-                </CardTitle>
-              </CardHeader>
-
-              <CardContent className="p-0 pt-6">
-                {whatsapp ? (
-                  <Button
-                    render={<a href={whatsapp} target="_blank" rel="noreferrer" />}
-                    size="lg"
-                    className="h-11 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-                  >
-                    <Image src="/icon/whatsapp.svg" alt="" width={18} height={18} />
-                    Mulai Chat via WhatsApp
-                    <ArrowUpRight className="size-4" />
-                  </Button>
-                ) : (
-                  <p className="rounded-xl border border-dashed border-border bg-muted/50 p-4 text-center text-sm text-muted-foreground">
-                    Gunakan kontak email di samping untuk menghubungi tim kami.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          </Reveal>
+          </div>
         </div>
       </section>
     </>

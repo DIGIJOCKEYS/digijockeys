@@ -1,9 +1,5 @@
 import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
-import { Suspense } from 'react';
-import Navbar from '@/components/website/layout/Navbar';
-import Footer from '@/components/website/layout/Footer';
-import WhatsAppButton from '@/components/website/layout/WhatsAppButton';
 import HeroSection from '@/components/website/sections/HeroSection';
 import AboutSection from '@/components/website/sections/AboutSection';
 import ServicesSection from '@/components/website/sections/ServicesSection';
@@ -34,40 +30,17 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function HomeContent() {
-  const [settings, projects, reviews] = await Promise.all([
-    getSiteSettings(),
-    getProjects(),
-    getTestimonials(),
-  ]);
+export default async function HomePage() {
+  const [projects, reviews] = await Promise.all([getProjects(), getTestimonials()]);
 
   return (
     <>
-      <a
-        href="#main-content"
-        className="sr-only fixed left-4 top-4 z-[100] rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground focus:not-sr-only"
-      >
-        Lewati ke konten utama
-      </a>
-      <Navbar />
-      <main id="main-content" className="website-motion">
-        <HeroSection />
-        <AboutSection />
-        <ServicesSection />
-        <PortfolioSection projects={projects} />
-        <TestimonialsSection reviews={reviews} />
-        <CTASection />
-      </main>
-      <Footer />
-      <WhatsAppButton number={settings.whatsapp || settings.phone_number} />
+      <HeroSection />
+      <AboutSection />
+      <ServicesSection />
+      <PortfolioSection projects={projects} />
+      <TestimonialsSection reviews={reviews} />
+      <CTASection />
     </>
-  );
-}
-
-export default function HomePage() {
-  return (
-    <Suspense fallback={<main id="main-content" className="min-h-screen pt-24" aria-busy="true" />}>
-      <HomeContent />
-    </Suspense>
   );
 }

@@ -14,15 +14,18 @@ export function pageMetadata({
   path: string;
   keywords?: string[];
 }): Metadata {
-  const fullTitle = `${title} | DigiJockeys`;
+  // Titles that already name the brand skip the layout's "%s | DigiJockeys" template (no "| DigiJockeys" twice).
+  const hasBrand = title.includes('DigiJockeys');
+  const fullTitle = hasBrand ? title : `${title} | DigiJockeys`;
   return {
-    title,
+    title: hasBrand ? { absolute: title } : title,
     description,
     keywords,
     alternates: { canonical: new URL(path, siteUrl).toString() },
     openGraph: {
       type: 'website',
       locale: 'id_ID',
+      alternateLocale: ['en_US'],
       siteName: 'DigiJockeys',
       title: fullTitle,
       description,

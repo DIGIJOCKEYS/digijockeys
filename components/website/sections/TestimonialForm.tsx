@@ -1,5 +1,6 @@
 'use client';
 
+import { useLang } from '@/components/website/i18n';
 import { useState } from 'react';
 import { CheckCircle2, LoaderCircle, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,9 +13,11 @@ import { createClient } from '@/lib/supabase/client';
 
 type ServiceOption = { id: string; name: string };
 
-const ratingLabels = ['Buruk', 'Kurang', 'Cukup', 'Baik', 'Sangat baik'];
+const ratingLabels = { id: ['Buruk', 'Kurang', 'Cukup', 'Baik', 'Sangat baik'], en: ['Poor', 'Fair', 'Okay', 'Good', 'Excellent'] };
 
 export default function TestimonialForm({ services }: { services: ServiceOption[] }) {
+  const { t, lang } = useLang();
+  const labels = ratingLabels[lang];
   const [name, setName] = useState('');
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [rating, setRating] = useState(0);
@@ -28,7 +31,7 @@ export default function TestimonialForm({ services }: { services: ServiceOption[
     event.preventDefault();
     if (rating < 1 || rating > 5) {
       setMessageIsError(true);
-      setMessage('Pilih penilaian bintang terlebih dahulu.');
+      setMessage(t('Pilih penilaian bintang terlebih dahulu.', 'Choose a star rating first.'));
       return;
     }
 
@@ -52,7 +55,7 @@ export default function TestimonialForm({ services }: { services: ServiceOption[
       setSuccessOpen(true);
     } catch {
       setMessageIsError(true);
-      setMessage('Ulasan belum terkirim. Silakan periksa koneksi lalu coba lagi.');
+      setMessage(t('Ulasan belum terkirim. Silakan periksa koneksi lalu coba lagi.', 'Your review was not sent. Check your connection and try again.'));
     } finally {
       setBusy(false);
     }
@@ -62,16 +65,16 @@ export default function TestimonialForm({ services }: { services: ServiceOption[
     <>
     <form onSubmit={submit} className="grid gap-5">
       <div className="grid gap-2">
-        <Label htmlFor="review-name">Nama</Label>
-        <Input id="review-name" autoComplete="name" placeholder="Nama yang ingin ditampilkan" value={name} onChange={(event) => setName(event.target.value)} required maxLength={120} className="h-11 rounded-xl border-border/70 bg-background/55 px-4 shadow-sm backdrop-blur-md placeholder:text-muted-foreground/70" />
+        <Label htmlFor="review-name">{t('Nama', 'Name')}</Label>
+        <Input id="review-name" autoComplete="name" placeholder={t('Nama yang ingin ditampilkan', 'Name to display')} value={name} onChange={(event) => setName(event.target.value)} required maxLength={120} className="h-11 rounded-xl border-border/70 bg-background/55 px-4 shadow-sm backdrop-blur-md placeholder:text-muted-foreground/70" />
       </div>
 
       <div className="grid gap-2">
-        <Label id="review-service-label">Layanan <span className="font-normal text-muted-foreground">(opsional)</span></Label>
+        <Label id="review-service-label">{t('Layanan ', 'Service ')}<span className="font-normal text-muted-foreground">{t('(opsional)', '(optional)')}</span></Label>
         <Select value={serviceId ?? ''} onValueChange={(value) => setServiceId(value || null)} disabled={!services.length}>
           <SelectTrigger aria-labelledby="review-service-label" className="h-11 w-full rounded-xl border-border/70 bg-background/55 px-4 shadow-sm backdrop-blur-md">
-            <SelectValue placeholder={services.length ? 'Pilih layanan yang Anda gunakan' : 'Belum ada layanan tersedia'}>
-              {(value) => services.find((service) => service.id === value)?.name ?? 'Pilih layanan yang Anda gunakan'}
+            <SelectValue placeholder={services.length ? t('Pilih layanan yang Anda gunakan', 'Choose the service you used') : t('Belum ada layanan tersedia', 'No services available yet')}>
+              {(value) => services.find((service) => service.id === value)?.name ?? t('Pilih layanan yang Anda gunakan', 'Choose the service you used')}
             </SelectValue>
           </SelectTrigger>
           <SelectContent className="rounded-xl border-border/70 bg-popover/95 shadow-xl backdrop-blur-xl">
@@ -81,18 +84,18 @@ export default function TestimonialForm({ services }: { services: ServiceOption[
       </div>
 
       <fieldset className="grid gap-2">
-        <legend className="text-sm font-medium">Penilaian</legend>
-        <div role="group" aria-label="Penilaian bintang" className="flex w-fit items-center gap-1 rounded-xl border border-border/70 bg-background/45 px-3 py-2 shadow-sm backdrop-blur-md">
-          {ratingLabels.map((label, index) => {
+        <legend className="text-sm font-medium">{t('Penilaian', 'Rating')}</legend>
+        <div role="group" aria-label={t('Penilaian bintang', 'Star rating')} className="flex w-fit items-center gap-1 rounded-xl border border-border/70 bg-background/45 px-3 py-2 shadow-sm backdrop-blur-md">
+          {labels.map((label, index) => {
             const value = index + 1;
             const selected = value <= rating;
             return (
               <button
                 key={value}
                 type="button"
-                aria-label={`${value} dari 5 bintang: ${label}`}
+                aria-label={t(`${value} dari 5 bintang: ${label}`, `${value} of 5 stars: ${label}`)}
                 aria-pressed={rating === value}
-                title={`${value} bintang — ${label}`}
+                title={t(`${value} bintang — ${label}`, `${value} stars — ${label}`)}
                 onClick={() => { setRating(value); setMessage(''); }}
                 className="rounded-lg p-1.5 text-muted-foreground/45 outline-none transition duration-300 hover:scale-110 hover:text-amber-400 focus-visible:ring-2 focus-visible:ring-amber-400/70 aria-pressed:text-amber-400"
               >
@@ -101,18 +104,18 @@ export default function TestimonialForm({ services }: { services: ServiceOption[
             );
           })}
         </div>
-        <p aria-live="polite" className="min-h-5 text-xs text-muted-foreground">{rating ? `${rating} dari 5 bintang · ${ratingLabels[rating - 1]}` : 'Pilih 1 sampai 5 bintang untuk memberi penilaian.'}</p>
+        <p aria-live="polite" className="min-h-5 text-xs text-muted-foreground">{rating ? t(`${rating} dari 5 bintang · ${labels[rating - 1]}`, `${rating} of 5 stars · ${labels[rating - 1]}`) : t('Pilih 1 sampai 5 bintang untuk memberi penilaian.', 'Choose 1 to 5 stars to rate.')}</p>
       </fieldset>
 
       <div className="grid gap-2">
-        <Label htmlFor="review-description">Ulasan</Label>
-        <Textarea id="review-description" placeholder="Ceritakan pengalaman Anda menggunakan layanan kami..." value={description} onChange={(event) => setDescription(event.target.value)} required minLength={5} maxLength={2000} rows={5} className="min-h-32 resize-y rounded-xl border-border/70 bg-background/55 px-4 py-3 shadow-sm backdrop-blur-md placeholder:text-muted-foreground/70" />
+        <Label htmlFor="review-description">{t('Ulasan', 'Review')}</Label>
+        <Textarea id="review-description" placeholder={t('Ceritakan pengalaman Anda menggunakan layanan kami...', 'Tell us about your experience with our services...')} value={description} onChange={(event) => setDescription(event.target.value)} required minLength={5} maxLength={2000} rows={5} className="min-h-32 resize-y rounded-xl border-border/70 bg-background/55 px-4 py-3 shadow-sm backdrop-blur-md placeholder:text-muted-foreground/70" />
         <p className="text-right text-xs text-muted-foreground">{description.length}/2000</p>
       </div>
 
-      <Button type="submit" disabled={busy} className="h-12 rounded-xl shadow-lg shadow-primary/10 transition duration-300 hover:-translate-y-0.5">
+      <Button type="submit" disabled={busy} className="h-12 rounded-full text-[15px] font-semibold">
         {busy && <LoaderCircle className="size-4 animate-spin" />}
-        {busy ? 'Mengirim ulasan…' : 'Kirim ulasan'}
+        {busy ? t('Mengirim ulasan…', 'Sending review…') : t('Kirim ulasan', 'Send review')}
       </Button>
       {message && <p role={messageIsError ? 'alert' : 'status'} className={`rounded-xl border px-4 py-3 text-sm leading-6 ${messageIsError ? 'border-destructive/20 bg-destructive/5 text-destructive' : 'border-primary/15 bg-primary/5 text-foreground'}`}>{message}</p>}
     </form>
@@ -120,11 +123,11 @@ export default function TestimonialForm({ services }: { services: ServiceOption[
       <AlertDialogContent>
         <AlertDialogHeader>
           <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600"><CheckCircle2 className="size-6" /></div>
-          <AlertDialogTitle>Testimoni berhasil dikirim</AlertDialogTitle>
-          <AlertDialogDescription>Terima kasih sudah berbagi pengalaman. Testimoni Anda akan ditinjau admin sebelum ditampilkan di website.</AlertDialogDescription>
+          <AlertDialogTitle>{t('Testimoni berhasil dikirim', 'Review sent')}</AlertDialogTitle>
+          <AlertDialogDescription>{t('Terima kasih sudah berbagi pengalaman. Testimoni Anda akan ditinjau admin sebelum ditampilkan di website.', 'Thanks for sharing your experience. Your review will be checked by an admin before it appears on the website.')}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogAction onClick={() => setSuccessOpen(false)}>Mengerti</AlertDialogAction>
+          <AlertDialogAction onClick={() => setSuccessOpen(false)}>{t('Mengerti', 'Got it')}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

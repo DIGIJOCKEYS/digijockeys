@@ -1,66 +1,106 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { ArrowUpRight } from 'lucide-react';
+import { T } from '@/components/website/i18n';
 import { getSiteSettings } from '@/lib/supabase/public-data';
+import { getWhatsAppUrl } from '@/lib/whatsapp';
 
 const footerLinks = [
-  { label: 'Layanan', href: '/services' },
-  { label: 'Portofolio', href: '/portfolio' },
-  { label: 'Testimoni', href: '/testimonials' },
-  { label: 'Tentang', href: '/about' },
-  { label: 'Kontak', href: '/contact' },
+  { id: 'Layanan', en: 'Services', href: '/services' },
+  { id: 'Portofolio', en: 'Portfolio', href: '/portfolio' },
+  { id: 'Testimoni', en: 'Testimonials', href: '/testimonials' },
+  { id: 'Tentang', en: 'About', href: '/about' },
+  { id: 'Kontak', en: 'Contact', href: '/contact' },
 ];
 
 export default async function Footer() {
   const settings = await getSiteSettings();
-  const year = new Date().getFullYear();
   const instagram = settings.instagram
     ? settings.instagram.startsWith('http')
       ? settings.instagram
       : `https://instagram.com/${settings.instagram.replace(/^@/, '')}`
     : null;
+  const whatsapp = getWhatsAppUrl(settings.whatsapp || settings.phone_number);
 
   return (
-    <footer className="border-t border-border px-4 py-10 sm:px-6 sm:py-14">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
-          {/* Brand */}
-          <div className="max-w-xs">
-            <Link href="/" className="flex items-center gap-2.5">
-              <Image src="/logo.png" alt="DigiJockeys" width={24} height={24} className="rounded-md" />
-              <span className="text-sm font-bold tracking-tight text-foreground">DigiJockeys</span>
+    <footer className="border-t border-border pb-10 pt-16 sm:pt-20">
+      <div className="container-site">
+        <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div className="max-w-sm">
+            <Link href="/" className="inline-flex min-h-11 items-center gap-2.5">
+              <Image src="/logo.png" alt="" width={32} height={32} className="rounded-lg" />
+              <span className="text-[15px] font-bold tracking-tight text-foreground">DigiJockeys</span>
             </Link>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              {settings.description || 'Solusi digital, kreatif, dan akademik.'}
+            <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
+              <T en="Websites, creative design and academic support for businesses, individuals and students.">
+                {settings.description || 'Website, desain kreatif, dan pendampingan akademik untuk bisnis, individu, dan mahasiswa.'}
+              </T>
             </p>
           </div>
 
-          {/* Nav links */}
-          <div className="flex flex-wrap gap-x-8 gap-y-2">
-            {footerLinks.map(({ label, href }) => (
-              <Link
-                key={href}
-                href={href}
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {label}
-              </Link>
-            ))}
+          <nav aria-label="Footer">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <T en="Pages">Halaman</T>
+            </h2>
+            <ul className="mt-4 grid gap-1">
+              {footerLinks.map(({ id, en, href }) => (
+                <li key={href}>
+                  <Link href={href} className="inline-flex min-h-11 items-center text-[15px] text-foreground/80 transition-colors hover:text-foreground">
+                    <span className="link-draw">
+                      <T en={en}>{id}</T>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div>
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <T en="Get in touch">Hubungi</T>
+            </h2>
+            <ul className="mt-4 grid gap-1">
+              {whatsapp && (
+                <li>
+                  <a href={whatsapp} target="_blank" rel="noreferrer" className="group inline-flex min-h-11 items-center gap-1.5 text-[15px] text-foreground/80 hover:text-foreground">
+                    <span className="link-draw">WhatsApp</span>
+                    <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </a>
+                </li>
+              )}
+              {settings.email && (
+                <li>
+                  <a href={`mailto:${settings.email}`} className="inline-flex min-h-11 items-center text-[15px] text-foreground/80 hover:text-foreground">
+                    <span className="link-draw">{settings.email}</span>
+                  </a>
+                </li>
+              )}
+              {instagram && (
+                <li>
+                  <a href={instagram} target="_blank" rel="noreferrer" className="group inline-flex min-h-11 items-center gap-1.5 text-[15px] text-foreground/80 hover:text-foreground">
+                    <span className="link-draw">Instagram</span>
+                    <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </a>
+                </li>
+              )}
+            </ul>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-8 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; {year} DigiJockeys. All rights reserved.</p>
-          <div className="flex gap-4">
-            {settings.email && (
-              <a href={`mailto:${settings.email}`} className="hover:text-foreground">{settings.email}</a>
-            )}
-            {instagram && (
-              <a href={instagram} target="_blank" rel="noreferrer" className="hover:text-foreground">Instagram</a>
-            )}
-          </div>
+        <div className="mt-14 flex flex-col gap-2 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            &copy; <CopyrightYear /> DigiJockeys. <T en="All rights reserved.">Hak cipta dilindungi.</T>
+          </p>
+          <p>
+            <T en="Your idea, our solution.">Ide Anda, solusi kami.</T>
+          </p>
         </div>
       </div>
     </footer>
   );
+}
+
+async function CopyrightYear() {
+  'use cache';
+  return <>{new Date().getFullYear()}</>;
 }

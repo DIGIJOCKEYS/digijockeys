@@ -14,4 +14,5 @@ export {
   useInView,
   useAnimation,
   useMotionTemplate,
+  type MotionValue,
 } from 'framer-motion';

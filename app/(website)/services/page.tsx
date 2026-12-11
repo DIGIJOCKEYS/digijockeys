@@ -1,11 +1,10 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle } from '@/components/ui/card';
-import { PageIntro, ServiceCards } from '@/components/website/sections/ContentSections';
-import { servicePillars } from '@/components/website/sections/ServicesSection';
-import { getServices } from '@/lib/supabase/public-data';
+import { ArrowDown, Check } from 'lucide-react';
+import { PageIntro, SectionHeading, ServiceCards, cardBase } from '@/components/website/sections/ContentSections';
 import { Reveal } from '@/components/website/Motion';
+import { T } from '@/components/website/i18n';
+import { getServices } from '@/lib/supabase/public-data';
+import { servicePillars } from '@/lib/services';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
@@ -21,65 +20,65 @@ export default async function ServicesPage() {
   return (
     <>
       <PageIntro
-        eyebrow="LAYANAN"
-        title="Layanan DigiJockeys"
-        text="Pilih bidang layanan, lalu lihat pilihan yang tersedia saat ini."
+        eyebrow={<T en="Services">Layanan</T>}
+        title={<T en="DigiJockeys services">Layanan DigiJockeys</T>}
+        text={<T en="Pick a service area, then see what is available right now.">Pilih bidang layanan, lalu lihat pilihan yang tersedia saat ini.</T>}
       />
 
-      <section className="px-4 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-10 text-center">
-            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              Pilih bidang layanan
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Tiga bidang utama untuk kebutuhan yang berbeda.
-            </p>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-3">
+      <section aria-labelledby="areas-title" className="py-24 sm:py-32">
+        <div className="container-site">
+          <SectionHeading
+            id="areas-title"
+            eyebrow={<T en="Service areas">Bidang layanan</T>}
+            title={<T en="Three main areas for different needs.">Tiga bidang utama untuk kebutuhan yang berbeda.</T>}
+          />
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
             {servicePillars.map((pillar, index) => {
               const Icon = pillar.icon;
               return (
                 <Reveal key={pillar.key} delay={index * 0.06} className="h-full">
-                  <Card id={pillar.key} className="card-hover-border flex h-full flex-col justify-between rounded-2xl border border-border bg-card p-6">
-                    <div>
-                      <div className="flex items-center gap-3">
-                        <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                          <Icon className="size-5" />
-                        </span>
-                        <span className="rounded-full border border-border px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                          {pillar.tag}
-                        </span>
-                      </div>
-
-                      <CardHeader className="p-0 pt-5">
-                        <CardTitle className="text-lg font-bold tracking-tight text-foreground">
-                          {pillar.pillar}
-                        </CardTitle>
-                        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                          {pillar.tagline}
-                        </p>
-                      </CardHeader>
+                  <Link id={pillar.key} href="#katalog" className={`${cardBase} group flex h-full scroll-mt-28 flex-col p-7`}>
+                    <div className="flex items-start justify-between">
+                      <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-accent/12 text-brand-accent transition-transform duration-300 group-hover:scale-105">
+                        <Icon className="size-6" />
+                      </span>
+                      <span className="font-mono text-sm text-muted-foreground">0{index + 1}</span>
                     </div>
-
-                    <div className="mt-6 border-t border-border pt-4">
-                      <Button
-                        render={<Link href="#katalog" />}
-                        className="h-9 w-full rounded-lg bg-primary text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-                      >
-                        Lihat layanan tersedia
-                        <ArrowRight className="size-3.5" />
-                      </Button>
-                    </div>
-                  </Card>
+                    <p className="mt-8 text-sm font-medium text-muted-foreground">
+                      <T en={pillar.tag.en}>{pillar.tag.id}</T>
+                    </p>
+                    <h3 className="mt-1.5 text-2xl font-bold tracking-tight text-foreground">
+                      <T en={pillar.pillar.en}>{pillar.pillar.id}</T>
+                    </h3>
+                    <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+                      <T en={pillar.tagline.en}>{pillar.tagline.id}</T>
+                    </p>
+                    <ul className="mt-5 grid gap-2">
+                      {pillar.examples.map((example) => (
+                        <li key={example.id} className="flex items-center gap-2.5 text-[15px] text-foreground/85">
+                          <Check className="size-4 text-brand-accent" aria-hidden="true" />
+                          <T en={example.en}>{example.id}</T>
+                        </li>
+                      ))}
+                    </ul>
+                    <span className="mt-auto inline-flex items-center gap-2 pt-8 text-sm font-semibold text-foreground">
+                      <span className="link-draw">
+                        <T en="See available services">Lihat layanan tersedia</T>
+                      </span>
+                      <ArrowDown className="size-4 transition-transform duration-300 group-hover:translate-y-0.5" />
+                    </span>
+                  </Link>
                 </Reveal>
               );
             })}
           </div>
+        </div>
+      </section>
 
-          <div id="katalog" className="mt-16 scroll-mt-28 border-t border-border pt-12">
-            <h2 className="mb-7 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Katalog layanan</h2>
+      <section id="katalog" aria-labelledby="catalog-title" className="scroll-mt-20 border-t border-border py-24 sm:py-32">
+        <div className="container-site">
+          <SectionHeading id="catalog-title" eyebrow={<T en="Catalogue">Katalog</T>} title={<T en="Service catalogue">Katalog layanan</T>} />
+          <div className="mt-12">
             <ServiceCards services={services} />
           </div>
         </div>

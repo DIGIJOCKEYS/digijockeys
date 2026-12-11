@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
+import { useLang } from '@/components/website/i18n';
 
 type GalleryImage = { src: string; alt: string };
 const noop = () => {};
@@ -14,7 +15,7 @@ export default function ImageLightboxModal({
   index = 0,
   onIndexChange,
   src,
-  alt = 'Pratinjau layar penuh',
+  alt,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -24,7 +25,8 @@ export default function ImageLightboxModal({
   src?: string | null;
   alt?: string;
 }) {
-  const gallery = images ?? (src ? [{ src, alt }] : []);
+  const { t } = useLang();
+  const gallery = images ?? (src ? [{ src, alt: alt ?? t('Pratinjau layar penuh', 'Full-screen preview') }] : []);
   const changeIndex = onIndexChange ?? noop;
   const image = gallery[index];
   const canNavigate = gallery.length > 1;
@@ -61,17 +63,17 @@ export default function ImageLightboxModal({
               href={image.src}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:bg-white hover:text-black"
+              className="inline-flex h-11 items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:bg-white hover:text-black"
             >
               <ExternalLink className="size-3.5" />
-              <span className="hidden sm:inline">Buka Resolusi Asli</span>
+              <span className="hidden sm:inline">{t('Buka resolusi asli', 'Open original')}</span>
             </a>
             <DialogPrimitive.Close
               render={
                 <button
                   type="button"
-                  aria-label="Tutup layar penuh"
-                  className="flex size-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg backdrop-blur-md transition hover:bg-white hover:text-black"
+                  aria-label={t('Tutup layar penuh', 'Close full screen')}
+                  className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg backdrop-blur-md transition hover:bg-white hover:text-black"
                 />
               }
             >
@@ -84,7 +86,7 @@ export default function ImageLightboxModal({
               <button
                 type="button"
                 onClick={previous}
-                aria-label="Gambar sebelumnya"
+                aria-label={t('Gambar sebelumnya', 'Previous image')}
                 className="absolute left-3 top-1/2 z-[10000] flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-white hover:text-black sm:left-6 sm:size-12"
               >
                 <ChevronLeft className="size-6" />
@@ -92,7 +94,7 @@ export default function ImageLightboxModal({
               <button
                 type="button"
                 onClick={next}
-                aria-label="Gambar berikutnya"
+                aria-label={t('Gambar berikutnya', 'Next image')}
                 className="absolute right-3 top-1/2 z-[10000] flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-white hover:text-black sm:right-6 sm:size-12"
               >
                 <ChevronRight className="size-6" />

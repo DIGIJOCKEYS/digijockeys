@@ -2,33 +2,30 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Reveal } from '@/components/website/Motion';
+import ScrollHighlight from '@/components/website/ScrollHighlight';
+import { T } from '@/components/website/i18n';
 
 export default function AboutSection() {
   return (
-    <section
-      id="about"
-      className="scroll-mt-28 border-t border-border px-4 py-16 sm:px-6 sm:py-24"
-    >
-      <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-2 lg:gap-16">
-        <Reveal>
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-            Tentang Digi Jockeys
+    <section id="about" aria-labelledby="about-title" className="scroll-mt-24 border-t border-border py-24 sm:py-32">
+      <div className="container-site">
+        <h2 id="about-title" className="eyebrow">
+          <T en="About DigiJockeys">Tentang DigiJockeys</T>
+        </h2>
+        <ScrollHighlight
+          className="mt-8 max-w-[24ch] text-balance text-[clamp(1.85rem,4.4vw,3.5rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-foreground"
+          id="Solusi yang baik dimulai dari kebutuhan yang jelas. Kami mulai dari tujuan Anda, lalu menemukan langkah yang sesuai."
+          en="Good solutions start with clear needs. We begin with your goal, then find the steps that fit."
+        />
+        <Reveal className="mt-12 flex flex-col gap-6 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-[52ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <T en="DigiJockeys works from the goal you share, then helps you find the right next step.">
+              DigiJockeys bekerja dari tujuan yang Anda sampaikan, lalu membantu menemukan langkah yang sesuai.
+            </T>
           </p>
-          <h2 className="mt-3 max-w-lg text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
-            Solusi yang baik dimulai dari kebutuhan yang jelas.
-          </h2>
-        </Reveal>
-        <Reveal delay={0.07}>
-          <p className="max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-            DigiJockeys bekerja dari tujuan yang Anda sampaikan, lalu membantu
-            menemukan langkah yang sesuai.
-          </p>
-          <Button
-            render={<Link href="/about" />}
-            variant="outline"
-            className="mt-5 h-10 rounded-xl border-border text-sm font-semibold transition-colors hover:border-primary/40 hover:text-primary"
-          >
-            Tentang DigiJockeys <ArrowRight className="size-4" />
+          <Button render={<Link href="/about" />} variant="outline" className="h-12 shrink-0 rounded-full bg-transparent px-6 text-[15px] font-semibold">
+            <T en="About DigiJockeys">Tentang DigiJockeys</T>
+            <ArrowRight className="size-4" />
           </Button>
         </Reveal>
       </div>

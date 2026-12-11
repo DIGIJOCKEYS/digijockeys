@@ -3,6 +3,8 @@ import { Suspense } from 'react';
 import Navbar from '@/components/website/layout/Navbar';
 import Footer from '@/components/website/layout/Footer';
 import WhatsAppButton from '@/components/website/layout/WhatsAppButton';
+import SmoothScroll from '@/components/website/SmoothScroll';
+import SkipLink from '@/components/website/layout/SkipLink';
 import { getSiteSettings } from '@/lib/supabase/public-data';
 import { siteUrl } from '@/lib/seo';
 
@@ -40,14 +42,10 @@ async function WebsiteChrome({
   };
   return (
     <>
-      <a
-        href="#main-content"
-        className="sr-only fixed left-4 top-4 z-[100] rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground focus:not-sr-only"
-      >
-        Lewati ke konten utama
-      </a>
+      <SmoothScroll />
+      <SkipLink />
       <Navbar />
-      <main id="main-content" className="website-motion min-h-screen pt-24">{children}</main>
+      <main id="main-content" tabIndex={-1} className="min-h-screen outline-none">{children}</main>
 
       <Footer />
       <WhatsAppButton number={settings.whatsapp || settings.phone_number} />
@@ -57,5 +55,5 @@ async function WebsiteChrome({
 }
 
 export default function WebsiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <Suspense fallback={<main id="main-content" className="min-h-screen pt-24" aria-busy="true" />}><WebsiteChrome>{children}</WebsiteChrome></Suspense>;
+  return <Suspense fallback={<main id="main-content" className="min-h-screen" aria-busy="true" />}><WebsiteChrome>{children}</WebsiteChrome></Suspense>;
 }

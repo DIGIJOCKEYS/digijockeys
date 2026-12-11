@@ -1,9 +1,9 @@
-import Link from 'next/link';
-import { ArrowRight, MessageSquareCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { MessageSquareCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { PageIntro } from '@/components/website/sections/ContentSections';
+import CTASection from '@/components/website/sections/CTASection';
+import ScrollHighlight from '@/components/website/ScrollHighlight';
 import { Reveal } from '@/components/website/Motion';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { T } from '@/components/website/i18n';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
@@ -13,99 +13,84 @@ export const metadata = pageMetadata({
   keywords: ['tentang DigiJockeys', 'studio digital kreatif', 'solusi digital'],
 });
 
-const pillars = [
+const principles = [
   {
     icon: SlidersHorizontal,
-    number: '01',
-    title: 'Fokus pada kebutuhan',
-    text: 'Kami memahami tujuan sebelum menentukan pendekatan yang sesuai.',
+    title: { id: 'Fokus pada kebutuhan', en: 'Focused on your needs' },
+    text: { id: 'Kami memahami tujuan sebelum menentukan pendekatan yang sesuai.', en: 'We understand the goal before choosing the right approach.' },
   },
   {
     icon: MessageSquareCheck,
-    number: '02',
-    title: 'Komunikasi jelas',
-    text: 'Ruang lingkup, progres, dan masukan dibahas secara terbuka.',
+    title: { id: 'Komunikasi jelas', en: 'Clear communication' },
+    text: { id: 'Ruang lingkup, progres, dan masukan dibahas secara terbuka.', en: 'Scope, progress and feedback are discussed openly.' },
   },
   {
     icon: Sparkles,
-    number: '03',
-    title: 'Cermat pada detail',
-    text: 'Fungsi, visual, dan kerapian diperhatikan selama pengerjaan.',
+    title: { id: 'Cermat pada detail', en: 'Careful with details' },
+    text: { id: 'Fungsi, visual, dan kerapian diperhatikan selama pengerjaan.', en: 'Function, visuals and polish get attention throughout the work.' },
   },
 ];
 
 export default function AboutPage() {
   return (
     <>
-      <PageIntro eyebrow="TENTANG KAMI" title="Tentang DigiJockeys" text="Studio digital kreatif untuk kebutuhan teknologi, desain, dan akademik." />
+      <PageIntro
+        eyebrow={<T en="About us">Tentang kami</T>}
+        title={<T en="About DigiJockeys">Tentang DigiJockeys</T>}
+        text={<T en="A creative digital studio for technology, design and academic needs.">Studio digital kreatif untuk kebutuhan teknologi, desain, dan akademik.</T>}
+      />
 
-      {/* Narrative */}
-      <section className="px-4 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-2 lg:gap-16">
-          <Reveal className="lg:sticky lg:top-32">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">Pendekatan Kami</p>
-            <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
-              Mulai dari memahami konteks.
-            </h2>
-          </Reveal>
-          <Reveal delay={0.07}>
-            <p className="max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Kami bekerja bersama individu, mahasiswa, dan bisnis untuk memperjelas kebutuhan sebelum menentukan langkah.
+      <section aria-labelledby="approach-title" className="py-24 sm:py-32">
+        <div className="container-site">
+          <h2 id="approach-title" className="eyebrow">
+            <T en="Our approach">Pendekatan kami</T>
+          </h2>
+          <ScrollHighlight
+            className="mt-8 max-w-[26ch] text-balance text-[clamp(1.85rem,4.2vw,3.25rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-foreground"
+            id="Mulai dari memahami konteks. Kami bekerja bersama individu, mahasiswa, dan bisnis untuk memperjelas kebutuhan sebelum menentukan langkah."
+            en="It starts with understanding the context. We work with individuals, students and businesses to clarify needs before choosing the next step."
+          />
+        </div>
+      </section>
+
+      {/* Pinned timeline: the heading stays put while the three principles scroll past it. */}
+      <section aria-labelledby="principles-title" className="border-t border-border py-24 sm:py-32">
+        <div className="container-site grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
+          <div className="lg:sticky lg:top-32 lg:self-start">
+            <p className="eyebrow">
+              <T en="How we work">Prinsip kerja</T>
             </p>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Values */}
-      <section className="border-y border-border px-4 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto max-w-6xl">
-          <Reveal className="mb-10 max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">Prinsip Kerja</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Kolaborasi yang jelas dan cermat.
+            <h2 id="principles-title" className="mt-5 max-w-[16ch] text-balance text-[clamp(1.85rem,3.6vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] text-foreground">
+              <T en="Clear, careful collaboration.">Kolaborasi yang jelas dan cermat.</T>
             </h2>
-          </Reveal>
-          <div className="grid gap-4 md:grid-cols-3">
-            {pillars.map(({ icon: Icon, number, title, text }, index) => (
-              <Reveal key={number} delay={index * 0.06} className="h-full">
-                <Card className="card-hover-border h-full rounded-2xl border border-border bg-card p-6">
-                  <CardContent className="p-0">
-                    <div className="flex items-center justify-between">
-                      <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <Icon className="size-5" />
-                      </span>
-                      <span className="font-mono text-xs text-muted-foreground/50">{number}</span>
-                    </div>
-                    <h3 className="mt-5 text-lg font-bold tracking-tight text-foreground">{title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
-                  </CardContent>
-                </Card>
-              </Reveal>
-            ))}
           </div>
+          <ol className="relative grid gap-6 border-l border-border pl-8 sm:pl-12">
+            {principles.map(({ icon: Icon, title, text }, index) => (
+              <li key={title.id}>
+                <Reveal className="relative">
+                  <span aria-hidden="true" className="absolute -left-[calc(2rem+5px)] top-9 size-2.5 rounded-full bg-brand-accent ring-4 ring-background sm:-left-[calc(3rem+5px)]" />
+                  <div className="card-hover-border rounded-3xl border border-border bg-card p-7 sm:p-9">
+                    <div className="flex items-center justify-between">
+                      <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-accent/12 text-brand-accent">
+                        <Icon className="size-6" />
+                      </span>
+                      <span className="font-mono text-sm text-muted-foreground">0{index + 1}</span>
+                    </div>
+                    <h3 className="mt-8 text-2xl font-bold tracking-tight text-foreground">
+                      <T en={title.en}>{title.id}</T>
+                    </h3>
+                    <p className="mt-3 max-w-[44ch] text-base leading-relaxed text-muted-foreground">
+                      <T en={text.en}>{text.id}</T>
+                    </p>
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="px-4 py-16 sm:px-6 sm:py-24">
-        <Reveal className="mx-auto max-w-6xl">
-          <div className="rounded-2xl border border-border bg-card px-6 py-10 sm:px-10 sm:py-14 md:flex md:items-center md:justify-between md:gap-8">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-primary">Kolaborasi Sekarang</p>
-              <h2 className="mt-2 max-w-lg text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                Mari bahas kebutuhan Anda.
-              </h2>
-            </div>
-            <Button
-              render={<Link href="/contact" />}
-              size="lg"
-              className="mt-6 h-11 shrink-0 rounded-xl bg-primary px-7 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 md:mt-0"
-            >
-              Konsultasikan Kebutuhan Anda <ArrowRight className="size-4" />
-            </Button>
-          </div>
-        </Reveal>
-      </section>
+      <CTASection />
     </>
   );
 }
