@@ -1,9 +1,24 @@
 import { Code2, GraduationCap, Palette } from 'lucide-react';
 
+const websitePage = '/services/pembuatan-website';
+const thesisPage = '/services/bimbingan-skripsi-olah-data';
+const designPage = '/services/desain-grafis-feed-instagram';
+
+/** The page of a service from the database, matched on its name. Null when it has none yet. */
+export function getServicePage(name: string) {
+  if (/website/i.test(name)) return websitePage;
+  if (/bimbingan skripsi|olah data/i.test(name)) return thesisPage;
+  if (/\bcv\b/i.test(name)) return '/services/pembuatan-cv-ats';
+  if (/\bppt\b/i.test(name)) return '/services/pembuatan-ppt';
+  if (/desain (grafis|feed)/i.test(name)) return designPage;
+  return null;
+}
+
 // The three service areas, Indonesian base copy with English beside it. Examples come from each tagline.
 export const servicePillars = [
   {
     key: 'digital-tech',
+    page: websitePage,
     pillar: { id: 'Digital & teknologi', en: 'Digital & technology' },
     tag: { id: 'Website & sistem', en: 'Websites & systems' },
     icon: Code2,
@@ -19,6 +34,7 @@ export const servicePillars = [
   },
   {
     key: 'creative-design',
+    page: designPage,
     pillar: { id: 'Desain kreatif', en: 'Creative design' },
     tag: { id: 'Visual & konten', en: 'Visuals & content' },
     icon: Palette,
@@ -34,6 +50,7 @@ export const servicePillars = [
   },
   {
     key: 'academic-support',
+    page: thesisPage,
     pillar: { id: 'Pendampingan akademik', en: 'Academic support' },
     tag: { id: 'Riset & penulisan', en: 'Research & writing' },
     icon: GraduationCap,

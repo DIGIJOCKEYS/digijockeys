@@ -20,7 +20,7 @@ export default function CTASection() {
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Button render={<Link href="/contact" />} size="lg" className="h-12 rounded-full bg-primary-foreground px-7 text-[15px] font-semibold text-primary hover:bg-primary-foreground/90">
+              <Button render={<Link href="/contact" />} size="lg" className="h-12 rounded-full bg-primary-foreground px-7 text-[15px] font-semibold text-(--primary) hover:bg-primary-foreground/90">
                 <T en="Contact DigiJockeys">Hubungi DigiJockeys</T>
                 <ArrowRight className="size-4" />
               </Button>

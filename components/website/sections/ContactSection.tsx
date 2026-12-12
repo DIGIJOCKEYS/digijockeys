@@ -53,7 +53,7 @@ export default function ContactSection({ settings }: { settings: SiteSettings })
               <Button
                 render={<a href={whatsappUrl ?? undefined} target="_blank" rel="noreferrer" />}
                 size="lg"
-                className="shrink-0 h-11 rounded-full px-5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-all text-sm font-semibold"
+                className="shrink-0 h-11 rounded-full px-5 bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90 shadow-sm transition-all text-sm font-semibold"
               >
                 <span>{t('Chat Sekarang', 'Chat now')}</span>
                 <ArrowUpRight className="size-3.5" />

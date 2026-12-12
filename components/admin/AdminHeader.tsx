@@ -59,8 +59,10 @@ export default function AdminHeader({ title = 'Dashboard', onMenuClick, profile 
   const translatedTitle: Record<string, string> = {
     Dashboard: 'Dasbor',
     Services: 'Layanan',
+    'Package Prices': 'Harga Paket',
     Portfolio: 'Portofolio',
     Testimonials: 'Testimoni',
+    Pages: 'Halaman',
     Settings: 'Pengaturan',
     Profile: 'Profil',
   };
@@ -202,7 +204,7 @@ export default function AdminHeader({ title = 'Dashboard', onMenuClick, profile 
   // ==========================================
 
   return (
-    <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-border bg-background/80 px-4 backdrop-blur-xl sm:px-6">
+    <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-border bg-background px-4 sm:px-6">
       {/* ================================== */}
       {/* LEFT SECTION */}
       {/* ================================== */}

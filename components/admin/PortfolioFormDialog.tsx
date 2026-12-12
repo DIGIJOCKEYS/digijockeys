@@ -11,9 +11,13 @@ import { Label } from '@/components/ui/label';
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { notify } from '@/components/shared/ActionToast';
+import ContentItemsEditor from '@/components/admin/ContentItemsEditor';
+import TechIcon from '@/components/shared/TechIcon';
+import { parseProjectDetails, type ProjectDetails } from '@/lib/projects';
+import { TECHNOLOGIES } from '@/lib/tech';
 import { useObjectUrls } from '@/lib/use-object-urls';
 
-export type PortfolioStatus = 'Published' | 'Draft';
+type PortfolioStatus = 'Published' | 'Draft';
 
 export interface PortfolioFormData {
   name: string;
@@ -22,6 +26,7 @@ export interface PortfolioFormData {
   description: string;
   projectUrl: string;
   status: PortfolioStatus;
+  details: ProjectDetails;
   thumbnailFile?: File | null;
   galleryFiles?: File[];
   galleryPaths?: string[];
@@ -43,7 +48,10 @@ const emptyForm: PortfolioFormData = {
   description: '',
   projectUrl: '',
   status: 'Draft',
+  details: parseProjectDetails(null),
 };
+
+const isListed = (name: string) => TECHNOLOGIES.some((tech) => tech.name === name);
 
 export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, initialData, categories, saving }: PortfolioFormDialogProps) {
   const [form, setForm] = useState<PortfolioFormData>(emptyForm);
@@ -52,12 +60,16 @@ export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, init
   const [thumbnailPreview] = useObjectUrls(useMemo(() => [thumbnailFile], [thumbnailFile]));
   const galleryPreviews = useObjectUrls(galleryFiles);
   const [imageError, setImageError] = useState('');
+  // Technologies without a button, as typed; joined with the picked ones on save.
+  const [otherTech, setOtherTech] = useState('');
+  const details = form.details;
+  const setDetails = (change: Partial<ProjectDetails>) => setForm((current) => ({ ...current, details: { ...current.details, ...change } }));
 
   const isEditing = Boolean(initialData);
 
   useEffect(() => {
     if (open) {
-      const timer = window.setTimeout(() => { setForm(initialData ?? emptyForm); setThumbnailFile(null); setGalleryFiles([]); }, 0);
+      const timer = window.setTimeout(() => { const next = initialData ?? emptyForm; setForm(next); setOtherTech(next.details.technologies.filter((name) => !isListed(name)).join(', ')); setThumbnailFile(null); setGalleryFiles([]); }, 0);
       return () => window.clearTimeout(timer);
     }
   }, [open, initialData]);
@@ -75,6 +87,7 @@ export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, init
       thumbnail: form.thumbnail.trim(),
       description: form.description.trim(),
       projectUrl: form.projectUrl.trim(),
+      details: { ...details, technologies: [...new Set([...details.technologies.filter(isListed), ...otherTech.split(',').map((name) => name.trim()).filter(Boolean)])] },
       thumbnailFile,
       galleryFiles,
       galleryPaths: form.galleryPaths ?? [],
@@ -84,8 +97,8 @@ export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, init
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+    <Dialog open={open} onOpenChange={onOpenChange} disablePointerDismissal>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{isEditing ? 'Edit Portfolio Project' : 'Add New Project'}</DialogTitle>
 
@@ -122,6 +135,77 @@ export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, init
             </select>
             {categories.length === 0 && <p className="text-xs text-muted-foreground">Add an active service first to create portfolio categories.</p>}
           </div>
+
+          {/* Description */}
+          <div className="space-y-2">
+            <Label htmlFor="portfolio-description">Description</Label>
+            <Textarea
+              id="portfolio-description"
+              placeholder="Describe this project..."
+              value={form.description}
+              onChange={(event) =>
+                setForm((current) => ({
+                  ...current,
+                  description: event.target.value,
+                }))
+              }
+              rows={4}
+            />
+          </div>
+
+          {/* Project story: shown on the project's own page */}
+          <fieldset className="space-y-4 rounded-lg border border-border p-4">
+            <legend className="px-1 text-sm font-semibold">Project story</legend>
+            <p className="text-xs text-muted-foreground">Shown on the project page. Leave a field empty to hide it.</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="portfolio-type">Project type</Label>
+                <Input id="portfolio-type" value={details.type} maxLength={80} placeholder="e.g. Internal web app" onChange={(event) => setDetails({ type: event.target.value })} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="portfolio-users">Project users</Label>
+                <Input id="portfolio-users" value={details.users} maxLength={150} placeholder="e.g. Admin, cashier" onChange={(event) => setDetails({ users: event.target.value })} />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <p id="portfolio-tech" className="text-sm font-medium">Technologies</p>
+              <div role="group" aria-labelledby="portfolio-tech" className="flex flex-wrap gap-1.5">
+                {TECHNOLOGIES.map(({ name }) => {
+                  const selected = details.technologies.includes(name);
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setDetails({ technologies: selected ? details.technologies.filter((item) => item !== name) : [...details.technologies, name] })}
+                      className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${selected ? 'border-primary bg-primary/10 font-semibold text-foreground' : 'border-border text-muted-foreground hover:text-foreground'}`}
+                    >
+                      <TechIcon name={name} className="size-3.5" />
+                      {name}
+                    </button>
+                  );
+                })}
+              </div>
+              <Label htmlFor="portfolio-other-tech" className="pt-1 text-xs text-muted-foreground">Other technologies, separated by commas</Label>
+              <Input id="portfolio-other-tech" value={otherTech} maxLength={200} placeholder="e.g. Prisma, Midtrans" onChange={(event) => setOtherTech(event.target.value)} />
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-sm font-medium">What we built</p>
+              <ContentItemsEditor id="portfolio-feature" items={details.features} onChange={(features) => setDetails({ features })} addLabel="Add point" />
+            </div>
+
+            <details>
+              <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">English version (optional)</summary>
+              <div className="mt-3 space-y-3">
+                <Input aria-label="Project Name (English)" placeholder="Project Name (English)" value={details.title_en} maxLength={150} onChange={(event) => setDetails({ title_en: event.target.value })} />
+                <Textarea aria-label="Description (English)" placeholder="Description (English)" value={details.description_en} maxLength={3000} rows={3} onChange={(event) => setDetails({ description_en: event.target.value })} />
+                <Input aria-label="Project type (English)" placeholder="Project type (English)" value={details.type_en} maxLength={80} onChange={(event) => setDetails({ type_en: event.target.value })} />
+                <Input aria-label="Project users (English)" placeholder="Project users (English)" value={details.users_en} maxLength={150} onChange={(event) => setDetails({ users_en: event.target.value })} />
+              </div>
+            </details>
+          </fieldset>
 
           {/* Thumbnail upload */}
           <div className="space-y-2">
@@ -161,23 +245,6 @@ export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, init
               {(form.galleryPaths ?? []).map((path, index) => <div key={`${path}-${index}`} className="relative size-16 overflow-hidden rounded-md border"><img src={path} alt={`Gallery photo ${index + 1}`} className="size-full object-cover" /><button type="button" className="absolute right-0 top-0 rounded-bl bg-background/90 p-1" onClick={() => setForm((current) => ({ ...current, galleryPaths: (current.galleryPaths ?? []).filter((_, itemIndex) => itemIndex !== index) }))} aria-label="Remove gallery photo"><X className="size-3" /></button></div>)}
               {galleryFiles.map((file, index) => <div key={`${file.name}-${index}`} className="relative size-16 overflow-hidden rounded-md border"><img src={galleryPreviews[index] ?? undefined} alt={file.name} className="size-full object-cover" /><button type="button" className="absolute right-0 top-0 rounded-bl bg-background/90 p-1" onClick={() => setGalleryFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))} aria-label="Remove selected photo"><X className="size-3" /></button></div>)}
             </div>
-          </div>
-
-          {/* Description */}
-          <div className="space-y-2">
-            <Label htmlFor="portfolio-description">Description</Label>
-            <Textarea
-              id="portfolio-description"
-              placeholder="Describe this project..."
-              value={form.description}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  description: event.target.value,
-                }))
-              }
-              rows={4}
-            />
           </div>
 
           {/* Project URL */}

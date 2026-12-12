@@ -18,8 +18,9 @@ export function Reveal({
     const node = ref.current;
     if (!node) return;
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
+      (entries) => {
+        // A fast scroll can deliver "out" and "in" in one batch, so reading only the first entry would leave it hidden.
+        if (entries.some((entry) => entry.isIntersecting)) {
           node.classList.add('is-visible');
           observer.disconnect();
         }

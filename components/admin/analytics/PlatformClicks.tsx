@@ -8,7 +8,7 @@ import { SERIES, Sparkline, TrendChart, formatNumber } from '@/components/admin/
 import LinkIcon from '@/components/links/LinkIcon';
 import type { HubLink } from '@/lib/links';
 
-export type PlatformRow = { key: string; clicks: number; previous: number };
+type PlatformRow = { key: string; clicks: number; previous: number };
 
 interface PlatformClicksProps {
   rows: PlatformRow[];

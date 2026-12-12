@@ -2,42 +2,24 @@
 
 import { useLang } from '@/components/website/i18n';
 import Image from 'next/image';
-import { useMemo, useState, useSyncExternalStore } from 'react';
-import { ArrowUpRight, BriefcaseBusiness, Images, Search, ZoomIn } from 'lucide-react';
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+import { ArrowUpRight, BriefcaseBusiness, Images, Search } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import LoadMoreGrid from '@/components/website/LoadMoreGrid';
-import ImageLightboxModal from '@/components/website/sections/ImageLightboxModal';
 import type { getProjects } from '@/lib/supabase/public-data';
 
 type Project = Awaited<ReturnType<typeof getProjects>>[number];
 
 const ALL = '__all__';
-const noop = () => () => {};
-const readHash = () => decodeURIComponent(window.location.hash.slice(1));
 
 export default function PortfolioGallery({ projects = [] }: { projects?: Project[] }) {
   const { t } = useLang();
-  const [selected, setSelected] = useState<Project | null>(null);
-  // A link to /portfolio#<id> opens enough pages for that project to be on screen.
-  const hash = useSyncExternalStore(noop, readHash, () => '');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(ALL);
-  const [fullscreenIndex, setFullscreenIndex] = useState<number | null>(null);
-  const fullscreenImages = useMemo(() => {
-    if (!selected) return [];
-    return [
-      ...(selected.cover_image ? [{ src: selected.cover_image, alt: selected.project_name }] : []),
-      ...(selected.portfolio_images ?? []).map((image) => ({
-        src: image.image_path,
-        alt: image.alt_text || selected.project_name,
-      })),
-    ];
-  }, [selected]);
-
   // ONLY real data from database. No sample data!
   const categories = useMemo(
     () => [ALL, ...Array.from(new Set(projects.map((p) => p.category).filter(Boolean)))],
@@ -102,12 +84,11 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
 
       {/* Projects Grid from Database */}
       {visible.length ? (
-        <LoadMoreGrid key={`${category}|${query}|${hash}`} initial={visible.findIndex((project) => project.id === hash) + 1} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <LoadMoreGrid key={`${category}|${query}`} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((project) => (
               <Card
                 key={project.id}
-                id={project.id}
-                className="card-hover-border group relative flex h-full scroll-mt-28 flex-col overflow-hidden rounded-3xl border border-border bg-card"
+                className="card-hover-border group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card"
               >
                 {project.cover_image ? (
                   <div className="relative aspect-[16/10] overflow-hidden bg-muted">
@@ -119,7 +100,7 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
                       className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                     />
                     <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                    <Badge variant="secondary" className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-background/85 px-3 py-1 text-xs font-semibold backdrop-blur-md">
+                    <Badge variant="secondary" className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-background/85 px-3 py-1 text-xs font-semibold">
                       {project.category}
                     </Badge>
                   </div>
@@ -129,7 +110,7 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
                   </div>
                 )}
 
-                <CardHeader className="flex-1 p-6 sm:p-7">
+                <CardHeader className="flex-1 content-start p-6 sm:p-7">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-accent">
                       {project.category}
@@ -149,14 +130,16 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
                   )}
                 </CardHeader>
 
-                <CardContent className="flex items-center justify-between gap-3 border-t border-border/60 p-6 pt-4">
+                <CardContent className="flex-row items-center justify-between gap-3 border-t border-border/60 p-6 pt-4">
                   <Button
                     variant="outline"
                     size="sm"
                     className="h-11 rounded-full px-5 text-sm font-semibold"
-                    onClick={() => setSelected(project)}
+                    render={<Link href={`/portfolio/${project.slug}`} />}
                   >
-                    {t('Lihat galeri', 'View gallery')} <ArrowUpRight className="size-3.5" />
+                    {t('Lihat proyek', 'View project')}
+                    <span className="sr-only">: {project.project_name}</span>
+                    <ArrowUpRight className="size-3.5" />
                   </Button>
                   {project.project_url && (
                     <a
@@ -179,97 +162,6 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
         </div>
       )}
 
-      {/* Lightbox Dialog for Project Gallery */}
-      <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-h-[92vh] max-w-4xl overflow-y-auto rounded-3xl p-6 sm:p-8">
-          {selected && (
-            <div>
-              <DialogHeader>
-                <Badge variant="secondary" className="w-fit rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-                  {selected.category}
-                </Badge>
-                <DialogTitle className="pt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
-                  {selected.project_name}
-                </DialogTitle>
-                <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
-                  {selected.description || t('Galeri dokumentasi proyek DigiJockeys. Klik gambar untuk melihat layar penuh.', 'DigiJockeys project gallery. Click an image to view it full screen.')}
-                </DialogDescription>
-              </DialogHeader>
-
-              {/* Clickable Gallery Grid */}
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                {selected.cover_image && (
-                  <div
-                    onClick={() => setFullscreenIndex(0)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && setFullscreenIndex(0)}
-                    aria-label={t(`Buka gambar ${selected.project_name} layar penuh`, `Open ${selected.project_name} image full screen`)}
-                    className="group relative aspect-video cursor-zoom-in overflow-hidden rounded-2xl border border-border bg-muted shadow-sm transition-all hover:border-primary/50"
-                  >
-                    <Image
-                      src={selected.cover_image}
-                      alt={selected.project_name}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md opacity-90 transition-opacity group-hover:opacity-100">
-                      <ZoomIn className="size-3" />
-                      <span>{t('Layar Penuh', 'Full screen')}</span>
-                    </div>
-                  </div>
-                )}
-                {selected.portfolio_images?.map((image, index) => (
-                  <div
-                    key={image.id}
-                    onClick={() => setFullscreenIndex((selected.cover_image ? 1 : 0) + index)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && setFullscreenIndex((selected.cover_image ? 1 : 0) + index)}
-                    aria-label={t(`Buka gambar ${index + 1} ${selected.project_name} layar penuh`, `Open ${selected.project_name} image ${index + 1} full screen`)}
-                    className="group relative aspect-video cursor-zoom-in overflow-hidden rounded-2xl border border-border bg-muted shadow-sm transition-all hover:border-primary/50"
-                  >
-                    <Image
-                      src={image.image_path}
-                      alt={image.alt_text || selected.project_name}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md opacity-90 transition-opacity group-hover:opacity-100">
-                      <ZoomIn className="size-3" />
-                      <span>{t('Layar Penuh', 'Full screen')}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Modal footer action */}
-              <div className="mt-8 flex items-center justify-between border-t border-border/60 pt-5">
-                <p className="text-xs text-muted-foreground">{t('Proyek dikerjakan secara profesional oleh tim DigiJockeys.', 'Built by the DigiJockeys team.')}</p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-11 rounded-full px-5 text-sm"
-                  onClick={() => setSelected(null)}
-                >
-                  {t('Tutup galeri', 'Close gallery')}
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Fullscreen Lightbox Modal */}
-      <ImageLightboxModal
-        isOpen={fullscreenIndex !== null}
-        onClose={() => setFullscreenIndex(null)}
-        images={fullscreenImages}
-        index={fullscreenIndex ?? 0}
-        onIndexChange={setFullscreenIndex}
-      />
     </>
   );
 }

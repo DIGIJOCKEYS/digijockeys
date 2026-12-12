@@ -6,6 +6,17 @@ export const shareImage = { url: `${siteUrl}/og.png`, width: 1200, height: 630, 
 /** Search Console: digijockeys.com, then the old digijockeys.vercel.app. */
 export const googleVerificationTokens = ['z8HGyPe4-VMrSgaNkRd79FK6jUy12w_uPwL_B-d0WWQ', 'slnqBhkw2UGauEfaS5uK3vlUEoGPbI9RVU05LtA8E2o'];
 
+/** Cuts a description at a word, to the length Google shows. */
+export const shorten = (text: string, max = 155) => (text.length <= max ? text : `${text.slice(0, max).replace(/\s+\S*$/, '')}…`);
+
+/** Breadcrumb data for a script tag: Google shows the path instead of the bare address. Starts at the home page. */
+export const breadcrumbs = (trail: Array<{ name: string; path: string }>) =>
+  JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Beranda', path: '/' }, ...trail].map(({ name, path }, index) => ({ '@type': 'ListItem', position: index + 1, name, item: new URL(path, siteUrl).toString() })),
+  }).replace(/</g, '\\u003c');
+
 export function pageMetadata({
   title,
   description,

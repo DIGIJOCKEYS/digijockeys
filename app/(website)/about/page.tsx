@@ -1,16 +1,17 @@
 import { MessageSquareCheck, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { PageIntro } from '@/components/website/sections/ContentSections';
 import CTASection from '@/components/website/sections/CTASection';
+import AboutVideo from '@/components/website/AboutVideo';
 import ScrollHighlight from '@/components/website/ScrollHighlight';
 import { Reveal } from '@/components/website/Motion';
 import { T } from '@/components/website/i18n';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Tentang DigiJockeys | Studio Digital Kreatif',
-  description: 'Kenali pendekatan DigiJockeys dalam mengerjakan solusi teknologi, desain kreatif, dan kebutuhan akademik.',
+  title: 'Tentang DigiJockeys | Jasa Website, Desain & Olah Data',
+  description: 'Kenali DigiJockeys, penyedia jasa pembuatan website, desain grafis, bimbingan skripsi, dan olah data, beserta cara kami bekerja dengan klien.',
   path: '/about',
-  keywords: ['tentang DigiJockeys', 'studio digital kreatif', 'solusi digital'],
+  keywords: ['tentang DigiJockeys', 'jasa pembuatan website', 'jasa desain grafis', 'jasa olah data'],
 });
 
 const principles = [
@@ -44,11 +45,13 @@ export default function AboutPage() {
           <h2 id="approach-title" className="sr-only">
             <T en="Our approach">Pendekatan kami</T>
           </h2>
-          <ScrollHighlight
-            className="max-w-[26ch] text-balance text-[clamp(1.85rem,4.2vw,3.25rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-foreground"
-            id="Mulai dari memahami konteks. Kami bekerja bersama individu, mahasiswa, dan bisnis untuk memperjelas kebutuhan sebelum menentukan langkah."
-            en="It starts with understanding the context. We work with individuals, students and businesses to clarify needs before choosing the next step."
-          />
+          <AboutVideo>
+            <ScrollHighlight
+              className="max-w-[26ch] text-balance text-[clamp(1.85rem,4.2vw,3.25rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-foreground"
+              id="Mulai dari memahami konteks. Kami bekerja bersama individu, mahasiswa, dan bisnis untuk memperjelas kebutuhan sebelum menentukan langkah."
+              en="It starts with understanding the context. We work with individuals, students and businesses to clarify needs before choosing the next step."
+            />
+          </AboutVideo>
         </div>
       </section>
 

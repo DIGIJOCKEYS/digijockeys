@@ -5,12 +5,21 @@ import { T } from '@/components/website/i18n';
 import { getSiteSettings } from '@/lib/supabase/public-data';
 import { getInstagramUrl, getWhatsAppUrl } from '@/lib/social';
 
+const serviceLinks = [
+  { id: 'Pembuatan website', en: 'Website development', href: '/services/pembuatan-website' },
+  { id: 'Bimbingan skripsi dan olah data', en: 'Thesis guidance and data analysis', href: '/services/bimbingan-skripsi-olah-data' },
+  { id: 'Pembuatan CV ATS', en: 'ATS CV', href: '/services/pembuatan-cv-ats' },
+  { id: 'Pembuatan PPT', en: 'Presentation slides', href: '/services/pembuatan-ppt' },
+  { id: 'Desain grafis dan feed Instagram', en: 'Graphic design and Instagram feed', href: '/services/desain-grafis-feed-instagram' },
+];
+
 const footerLinks = [
   { id: 'Layanan', en: 'Services', href: '/services' },
   { id: 'Portofolio', en: 'Portfolio', href: '/portfolio' },
   { id: 'Testimoni', en: 'Testimonials', href: '/testimonials' },
   { id: 'Tentang', en: 'About', href: '/about' },
   { id: 'Kontak', en: 'Contact', href: '/contact' },
+  { id: 'Tanya jawab', en: 'FAQ', href: '/services#faq' },
 ];
 
 export default async function Footer() {
@@ -21,7 +30,7 @@ export default async function Footer() {
   return (
     <footer className="border-t border-border pb-10 pt-16 sm:pt-20">
       <div className="container-site">
-        <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.3fr_0.8fr_1fr]">
           <div className="max-w-sm">
             <Link href="/" className="inline-flex min-h-11 items-center gap-2.5">
               <Image src="/logo.png" alt="" width={32} height={32} className="rounded-lg" />
@@ -33,6 +42,23 @@ export default async function Footer() {
               </T>
             </p>
           </div>
+
+          <nav aria-labelledby="footer-services">
+            <h2 id="footer-services" className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <T en="Services">Layanan</T>
+            </h2>
+            <ul className="mt-4 grid gap-1">
+              {serviceLinks.map(({ id, en, href }) => (
+                <li key={href}>
+                  <Link href={href} className="inline-flex min-h-11 items-center text-[15px] text-foreground/80 transition-colors hover:text-foreground">
+                    <span className="link-draw">
+                      <T en={en}>{id}</T>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           <nav aria-label="Footer">
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
@@ -86,6 +112,14 @@ export default async function Footer() {
         <div className="mt-14 flex flex-col gap-2 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             &copy; <CopyrightYear /> DigiJockeys. <T en="All rights reserved.">Hak cipta dilindungi.</T>
+          </p>
+          <p className="flex flex-wrap gap-x-6">
+            <Link href="/kebijakan-privasi" className="inline-flex min-h-11 items-center hover:text-foreground">
+              <T en="Privacy policy">Kebijakan privasi</T>
+            </Link>
+            <Link href="/syarat-layanan" className="inline-flex min-h-11 items-center hover:text-foreground">
+              <T en="Terms of service">Syarat layanan</T>
+            </Link>
           </p>
           <p>
             <T en="Your idea, our solution.">Ide Anda, solusi kami.</T>

@@ -8,9 +8,9 @@ export function internationalNumber(number: string | null | undefined) {
 }
 
 /** A wa.me link with the greeting filled in. */
-export function getWhatsAppUrl(number: string | null | undefined) {
+export function getWhatsAppUrl(number: string | null | undefined, message = defaultWhatsAppMessage) {
   const normalized = internationalNumber(number);
-  return normalized && `https://wa.me/${normalized}?text=${encodeURIComponent(defaultWhatsAppMessage)}`;
+  return normalized && `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
 }
 
 /** The Instagram username from "@name", "name" or any instagram.com profile URL. */

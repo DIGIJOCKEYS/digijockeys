@@ -5,8 +5,8 @@ import { getProjects } from '@/lib/supabase/public-data';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Portofolio Website & Desain | DigiJockeys',
-  description: 'Lihat pilihan proyek website dan desain yang dikerjakan DigiJockeys untuk kebutuhan klien.',
+  title: 'Portofolio Jasa Pembuatan Website & Desain | DigiJockeys',
+  description: 'Contoh hasil jasa pembuatan website, sistem berbasis web, dan desain dari DigiJockeys, lengkap dengan fitur dan tampilan aplikasinya.',
   path: '/portfolio',
   keywords: ['portofolio website', 'portofolio desain', 'karya DigiJockeys'],
 });

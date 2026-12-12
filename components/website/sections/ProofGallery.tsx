@@ -72,13 +72,13 @@ export default function ProofGallery({ proofs = [] }: { proofs?: Proof[] }) {
 
                   {/* Service badge */}
                   <div className="absolute left-4 top-4">
-                    <Badge variant="secondary" className="rounded-full border border-white/20 bg-background/85 px-3 py-1 text-xs font-semibold backdrop-blur-md">
+                    <Badge variant="secondary" className="rounded-full border border-white/20 bg-background/85 px-3 py-1 text-xs font-semibold">
                       {serviceName}
                     </Badge>
                   </div>
 
                   {/* Quick view indicator */}
-                  <div className="absolute bottom-3 right-3 flex size-9 items-center justify-center rounded-full bg-white/90 text-primary opacity-0 shadow-md backdrop-blur-md transition-all duration-300 group-hover:opacity-100">
+                  <div className="absolute bottom-3 right-3 flex size-9 items-center justify-center rounded-full bg-white/90 text-(--primary) opacity-0 shadow-md transition-all duration-300 group-hover:opacity-100">
                     <Eye className="size-4" />
                   </div>
                 </div>
@@ -151,7 +151,7 @@ export default function ProofGallery({ proofs = [] }: { proofs?: Proof[] }) {
                   sizes="(max-width: 900px) 100vw, 850px"
                   className="object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                 />
-                <div className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md opacity-90 transition-opacity group-hover:opacity-100">
+                <div className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1.5 text-xs font-semibold text-white opacity-90 transition-opacity group-hover:opacity-100">
                   <ZoomIn className="size-3.5" />
                   <span>{t('Klik Layar Penuh', 'Full screen')}</span>
                 </div>

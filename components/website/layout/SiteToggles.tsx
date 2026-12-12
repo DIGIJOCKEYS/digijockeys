@@ -7,6 +7,7 @@ import { ChevronDown, Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useLang, type SiteLanguage } from '@/components/website/i18n';
+import { switchTheme } from '@/lib/switch-theme';
 
 const languages: { value: SiteLanguage; label: string; short: string; flag: string }[] = [
   { value: 'id', label: 'Bahasa Indonesia', short: 'ID', flag: '/icon/id.svg' },
@@ -54,7 +55,7 @@ export function ThemeSwitch() {
   const dark = mounted && resolvedTheme === 'dark';
   const label = dark ? t('Ganti ke tema terang', 'Switch to light theme') : t('Ganti ke tema gelap', 'Switch to dark theme');
   return (
-    <Button variant="ghost" size="icon" className="relative size-11 rounded-full" onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label={label} title={label}>
+    <Button variant="ghost" size="icon" className="relative size-11 rounded-full" onClick={() => switchTheme(setTheme, dark ? 'light' : 'dark')} aria-label={label} title={label}>
       <Sun className={`size-[18px] transition-transform duration-500 ${dark ? 'rotate-0 scale-100' : 'absolute -rotate-90 scale-0'}`} />
       <Moon className={`size-[18px] transition-transform duration-500 ${dark ? 'absolute rotate-90 scale-0' : 'rotate-0 scale-100'}`} />
     </Button>

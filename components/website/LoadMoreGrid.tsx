@@ -9,12 +9,12 @@ const PAGE_SIZE = 6;
 
 /**
  * Shows the first six children, then six more per click. Newly shown cards fade up in sequence.
- * Give it a `key` that changes with any filter so the count starts over; `initial` opens enough pages to show that many.
+ * Give it a `key` that changes with any filter so the count starts over.
  */
-export default function LoadMoreGrid({ children, className, initial = PAGE_SIZE }: { children: ReactNode; className: string; initial?: number }) {
+export default function LoadMoreGrid({ children, className }: { children: ReactNode; className: string }) {
   const { t } = useLang();
   const items = Children.toArray(children);
-  const [visible, setVisible] = useState(Math.max(PAGE_SIZE, Math.ceil(initial / PAGE_SIZE) * PAGE_SIZE));
+  const [visible, setVisible] = useState(PAGE_SIZE);
   const remaining = items.length - visible;
 
   return (

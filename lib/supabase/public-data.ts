@@ -1,11 +1,14 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { cacheLife } from 'next/cache';
+import { parseProjectDetails } from '@/lib/projects';
+import { defaultPrices, parsePrices, type PackageKey } from '@/lib/service-packages';
+import { defaultContent, defaultContentDate, parseItems, type ContentKey } from '@/lib/site-content';
 import { fallbackLinks, isAllowedLinkUrl, type HubLink } from '@/lib/links';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-export const publicDb = url && key
+const publicDb = url && key
   ? createSupabaseClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
   : null;
 
@@ -24,7 +27,7 @@ export type SiteSettings = {
   favicon_path: string | null;
 };
 
-export const defaultSettings: SiteSettings = {
+const defaultSettings: SiteSettings = {
   business_name: 'DigiJockeys', tagline: null, description: null, logo_path: '/logo.png',
   email: 'digijockeys@gmail.com', phone_number: '082241826598', whatsapp: '6282241826598', instagram: 'https://www.instagram.com/digijockeys/',
   meta_title: null, meta_description: null, keywords: [], favicon_path: '/logo.png',
@@ -66,9 +69,12 @@ export async function getProjects() {
   'use cache';
   cacheLife('seconds');
   if (!publicDb) return [];
-  const { data } = await publicDb.from('portfolio_projects').select('id,project_name,category,description,cover_image,project_url,service_id,portfolio_images(id,image_path,alt_text,sort_order)').eq('status', 'published').order('created_at', { ascending: false });
+  const { data } = await publicDb.from('portfolio_projects').select('id,project_name,category,description,cover_image,project_url,service_id,slug,details,portfolio_images(id,image_path,alt_text,sort_order)').eq('status', 'published').order('created_at', { ascending: false });
   return (data ?? []).map((project) => ({
     ...project,
+    // A project added before addresses existed is reachable by its id.
+    slug: (project.slug as string | null) ?? project.id,
+    details: parseProjectDetails(project.details),
     cover_image: mediaUrl(project.cover_image),
     portfolio_images: [...(project.portfolio_images ?? [])]
       .sort((a, b) => a.sort_order - b.sort_order)
@@ -90,6 +96,24 @@ export async function getProofs() {
   if (!publicDb) return [];
   const { data } = await publicDb.from('customer_proofs').select('id,image_path,description,proof_date,services(name)').eq('status', 'published').order('proof_date', { ascending: false });
   return (data ?? []).map((proof) => ({ ...proof, image_path: mediaUrl(proof.image_path) ?? proof.image_path }));
+}
+
+/** The FAQ, privacy or terms text saved in the admin, else the built-in one. */
+export async function getSiteContent(key: ContentKey) {
+  'use cache';
+  cacheLife('seconds');
+  const { data } = publicDb ? await publicDb.from('site_content').select('items,updated_at').eq('key', key).maybeSingle() : { data: null };
+  const items = parseItems(data?.items);
+  return data && items.length ? { items, updatedAt: data.updated_at as string } : { items: defaultContent[key], updatedAt: defaultContentDate };
+}
+
+/** A service's price cards and notes saved in the admin, else the built-in ones. */
+export async function getServicePrices(key: PackageKey) {
+  'use cache';
+  cacheLife('seconds');
+  const { data } = publicDb ? await publicDb.from('site_content').select('items').eq('key', key).maybeSingle() : { data: null };
+  const defaults = defaultPrices(key);
+  return parsePrices(data?.items, defaults) ?? defaults;
 }
 
 /** Active links for /links, in the admin's order. Falls back to the built-in list if the table is missing or empty. */

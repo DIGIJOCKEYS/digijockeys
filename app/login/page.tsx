@@ -73,7 +73,7 @@ export default function LoginPage() {
 
             {/* Feature Cards */}
             <div className="mt-14 grid max-w-lg grid-cols-2 gap-4">
-              <div className="rounded-2xl border border-border/70 bg-card/60 p-5 backdrop-blur-xl">
+              <div className="rounded-2xl border border-border/70 bg-card p-5">
                 <div className="mb-4 flex size-10 items-center justify-center rounded-xl bg-[#39766D]/10 text-[#39766D] dark:text-[#77B6A8]">
                   <Code2 className="size-5" />
                 </div>
@@ -83,7 +83,7 @@ export default function LoginPage() {
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">Atur konten dan layanan digital.</p>
               </div>
 
-              <div className="rounded-2xl border border-border/70 bg-card/60 p-5 backdrop-blur-xl">
+              <div className="rounded-2xl border border-border/70 bg-card p-5">
                 <div className="mb-4 flex size-10 items-center justify-center rounded-xl bg-[#39766D]/10 text-[#39766D] dark:text-[#77B6A8]">
                   <Palette className="size-5" />
                 </div>
@@ -118,7 +118,7 @@ export default function LoginPage() {
           </div>
 
           {/* Login Card */}
-          <div className="rounded-3xl border border-border/70 bg-card/80 p-6 shadow-2xl shadow-black/[0.04] backdrop-blur-2xl dark:bg-card/60 dark:shadow-black/20 sm:p-9">
+          <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-2xl shadow-black/[0.04] dark:shadow-black/20 sm:p-9">
             {/* Card Heading */}
             <div className="mb-8">
               <div className="mb-5 flex size-12 items-center justify-center rounded-2xl bg-[#39766D]/10 text-[#39766D] dark:text-[#77B6A8]">

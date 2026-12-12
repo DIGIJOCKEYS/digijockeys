@@ -138,15 +138,19 @@
 
 /* =========================================
    3. DARK MODE — deep navy from the logo
-   Contrast: fg 17:1, muted-fg 7.6:1, brand-accent 10:1 on --background.
+   --primary is the button green (white text 5.6:1); --brand-accent is the lighter one for text and icons (7.1:1).
 ========================================= */
 
 .dark {
   color-scheme: dark;
 
-  --brand: #34d399;
+  --brand: #4fae92;
+  /* Tailwind emerald utilities follow the same green in dark mode. */
+  --color-emerald-400: #4fae92;
+  --color-emerald-500: #4fae92;
+  --color-emerald-600: #4fae92;
   --brand-secondary: #141c2b;
-  --brand-accent: #34d399;
+  --brand-accent: #4fae92;
 
   --background: #0a0f1a;
   --foreground: #eef1f5;
@@ -155,8 +159,8 @@
   --popover: #111827;
   --popover-foreground: #eef1f5;
 
-  --primary: #34d399;
-  --primary-foreground: #052e22;
+  --primary: #1f7561;
+  --primary-foreground: #ffffff;
   --secondary: #172033;
   --secondary-foreground: #eef1f5;
   --muted: #172033;
@@ -167,22 +171,22 @@
 
   --border: #1f2a3c;
   --input: #273449;
-  --ring: #34d399;
+  --ring: #4fae92;
 
-  --chart-1: #34d399;
-  --chart-2: #6ee7b7;
-  --chart-3: #a7f3d0;
+  --chart-1: #4fae92;
+  --chart-2: #6bbfa0;
+  --chart-3: #a9dcc8;
   --chart-4: #273449;
   --chart-5: #3b4a63;
 
   --sidebar: #0f1522;
   --sidebar-foreground: #eef1f5;
-  --sidebar-primary: #34d399;
-  --sidebar-primary-foreground: #052e22;
+  --sidebar-primary: #1f7561;
+  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #172033;
   --sidebar-accent-foreground: #eef1f5;
   --sidebar-border: #1f2a3c;
-  --sidebar-ring: #34d399;
+  --sidebar-ring: #4fae92;
   --chart-visits: #338ced;
   --chart-clicks: #e76624;
 }
@@ -255,13 +259,30 @@ button {
   }
 }
 
+/* --primary is too dark for text on navy. On a light chip in dark mode use text-(--primary). */
+.dark .text-primary {
+  color: var(--brand-accent);
+}
+
+/* Light/dark switch: the page cross-fades (lib/switch-theme.ts). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.6s;
+  animation-timing-function: ease-in-out;
+}
+
+/* The cross-fade covers every colour change, so the elements' own transitions are only extra work. */
+html:active-view-transition * {
+  transition: none !important;
+}
+
 /* Linked card: lifts 2px, border warms to the accent. */
 .card-hover-border {
   transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 .card-hover-border:hover {
-  border-color: color-mix(in oklab, var(--brand-accent) 45%, var(--border));
+  border-color: color-mix(in oklab, var(--brand-accent) 25%, var(--border));
   box-shadow: 0 12px 32px -18px color-mix(in oklab, var(--foreground) 35%, transparent);
   transform: translateY(-2px);
 }

@@ -9,8 +9,8 @@ import { getProofs, getServices, getTestimonials } from '@/lib/supabase/public-d
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Testimoni & Bukti Pengerjaan DigiJockeys',
-  description: 'Baca ulasan pelanggan dan lihat dokumentasi pekerjaan DigiJockeys.',
+  title: 'Testimoni Jasa Website, Desain & Skripsi | DigiJockeys',
+  description: 'Baca ulasan pelanggan dan lihat bukti pengerjaan jasa website, desain, dan bimbingan akademik DigiJockeys.',
   path: '/testimonials',
   keywords: ['testimoni DigiJockeys', 'bukti pengerjaan', 'ulasan pelanggan', 'review layanan digital'],
 });
@@ -75,8 +75,8 @@ export default async function TestimonialsPage() {
             </div>
             <p className="mt-4 flex items-start gap-1.5 text-sm text-muted-foreground">
               <Check className="mt-0.5 size-4 shrink-0 text-brand-accent" aria-hidden="true" />
-              <T en="By sending a review, you allow DigiJockeys to show it after verification.">
-                Dengan mengirim ulasan, Anda mengizinkan DigiJockeys menampilkannya setelah proses verifikasi.
+              <T en="By sending a review, you allow DigiJockeys to show it with your name on this website.">
+                Dengan mengirim ulasan, Anda mengizinkan DigiJockeys menampilkannya beserta nama Anda di website ini.
               </T>
             </p>
           </Reveal>

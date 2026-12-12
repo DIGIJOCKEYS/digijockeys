@@ -6,8 +6,8 @@ import { getSiteSettings } from '@/lib/supabase/public-data';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Kontak DigiJockeys | Konsultasi Layanan',
-  description: 'Hubungi DigiJockeys melalui WhatsApp, email, atau Instagram untuk membahas kebutuhan Anda.',
+  title: 'Kontak DigiJockeys | Konsultasi Website, Desain & Skripsi',
+  description: 'Konsultasi jasa pembuatan website, desain, CV ATS, PPT, bimbingan skripsi, dan olah data lewat WhatsApp, email, atau Instagram DigiJockeys.',
   path: '/contact',
   keywords: ['kontak DigiJockeys', 'konsultasi website', 'konsultasi desain', 'kontak layanan digital'],
 });

@@ -5,6 +5,7 @@ import AboutSection from '@/components/website/sections/AboutSection';
 import ServicesSection from '@/components/website/sections/ServicesSection';
 import PortfolioSection from '@/components/website/sections/PortfolioSection';
 import TestimonialsSection from '@/components/website/sections/TestimonialsSection';
+import Faq from '@/components/website/sections/Faq';
 import CTASection from '@/components/website/sections/CTASection';
 import { getProjects, getSiteSettings, getTestimonials } from '@/lib/supabase/public-data';
 import { pageMetadata } from '@/lib/seo';
@@ -40,6 +41,7 @@ export default async function HomePage() {
       <ServicesSection />
       <PortfolioSection projects={projects} />
       <TestimonialsSection reviews={reviews} />
+      <Faq />
       <CTASection />
     </>
   );

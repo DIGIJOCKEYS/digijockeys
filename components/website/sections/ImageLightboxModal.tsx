@@ -56,14 +56,14 @@ export default function ImageLightboxModal({
       }}
     >
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop className="fixed inset-0 z-[9998] bg-black/95 backdrop-blur-2xl duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+        <DialogPrimitive.Backdrop className="fixed inset-0 z-[9998] bg-black/95 duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
         <DialogPrimitive.Popup className="fixed inset-0 z-[9999] flex flex-col items-center justify-center p-3 outline-none duration-200 data-open:animate-in data-open:zoom-in-95 data-closed:animate-out data-closed:zoom-out-95 sm:p-6">
           <div className="absolute right-4 top-4 z-[10000] flex items-center gap-2 sm:right-6 sm:top-6">
             <a
               href={image.src}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-11 items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:bg-white hover:text-black"
+              className="inline-flex h-11 items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3.5 text-xs font-semibold text-white shadow-lg transition hover:bg-white hover:text-black"
             >
               <ExternalLink className="size-3.5" />
               <span className="hidden sm:inline">{t('Buka resolusi asli', 'Open original')}</span>
@@ -73,7 +73,7 @@ export default function ImageLightboxModal({
                 <button
                   type="button"
                   aria-label={t('Tutup layar penuh', 'Close full screen')}
-                  className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg backdrop-blur-md transition hover:bg-white hover:text-black"
+                  className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg transition hover:bg-white hover:text-black"
                 />
               }
             >
@@ -87,7 +87,7 @@ export default function ImageLightboxModal({
                 type="button"
                 onClick={previous}
                 aria-label={t('Gambar sebelumnya', 'Previous image')}
-                className="absolute left-3 top-1/2 z-[10000] flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-white hover:text-black sm:left-6 sm:size-12"
+                className="absolute left-3 top-1/2 z-[10000] flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg transition hover:scale-105 hover:bg-white hover:text-black sm:left-6 sm:size-12"
               >
                 <ChevronLeft className="size-6" />
               </button>
@@ -95,11 +95,11 @@ export default function ImageLightboxModal({
                 type="button"
                 onClick={next}
                 aria-label={t('Gambar berikutnya', 'Next image')}
-                className="absolute right-3 top-1/2 z-[10000] flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-white hover:text-black sm:right-6 sm:size-12"
+                className="absolute right-3 top-1/2 z-[10000] flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg transition hover:scale-105 hover:bg-white hover:text-black sm:right-6 sm:size-12"
               >
                 <ChevronRight className="size-6" />
               </button>
-              <span className="absolute bottom-5 left-1/2 z-[10000] -translate-x-1/2 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-xs font-medium text-white backdrop-blur-md" aria-live="polite">
+              <span className="absolute bottom-5 left-1/2 z-[10000] -translate-x-1/2 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-xs font-medium text-white" aria-live="polite">
                 {index + 1} / {gallery.length}
               </span>
             </>

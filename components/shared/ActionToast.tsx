@@ -5,7 +5,7 @@ import { CheckCircle2, CircleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
-export type ToastMessage = { message: string; type: 'success' | 'error' };
+type ToastMessage = { message: string; type: 'success' | 'error' };
 
 const translations: Record<string, string> = {
   "Link added.": "Link berhasil ditambahkan.",
@@ -29,6 +29,10 @@ const translations: Record<string, string> = {
   'Portfolio project updated.': 'Proyek portofolio berhasil diperbarui.',
   'Portfolio project created.': 'Proyek portofolio berhasil ditambahkan.',
   'Portfolio project deleted.': 'Proyek portofolio berhasil dihapus.',
+  'Project saved, but a removed photo could not be deleted from storage.': 'Proyek tersimpan, tetapi ada foto lama yang gagal dihapus dari penyimpanan.',
+  'Project deleted, but an image could not be deleted from storage.': 'Proyek terhapus, tetapi ada gambarnya yang gagal dihapus dari penyimpanan.',
+  'Page saved.': 'Halaman berhasil disimpan.',
+  'Could not save the page.': 'Halaman gagal disimpan.',
   'Profile details saved.': 'Profil berhasil disimpan.',
   'Profile avatar updated successfully.': 'Foto profil berhasil diperbarui.',
   'Profile avatar removed.': 'Foto profil berhasil dihapus.',

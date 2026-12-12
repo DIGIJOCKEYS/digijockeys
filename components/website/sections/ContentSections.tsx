@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, BriefcaseBusiness, Star } from 'lucide-react'
 import { Reveal } from '@/components/website/Motion';
 import LoadMoreGrid from '@/components/website/LoadMoreGrid';
 import { T } from '@/components/website/i18n';
+import { getServicePage } from '@/lib/services';
 import { extractServiceName } from '@/lib/supabase/client-utils';
 import type { getProjects, getServices, getTestimonials } from '@/lib/supabase/public-data';
 
@@ -77,7 +78,7 @@ export function ServiceCards({ services }: { services: Service[] }) {
   return (
     <LoadMoreGrid className={gridThree}>
       {services.map((service) => (
-        <Link key={service.id} href="/contact" className={`${cardBase} group flex h-full flex-col overflow-hidden`}>
+        <Link key={service.id} href={getServicePage(service.name) ?? '/contact'} className={`${cardBase} group flex h-full flex-col overflow-hidden`}>
           <CoverImage src={service.cover_image} alt={service.name} />
           <div className="flex flex-1 flex-col p-6">
             <p className="text-sm text-muted-foreground">{service.category}</p>
@@ -87,7 +88,7 @@ export function ServiceCards({ services }: { services: Service[] }) {
             </p>
             <span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-foreground">
               <span className="link-draw">
-                <T en="Ask about this service">Konsultasikan layanan ini</T>
+                {getServicePage(service.name) ? <T en="See price and timeline">Lihat harga dan waktu</T> : <T en="Ask about this service">Konsultasikan layanan ini</T>}
               </span>
               <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
             </span>
@@ -111,7 +112,7 @@ export function ProjectCards({ projects }: { projects: Project[] }) {
   return (
     <LoadMoreGrid className={gridThree}>
       {projects.map((project) => (
-        <Link key={project.id} href={`/portfolio#${project.id}`} className={`${cardBase} group flex h-full flex-col overflow-hidden`}>
+        <Link key={project.id} href={`/portfolio/${project.slug}`} className={`${cardBase} group flex h-full flex-col overflow-hidden`}>
           <CoverImage src={project.cover_image} alt={`${project.project_name}, ${project.category}`} />
           <div className="flex flex-1 flex-col p-6">
             <div className="flex items-center justify-between gap-3">

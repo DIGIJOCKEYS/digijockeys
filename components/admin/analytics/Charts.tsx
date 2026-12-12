@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
 export type DayPoint = { day: string; visits: number; clicks: number };
-export type Series = { key: string; label: string; color: string };
+type Series = { key: string; label: string; color: string };
 type Row = { day: string } & Record<string, number | string>;
 
 export const SERIES = {
@@ -262,7 +262,7 @@ export function HourChart({ hours, height = 180 }: { hours: { hour: number; visi
   );
 }
 
-export type BarRow = { id: string; label: ReactNode; value: number; note?: ReactNode; icon?: ReactNode };
+type BarRow = { id: string; label: ReactNode; value: number; note?: ReactNode; icon?: ReactNode };
 
 /** Ranked horizontal bars, one hue (magnitude); the value and share are always written out, never hover-only. */
 export function BarList({ rows, total, empty }: { rows: BarRow[]; total: number; empty: string }) {

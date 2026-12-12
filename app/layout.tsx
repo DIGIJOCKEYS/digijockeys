@@ -17,12 +17,13 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakart
 const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');try{if(localStorage.getItem('digijockeys-lang')==='en')d.lang='en'}catch(e){}})()`;
 
 const siteName = 'DigiJockeys';
-const siteDescription = 'DigiJockeys membantu bisnis, individu, dan mahasiswa melalui layanan website, desain kreatif, dan pendampingan akademik.';
+const siteTitle = 'Jasa Pembuatan Website, Desain & Olah Data | DigiJockeys';
+const siteDescription = 'Jasa pembuatan website UMKM dan sekolah, desain grafis, PPT, CV ATS, serta bimbingan skripsi dan olah data. Konsultasi lewat WhatsApp.';
 
 const defaultMetadata: Metadata = {
-  title: { default: `${siteName} | Jasa Website & Solusi Digital Kreatif`, template: `%s | ${siteName}` },
+  title: { default: siteTitle, template: `%s | ${siteName}` },
   description: siteDescription,
-  keywords: ['jasa pembuatan website', 'desain grafis', 'studio digital kreatif', siteName],
+  keywords: ['jasa pembuatan website', 'jasa desain grafis', 'bimbingan skripsi', 'jasa olah data', 'jasa pembuatan CV ATS', 'jasa pembuatan PPT', siteName],
   applicationName: siteName,
   creator: siteName,
   publisher: siteName,
@@ -32,12 +33,12 @@ const defaultMetadata: Metadata = {
     locale: 'id_ID',
     alternateLocale: ['en_US'],
     siteName,
-    title: `${siteName} | Jasa Website & Solusi Digital Kreatif`,
+    title: siteTitle,
     description: siteDescription,
     url: siteUrl,
     images: [shareImage],
   },
-  twitter: { card: 'summary_large_image', title: `${siteName} | Jasa Website & Solusi Digital Kreatif`, description: siteDescription, images: [shareImage.url] },
+  twitter: { card: 'summary_large_image', title: siteTitle, description: siteDescription, images: [shareImage.url] },
   icons: { icon: '/logo.png', shortcut: '/logo.png', apple: '/logo.png' },
 };
 
@@ -45,8 +46,8 @@ export async function generateMetadata(): Promise<Metadata> {
   'use cache';
   cacheLife('minutes');
   const settings = await getSiteSettings();
-  const title = settings.meta_title?.trim() || `${settings.business_name} | Jasa Website & Solusi Digital Kreatif`;
-  const description = settings.meta_description?.trim() || settings.description?.trim() || "Solusi digital kreatif & pendampingan akademik terintegrasi.";
+  const title = settings.meta_title?.trim() || siteTitle;
+  const description = settings.meta_description?.trim() || siteDescription;
 
   return {
     ...defaultMetadata,

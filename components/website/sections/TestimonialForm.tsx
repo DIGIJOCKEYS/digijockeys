@@ -76,18 +76,18 @@ export default function TestimonialForm({ services }: { services: ServiceOption[
     <form onSubmit={submit} className="grid gap-5">
       <div className="grid gap-2">
         <Label htmlFor="review-name">{t('Nama', 'Name')}</Label>
-        <Input id="review-name" autoComplete="name" placeholder={t('Nama yang ingin ditampilkan', 'Name to display')} value={name} onChange={(event) => setName(event.target.value)} required maxLength={120} className="h-11 rounded-xl border-border/70 bg-background/55 px-4 shadow-sm backdrop-blur-md placeholder:text-muted-foreground/70" />
+        <Input id="review-name" autoComplete="name" placeholder={t('Nama yang ingin ditampilkan', 'Name to display')} value={name} onChange={(event) => setName(event.target.value)} required maxLength={120} className="h-11 rounded-xl border-border/70 bg-background/55 px-4 shadow-sm placeholder:text-muted-foreground/70" />
       </div>
 
       <div className="grid gap-2">
         <Label id="review-service-label">{t('Layanan ', 'Service ')}<span className="font-normal text-muted-foreground">{t('(opsional)', '(optional)')}</span></Label>
         <Select value={serviceId ?? ''} onValueChange={(value) => setServiceId(value || null)} disabled={!services.length}>
-          <SelectTrigger aria-labelledby="review-service-label" className="h-11 w-full rounded-xl border-border/70 bg-background/55 px-4 shadow-sm backdrop-blur-md">
+          <SelectTrigger aria-labelledby="review-service-label" className="h-11 w-full rounded-xl border-border/70 bg-background/55 px-4 shadow-sm">
             <SelectValue placeholder={services.length ? t('Pilih layanan yang Anda gunakan', 'Choose the service you used') : t('Belum ada layanan tersedia', 'No services available yet')}>
               {(value) => services.find((service) => service.id === value)?.name ?? t('Pilih layanan yang Anda gunakan', 'Choose the service you used')}
             </SelectValue>
           </SelectTrigger>
-          <SelectContent className="rounded-xl border-border/70 bg-popover/95 shadow-xl backdrop-blur-xl">
+          <SelectContent className="rounded-xl border-border/70 bg-popover/95 shadow-xl">
             {services.map((service) => <SelectItem key={service.id} value={service.id} className="rounded-lg">{service.name}</SelectItem>)}
           </SelectContent>
         </Select>
@@ -95,7 +95,7 @@ export default function TestimonialForm({ services }: { services: ServiceOption[
 
       <fieldset className="grid gap-2">
         <legend className="text-sm font-medium">{t('Penilaian', 'Rating')}</legend>
-        <div role="group" aria-label={t('Penilaian bintang', 'Star rating')} className="flex w-fit items-center gap-1 rounded-xl border border-border/70 bg-background/45 px-3 py-2 shadow-sm backdrop-blur-md">
+        <div role="group" aria-label={t('Penilaian bintang', 'Star rating')} className="flex w-fit items-center gap-1 rounded-xl border border-border/70 bg-background/45 px-3 py-2 shadow-sm">
           {labels.map((label, index) => {
             const value = index + 1;
             const selected = value <= rating;
@@ -119,7 +119,7 @@ export default function TestimonialForm({ services }: { services: ServiceOption[
 
       <div className="grid gap-2">
         <Label htmlFor="review-description">{t('Ulasan', 'Review')}</Label>
-        <Textarea id="review-description" placeholder={t('Ceritakan pengalaman Anda menggunakan layanan kami...', 'Tell us about your experience with our services...')} value={description} onChange={(event) => setDescription(event.target.value)} required minLength={5} maxLength={2000} rows={5} className="min-h-32 resize-y rounded-xl border-border/70 bg-background/55 px-4 py-3 shadow-sm backdrop-blur-md placeholder:text-muted-foreground/70" />
+        <Textarea id="review-description" placeholder={t('Ceritakan pengalaman Anda menggunakan layanan kami...', 'Tell us about your experience with our services...')} value={description} onChange={(event) => setDescription(event.target.value)} required minLength={5} maxLength={2000} rows={5} className="min-h-32 resize-y rounded-xl border-border/70 bg-background/55 px-4 py-3 shadow-sm placeholder:text-muted-foreground/70" />
         <p className="text-right text-xs text-muted-foreground">{description.length}/2000</p>
       </div>
 

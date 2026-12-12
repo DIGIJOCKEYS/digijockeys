@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { ArrowDown, Check } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { PageIntro, SectionHeading, ServiceCards, cardBase } from '@/components/website/sections/ContentSections';
+import Faq from '@/components/website/sections/Faq';
 import { Reveal } from '@/components/website/Motion';
 import { T } from '@/components/website/i18n';
 import { getServices } from '@/lib/supabase/public-data';
@@ -8,10 +9,10 @@ import { servicePillars } from '@/lib/services';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Layanan Website, Desain & Pendampingan Akademik | DigiJockeys',
-  description: 'Jelajahi katalog layanan DigiJockeys untuk kebutuhan website, desain kreatif, dan pendampingan akademik.',
+  title: 'Jasa Website, Desain, CV ATS & Skripsi | DigiJockeys',
+  description: 'Daftar jasa DigiJockeys: pembuatan website, desain grafis, PPT, CV ATS, bimbingan skripsi, dan olah data. Lihat gambaran harga tiap layanan.',
   path: '/services',
-  keywords: ['jasa pembuatan website', 'jasa desain grafis', 'pendampingan akademik', 'layanan DigiJockeys'],
+  keywords: ['jasa pembuatan website', 'jasa desain grafis', 'jasa pembuatan CV ATS', 'bimbingan skripsi', 'jasa olah data'],
 });
 
 export default async function ServicesPage() {
@@ -35,7 +36,7 @@ export default async function ServicesPage() {
               const Icon = pillar.icon;
               return (
                 <Reveal key={pillar.key} delay={index * 0.06} className="h-full">
-                  <Link id={pillar.key} href="#katalog" className={`${cardBase} group flex h-full scroll-mt-28 flex-col p-7`}>
+                  <Link id={pillar.key} href={pillar.page} className={`${cardBase} group flex h-full scroll-mt-28 flex-col p-7`}>
                     <div className="flex items-start justify-between">
                       <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-accent/12 text-brand-accent transition-transform duration-300 group-hover:scale-105">
                         <Icon className="size-6" />
@@ -61,9 +62,9 @@ export default async function ServicesPage() {
                     </ul>
                     <span className="mt-auto inline-flex items-center gap-2 pt-8 text-sm font-semibold text-foreground">
                       <span className="link-draw">
-                        <T en="See available services">Lihat layanan tersedia</T>
+                        <T en="See price and timeline">Lihat harga dan waktu</T>
                       </span>
-                      <ArrowDown className="size-4 transition-transform duration-300 group-hover:translate-y-0.5" />
+                      <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
                     </span>
                   </Link>
                 </Reveal>
@@ -81,6 +82,8 @@ export default async function ServicesPage() {
           </div>
         </div>
       </section>
+
+      <Faq />
     </>
   );
 }

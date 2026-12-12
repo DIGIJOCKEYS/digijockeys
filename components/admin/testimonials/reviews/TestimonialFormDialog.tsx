@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 // TYPES
 // ==========================================
 
-export type TestimonialStatus = 'Published' | 'Draft';
+type TestimonialStatus = 'Published' | 'Draft';
 
 export interface TestimonialFormData {
   name: string;

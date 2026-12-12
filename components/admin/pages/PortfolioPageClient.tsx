@@ -20,12 +20,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { createClient } from '@/lib/supabase/client';
 import { notify } from '@/components/shared/ActionToast';
 import { compressImage } from '@/lib/images/compressImage';
+import { parseProjectDetails, toProjectSlug } from '@/lib/projects';
 
 // Portfolio Interface
 interface Portfolio extends PortfolioFormData {
   id: string;
+  slug: string | null;
   updatedAt: string;
 }
+
+/** The file's path in storage, or undefined for an image that is not stored there. */
+const storagePath = (image: string) => image.split('/site-media/')[1];
 
 // Status Options
 const statuses = ['All Status', 'Published', 'Draft'];
@@ -56,7 +61,7 @@ export default function PortfolioPage() {
       db.from('services').select('category').eq('status', 'active').order('category'),
     ]);
     if (error) setError(error.message);
-    else { setPortfolio((data ?? []).map((p) => { const images = (p.portfolio_images ?? []).sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order).map((image: { image_path: string }) => image.image_path.startsWith('http') ? image.image_path : db.storage.from('site-media').getPublicUrl(image.image_path).data.publicUrl); return { id: p.id, name: p.project_name, category: p.category, thumbnail: p.cover_image ? (p.cover_image.startsWith('http') ? p.cover_image : db.storage.from('site-media').getPublicUrl(p.cover_image).data.publicUrl) : '', galleryPaths: images, description: p.description ?? '', projectUrl: p.project_url ?? '', status: p.status === 'published' ? 'Published' : 'Draft', updatedAt: p.updated_at }; })); setServiceCategories([...new Set((services ?? []).map((item) => item.category))]); setError(''); }
+    else { setPortfolio((data ?? []).map((p) => { const images = (p.portfolio_images ?? []).sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order).map((image: { image_path: string }) => image.image_path.startsWith('http') ? image.image_path : db.storage.from('site-media').getPublicUrl(image.image_path).data.publicUrl); return { id: p.id, slug: p.slug, details: parseProjectDetails(p.details), name: p.project_name, category: p.category, thumbnail: p.cover_image ? (p.cover_image.startsWith('http') ? p.cover_image : db.storage.from('site-media').getPublicUrl(p.cover_image).data.publicUrl) : '', galleryPaths: images, description: p.description ?? '', projectUrl: p.project_url ?? '', status: p.status === 'published' ? 'Published' : 'Draft', updatedAt: p.updated_at }; })); setServiceCategories([...new Set((services ?? []).map((item) => item.category))]); setError(''); }
   };
   useEffect(() => { const timer = window.setTimeout(() => { void loadPortfolio(); }, 0); return () => window.clearTimeout(timer); }, []);
 
@@ -84,29 +89,50 @@ export default function PortfolioPage() {
     return persistPortfolio(data, selectedPortfolio.id);
   };
 
+  /** Deletes a project's image files. False when one is still in storage. */
+  const removeImages = async (images: string[]) => {
+    const paths = images.map(storagePath).filter(Boolean);
+    if (!paths.length) return true;
+    const { data, error } = await createClient().storage.from('site-media').remove(paths);
+    return !error && data.length === paths.length;
+  };
+
   const persistPortfolio = async (data: PortfolioFormData, id?: string): Promise<boolean> => {
     setSaving(true); setError(''); setNotice('Uploading images and saving project…');
     const db = createClient();
-    const uploaded: string[] = [];
+    let uploaded: string[] = [];
     const upload = async (file: File, folder: string) => { const optimized = await compressImage(file); if (optimized.size > 5 * 1024 * 1024) throw new Error(`Compressed image ${file.name} is still above the 5 MB upload limit.`); const path = `${folder}/${crypto.randomUUID()}.webp`; const { error } = await db.storage.from('site-media').upload(path, optimized, { upsert: false, contentType: 'image/webp' }); if (error) throw error; uploaded.push(path); return path; };
     try {
       const thumbnailPath = data.thumbnailFile ? await upload(data.thumbnailFile, 'portfolio') : (id ? (await db.from('portfolio_projects').select('cover_image').eq('id', id).single()).data?.cover_image : null);
-      const { data: service } = await db.from('services').select('id').eq('category', data.category).eq('status', 'active').limit(1).maybeSingle();
-      const payload = { project_name: data.name, category: data.category, service_id: service?.id ?? null, cover_image: thumbnailPath, description: data.description || null, project_url: data.projectUrl || null, status: data.status.toLowerCase() };
-      let projectId = id;
-      const result = id ? await db.from('portfolio_projects').update(payload).eq('id', id) : await db.from('portfolio_projects').insert(payload).select('id').single();
-      if (result.error) throw result.error;
-      if (!id) { if (!result.data) throw new Error('The project was saved without returning its ID.'); projectId = result.data.id; }
-      const newGallery = [];
+      // Every photo is uploaded before the database changes, so a failed upload leaves the project as it was.
+      const newGallery: string[] = [];
       const galleryFiles = data.galleryFiles ?? [];
       for (let index = 0; index < galleryFiles.length; index += 3) {
         setNotice(`Optimizing and uploading gallery photos ${index + 1}–${Math.min(index + 3, galleryFiles.length)} of ${galleryFiles.length}…`);
         newGallery.push(...await Promise.all(galleryFiles.slice(index, index + 3).map((file) => upload(file, 'portfolio/gallery'))));
       }
-      if (id) { const { error } = await db.from('portfolio_images').delete().eq('portfolio_id', projectId!); if (error) throw error; }
+      const { data: service } = await db.from('services').select('id').eq('category', data.category).eq('status', 'active').limit(1).maybeSingle();
+      const payload = { project_name: data.name, category: data.category, service_id: service?.id ?? null, cover_image: thumbnailPath, description: data.description || null, project_url: data.projectUrl || null, status: data.status.toLowerCase(), details: parseProjectDetails(data.details) };
+      // The address stays the same when a project is renamed, so links and Google keep working.
+      const slug = toProjectSlug(data.name);
+      const address = id && selectedPortfolio?.slug ? {} : { slug: portfolio.some((project) => project.slug === slug) ? `${slug}-${crypto.randomUUID().slice(0, 6)}` : slug };
+      const result = id ? await db.from('portfolio_projects').update({ ...payload, ...address }).eq('id', id).select('id').single() : await db.from('portfolio_projects').insert({ ...payload, ...address }).select('id').single();
+      if (result.error) throw result.error;
+      const projectId = result.data.id;
+      uploaded = uploaded.filter((path) => path !== thumbnailPath); // the project uses its cover from here on
       const gallery = [...(data.galleryPaths ?? []), ...newGallery];
-      if (gallery.length) { const { error } = await db.from('portfolio_images').insert(gallery.map((image_path, sort_order) => ({ portfolio_id: projectId!, image_path, sort_order }))); if (error) throw error; }
-      await loadPortfolio(); setNotice(id ? 'Portfolio project updated successfully.' : 'Portfolio project created successfully.'); notify(id ? 'Portfolio project updated.' : 'Portfolio project created.'); setSaving(false); return true;
+      // The new rows go in before the old ones go out: if this fails, the project keeps its photos.
+      const { data: oldRows, error: readError } = await db.from('portfolio_images').select('id').eq('portfolio_id', projectId);
+      if (readError) throw readError;
+      if (gallery.length) { const { error } = await db.from('portfolio_images').insert(gallery.map((image_path, sort_order) => ({ portfolio_id: projectId, image_path, sort_order }))); if (error) throw error; }
+      uploaded = [];
+      if (oldRows.length) { const { error } = await db.from('portfolio_images').delete().in('id', oldRows.map((row) => row.id)); if (error) throw error; }
+      // Replaced covers and removed photos leave storage too; otherwise their public address keeps working.
+      const previous = id && selectedPortfolio ? [...(data.thumbnailFile ? [selectedPortfolio.thumbnail] : []), ...(selectedPortfolio.galleryPaths ?? [])].filter((path) => !gallery.includes(path)) : [];
+      const cleaned = await removeImages(previous);
+      await loadPortfolio(); setNotice(id ? 'Portfolio project updated successfully.' : 'Portfolio project created successfully.'); setSaving(false);
+      if (cleaned) notify(id ? 'Portfolio project updated.' : 'Portfolio project created.'); else notify('Project saved, but a removed photo could not be deleted from storage.', 'error');
+      return true;
     } catch (cause) {
       if (uploaded.length) await db.storage.from('site-media').remove(uploaded);
       const message = cause instanceof Error ? cause.message : 'Unable to save portfolio project.'; setError(message); setNotice(''); notify(message, 'error'); setSaving(false); return false;
@@ -135,7 +161,9 @@ export default function PortfolioPage() {
     setDeleting(true);
     const { error } = await createClient().from('portfolio_projects').delete().eq('id', portfolioToDelete.id);
     if (error) { setError(error.message); notify(error.message, 'error'); setDeleting(false); return; }
-    await loadPortfolio(); notify('Portfolio project deleted.'); setDeleting(false);
+    const cleaned = await removeImages([portfolioToDelete.thumbnail, ...(portfolioToDelete.galleryPaths ?? [])]);
+    await loadPortfolio(); setDeleting(false);
+    if (cleaned) notify('Portfolio project deleted.'); else notify('Project deleted, but an image could not be deleted from storage.', 'error');
 
     setPortfolioToDelete(null);
     setDeleteOpen(false);
@@ -385,7 +413,7 @@ export default function PortfolioPage() {
           }
         }}
         title="Delete Portfolio Project?"
-        description={`Are you sure you want to delete "${portfolioToDelete?.name ?? 'this project'}"? This action cannot be undone.`}
+        description={`Are you sure you want to delete "${portfolioToDelete?.name ?? 'this project'}"? Its images are deleted too. This action cannot be undone.`}
         confirmText="Delete Project"
         cancelText="Cancel"
         onConfirm={handleDeletePortfolio}

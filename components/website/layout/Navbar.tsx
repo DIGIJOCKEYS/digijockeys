@@ -45,8 +45,7 @@ export default function Navbar() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300 ${
-        // No backdrop-filter while open: it would make the fixed menu panel position against the header.
-        open ? 'border-border bg-background' : scrolled ? 'border-border bg-background/85 backdrop-blur-md' : 'border-transparent'
+        open || scrolled ? 'border-border bg-background' : 'border-transparent'
       }`}
     >
       <nav aria-label={t('Navigasi utama', 'Main navigation')} className="container-site flex h-16 items-center justify-between gap-3">

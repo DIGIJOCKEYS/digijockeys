@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, BriefcaseBusiness, FolderKanban, MessageSquareQuote, Settings, Link2, ChartColumn } from 'lucide-react';
+import { LayoutDashboard, BriefcaseBusiness, FolderKanban, MessageSquareQuote, Settings, Link2, ChartColumn, FileText, Tags } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/components/providers/LanguageProvider';
@@ -20,6 +20,11 @@ const navigation = [
     icon: BriefcaseBusiness,
   },
   {
+    title: 'Package Prices',
+    href: '/admin/services/prices',
+    icon: Tags,
+  },
+  {
     title: 'Portfolio',
     href: '/admin/portfolio',
     icon: FolderKanban,
@@ -28,6 +33,11 @@ const navigation = [
     title: 'Testimonials',
     href: '/admin/testimonials',
     icon: MessageSquareQuote,
+  },
+  {
+    title: 'Pages',
+    href: '/admin/pages',
+    icon: FileText,
   },
   {
     title: 'Link Analytics',
@@ -58,7 +68,7 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
     .filter((href) => (href === '/admin' ? pathname === '/admin' : pathname === href || pathname.startsWith(`${href}/`)))
     .sort((a, b) => b.length - a.length)[0];
   const { language } = useLanguage();
-  const labels: Record<string, string> = language === 'en' ? {} : { Dashboard: 'Dasbor', Services: 'Layanan', Portfolio: 'Portofolio', Testimonials: 'Testimoni', 'Link Analytics': 'Analitik Link', 'Manage Links': 'Kelola Link', Settings: 'Pengaturan' };
+  const labels: Record<string, string> = language === 'en' ? {} : { Dashboard: 'Dasbor', Services: 'Layanan', 'Package Prices': 'Harga Paket', Portfolio: 'Portofolio', Testimonials: 'Testimoni', Pages: 'Halaman', 'Link Analytics': 'Analitik Link', 'Manage Links': 'Kelola Link', Settings: 'Pengaturan' };
 
   return (
     <aside className="flex h-full w-64 flex-col bg-card">

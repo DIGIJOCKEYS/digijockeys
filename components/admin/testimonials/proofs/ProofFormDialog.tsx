@@ -17,9 +17,7 @@ import { compressImage } from '@/lib/images/compressImage';
 // TYPES
 // ==========================================
 
-export type ProofCategory = 'Order Confirmation' | 'Payment Proof' | 'Project Completion' | 'Customer Feedback';
-
-export type ProofStatus = 'Published' | 'Draft';
+type ProofStatus = 'Published' | 'Draft';
 
 export interface ProofFormData {
   description: string;
