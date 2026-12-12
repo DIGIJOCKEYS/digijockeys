@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, BarChart3, ExternalLink, Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
 import PageHeader from '@/components/shared/PageHeader';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
+import Pagination from '@/components/shared/Pagination';
 import { notify } from '@/components/shared/ActionToast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,7 @@ import { createClient } from '@/lib/supabase/client';
 import type { HubLink } from '@/lib/links';
 
 const COLUMNS = 'id,key,label,detail_id,detail_en,url,icon,sort_order,is_active';
+const PAGE_SIZE = 5;
 
 /** Add, edit, hide, reorder and delete the links on /links. */
 export default function LinkManager() {
@@ -25,6 +27,10 @@ export default function LinkManager() {
   const [formKey, setFormKey] = useState(0);
   const [deleting, setDeleting] = useState<HubLink | null>(null);
   const [busy, setBusy] = useState(false);
+  const [requestedPage, setPage] = useState(1);
+  // Deleting the last link of the last page must not leave an empty page on screen.
+  const page = Math.min(requestedPage, Math.max(1, Math.ceil(links.length / PAGE_SIZE)));
+  const pageStart = (page - 1) * PAGE_SIZE;
 
   const load = useCallback(async () => {
     const { data, error } = await createClient().from('hub_links').select(COLUMNS).order('sort_order').order('created_at');
@@ -61,6 +67,7 @@ export default function LinkManager() {
     }
     notify(editing ? 'Link updated.' : 'Link added.');
     setFormOpen(false);
+    if (!editing) setPage(Math.ceil((links.length + 1) / PAGE_SIZE)); // a new link goes last
     void load();
   };
 
@@ -78,6 +85,7 @@ export default function LinkManager() {
     const next = [...links];
     [next[index], next[target]] = [next[target], next[index]];
     setLinks(next.map((link, position) => ({ ...link, sort_order: (position + 1) * 10 })));
+    setPage(Math.floor(target / PAGE_SIZE) + 1); // follow the link when it crosses to another page
     const db = createClient();
     const changed = next.map((link, position) => ({ link, order: (position + 1) * 10 })).filter(({ link, order }) => link.sort_order !== order);
     const results = await Promise.all(changed.map(({ link, order }) => db.from('hub_links').update({ sort_order: order }).eq('id', link.id)));
@@ -143,7 +151,9 @@ export default function LinkManager() {
               <p className="px-6 py-12 text-center text-sm text-muted-foreground">No links yet. The page shows the built-in list until you add one.</p>
             ) : (
               <ul className="divide-y divide-border">
-                {links.map((link, index) => (
+                {links.slice(pageStart, pageStart + PAGE_SIZE).map((link, offset) => {
+                  const index = pageStart + offset;
+                  return (
                   <li key={link.id} className={`flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:px-6 ${link.is_active ? '' : 'opacity-60'}`}>
                     <div className="flex min-w-0 flex-1 items-center gap-4">
                       <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted">
@@ -177,9 +187,11 @@ export default function LinkManager() {
                       </Button>
                     </div>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
+            <Pagination page={page} pageSize={PAGE_SIZE} total={links.length} onPageChange={setPage} label="Link pages" />
           </CardContent>
         </Card>
       )}

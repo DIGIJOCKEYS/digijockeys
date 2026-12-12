@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useEffect, useState, type ComponentType } from 'react';
 import { ArrowDownRight, ArrowUpRight, Download, Minus, MousePointerClick, Percent, RefreshCw, Settings2, Target, UserRound, Users } from 'lucide-react';
 import PageHeader from '@/components/shared/PageHeader';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { BarList, HourChart, Legend, SERIES, TrendChart, formatNumber, shortDay, type DayPoint } from '@/components/admin/analytics/Charts';
 import PlatformClicks from '@/components/admin/analytics/PlatformClicks';
+import RecentActivity, { deviceLabels } from '@/components/admin/analytics/RecentActivity';
 import { createClient } from '@/lib/supabase/client';
 import { fallbackLinks, type HubLink } from '@/lib/links';
 
@@ -24,12 +24,10 @@ type Analytics = {
   devices: { device: string; visits: number; clicks: number }[];
   referrers: { source: string; visits: number }[];
   hours: { hour: number; visits: number; clicks: number }[];
-  recent: { at: string; type: 'visit' | 'click'; key: string | null; device: string | null; referrer: string | null }[];
 };
 
 const RANGES = [7, 30, 90, 365] as const;
 const empty: Totals = { visits: 0, clicks: 0, visitors: 0, converted: 0 };
-const deviceLabels: Record<string, string> = { mobile: 'Mobile', tablet: 'Tablet', desktop: 'Desktop', unknown: 'Unknown' };
 
 /** Every day of the range, oldest first, in Jakarta time, so days without events still show as zero. */
 function fillDays(daily: DayPoint[], range: number): DayPoint[] {
@@ -295,46 +293,7 @@ export default function LinkAnalytics() {
           </Card>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Recent activity</CardTitle>
-            <CardDescription>The latest 25 visits and clicks</CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
-            {data?.recent.length ? (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="pl-6">Time</TableHead>
-                      <TableHead>Event</TableHead>
-                      <TableHead>Link</TableHead>
-                      <TableHead>Device</TableHead>
-                      <TableHead className="pr-6">Source</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {data.recent.map((event, index) => (
-                      <TableRow key={`${event.at}-${index}`}>
-                        <TableCell className="whitespace-nowrap pl-6 tabular-nums">
-                          {new Date(event.at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={event.type === 'click' ? 'default' : 'outline'}>{event.type === 'click' ? 'Click' : 'Visit'}</Badge>
-                        </TableCell>
-                        <TableCell>{event.key ? linkByKey.get(event.key)?.label ?? event.key : '–'}</TableCell>
-                        <TableCell>{deviceLabels[event.device ?? 'unknown'] ?? event.device}</TableCell>
-                        <TableCell className="pr-6">{event.referrer ?? 'Direct / app'}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            ) : (
-              <p className="px-6 py-10 text-center text-sm text-muted-foreground">{loading ? 'Loading…' : 'No activity in this period.'}</p>
-            )}
-          </CardContent>
-        </Card>
+        <RecentActivity key={`${range}-${reload}`} range={range} links={linkByKey} />
       </div>
     </div>
   );

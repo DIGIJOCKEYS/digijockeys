@@ -118,7 +118,7 @@ create table public.portfolio_images (
 -- =========================================================
 -- 7. TESTIMONIALS
 -- Customer-submitted reviews
--- Default status: draft
+-- Default status: published (admins can delete a review)
 -- =========================================================
 
 create table public.testimonials (
@@ -135,7 +135,7 @@ create table public.testimonials (
 
   description text not null,
 
-  status text not null default 'draft'
+  status text not null default 'published'
     check (status in ('draft', 'published')),
 
   created_at timestamptz not null default now(),
@@ -433,12 +433,17 @@ using (
   or (select public.is_admin())
 );
 
--- Visitors can submit reviews as draft only
+-- Visitors' reviews are published right away. 'draft' stays allowed so an older deployed form keeps working.
+-- Nobody checks a review before it is public, so the lengths are enforced here and not only in the form.
 create policy "Visitors can submit testimonials"
 on public.testimonials
 for insert
 to anon, authenticated
-with check (status = 'draft');
+with check (
+  status in ('draft', 'published')
+  and char_length(btrim(customer_name)) between 1 and 120
+  and char_length(btrim(description)) between 5 and 2000
+);
 
 create policy "Admin can update testimonials"
 on public.testimonials

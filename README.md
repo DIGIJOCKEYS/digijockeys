@@ -20,6 +20,8 @@ Built with Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, 
 3. In the Supabase SQL Editor run, in order:
    1. `supabase/migration.sql` (tables, storage, admin rules)
    2. `supabase/link-hub.sql` (link hub and its analytics; safe to run again)
+
+   A database made before reviews were published automatically also needs `supabase/testimonials-auto-publish.sql` once.
 4. `npm run dev`, then open http://localhost:3000
 
 ## Scripts

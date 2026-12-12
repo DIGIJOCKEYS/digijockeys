@@ -1,5 +1,21 @@
 export const idTranslations: Record<string, string> = Object.fromEntries([
   [
+    "Previous",
+    "Sebelumnya"
+  ],
+  [
+    "Next",
+    "Berikutnya"
+  ],
+  [
+    "Every visit and click in this period, newest first",
+    "Semua kunjungan dan klik di periode ini, terbaru di atas"
+  ],
+  [
+    "Could not load recent activity. Refresh to try again.",
+    "Aktivitas terbaru gagal dimuat. Muat ulang untuk mencoba lagi."
+  ],
+  [
     "7 days",
     "7 hari"
   ],
@@ -310,10 +326,6 @@ export const idTranslations: Record<string, string> = Object.fromEntries([
   [
     "Recent activity",
     "Aktivitas terbaru"
-  ],
-  [
-    "The latest 25 visits and clicks",
-    "25 kunjungan dan klik terakhir"
   ],
   [
     "Time",
@@ -1546,6 +1558,10 @@ export function translateText(value: string, language: 'en' | 'id'): string {
   if (translated) return value.replace(trimmed, translated);
   const showing = trimmed.match(/^Showing (\d+) of (\d+) (.+)$/);
   if (showing) return `Menampilkan ${showing[1]} dari ${showing[2]} ${translateText(showing[3], 'id')}`;
+  const rows = trimmed.match(/^Showing (\d+–\d+) of (\d+)$/);
+  if (rows) return `Menampilkan ${rows[1]} dari ${rows[2]}`;
+  const pages = trimmed.match(/^Page (\d+) of (\d+)$/);
+  if (pages) return `Halaman ${pages[1]} dari ${pages[2]}`;
   const unread = trimmed.match(/^You have (\d+) unread notifications$/);
   if (unread) return `Ada ${unread[1]} notifikasi belum dibaca`;
   return value;

@@ -2,6 +2,7 @@
 
 import { useLang } from '@/components/website/i18n';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { CheckCircle2, LoaderCircle, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -17,6 +18,7 @@ const ratingLabels = { id: ['Buruk', 'Kurang', 'Cukup', 'Baik', 'Sangat baik'], 
 
 export default function TestimonialForm({ services }: { services: ServiceOption[] }) {
   const { t, lang } = useLang();
+  const router = useRouter();
   const labels = ratingLabels[lang];
   const [name, setName] = useState('');
   const [serviceId, setServiceId] = useState<string | null>(null);
@@ -35,6 +37,13 @@ export default function TestimonialForm({ services }: { services: ServiceOption[
       return;
     }
 
+    // Spaces alone pass the browser's own "required" check, and reviews go live without an admin looking first.
+    if (!name.trim() || description.trim().length < 5) {
+      setMessageIsError(true);
+      setMessage(t('Isi nama dan ulasan minimal 5 karakter.', 'Enter your name and a review of at least 5 characters.'));
+      return;
+    }
+
     setBusy(true);
     setMessage('');
     try {
@@ -43,7 +52,7 @@ export default function TestimonialForm({ services }: { services: ServiceOption[
         service_id: serviceId || null,
         rating,
         description: description.trim(),
-        status: 'draft',
+        status: 'published',
       });
       if (error) throw error;
 
@@ -53,6 +62,7 @@ export default function TestimonialForm({ services }: { services: ServiceOption[
       setDescription('');
       setMessageIsError(false);
       setSuccessOpen(true);
+      router.refresh(); // bring the new review into the list behind the dialog
     } catch {
       setMessageIsError(true);
       setMessage(t('Ulasan belum terkirim. Silakan periksa koneksi lalu coba lagi.', 'Your review was not sent. Check your connection and try again.'));
@@ -123,8 +133,8 @@ export default function TestimonialForm({ services }: { services: ServiceOption[
       <AlertDialogContent>
         <AlertDialogHeader>
           <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600"><CheckCircle2 className="size-6" /></div>
-          <AlertDialogTitle>{t('Testimoni berhasil dikirim', 'Review sent')}</AlertDialogTitle>
-          <AlertDialogDescription>{t('Terima kasih sudah berbagi pengalaman. Testimoni Anda akan ditinjau admin sebelum ditampilkan di website.', 'Thanks for sharing your experience. Your review will be checked by an admin before it appears on the website.')}</AlertDialogDescription>
+          <AlertDialogTitle>{t('Testimoni Anda sudah tayang', 'Your review is live')}</AlertDialogTitle>
+          <AlertDialogDescription>{t('Terima kasih sudah berbagi pengalaman. Testimoni Anda langsung ditampilkan di website. Jika belum terlihat, muat ulang halaman dalam beberapa detik.', 'Thanks for sharing your experience. Your review is now shown on the website. If you do not see it yet, reload the page in a few seconds.')}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogAction onClick={() => setSuccessOpen(false)}>{t('Mengerti', 'Got it')}</AlertDialogAction>

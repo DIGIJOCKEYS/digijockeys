@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowDown, Check, ShieldCheck, Star } from 'lucide-react';
+import { ArrowDown, Check, Star } from 'lucide-react';
 import { PageIntro, ReviewCards, SectionHeading } from '@/components/website/sections/ContentSections';
 import ProofGallery from '@/components/website/sections/ProofGallery';
 import TestimonialForm from '@/components/website/sections/TestimonialForm';
@@ -45,11 +45,11 @@ export default async function TestimonialsPage() {
               <T en="Share your experience.">Bagikan pengalaman Anda.</T>
             </h2>
             <p className="mt-4 max-w-[40ch] text-base leading-relaxed text-muted-foreground">
-              <T en="Reviews are checked before they appear on the website.">Ulasan ditinjau sebelum ditampilkan di website.</T>
+              <T en="Your review appears on the website as soon as you send it.">Ulasan Anda langsung tampil di website setelah dikirim.</T>
             </p>
             <ul className="mt-6 flex flex-wrap gap-2 text-sm text-muted-foreground">
               <li className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5">
-                <ShieldCheck className="size-4 text-brand-accent" aria-hidden="true" /> <T en="Checked before publishing">Ditinjau sebelum tayang</T>
+                <Check className="size-4 text-brand-accent" aria-hidden="true" /> <T en="Published right away">Langsung tayang</T>
               </li>
               <li className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5">
                 <Star className="size-4 fill-amber-500 text-amber-500" aria-hidden="true" /> <T en="1–5 star rating">Rating 1–5 bintang</T>

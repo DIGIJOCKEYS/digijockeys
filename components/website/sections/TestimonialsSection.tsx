@@ -25,7 +25,7 @@ export default function TestimonialsSection({ reviews }: { reviews: Review[] }) 
           ) : (
             <EmptyNote
               title={<T en="No reviews to show yet.">Belum ada ulasan yang ditampilkan.</T>}
-              text={<T en="Reviewed testimonials will appear here.">Ulasan yang sudah ditinjau akan muncul di sini.</T>}
+              text={<T en="Customer reviews will appear here.">Ulasan pelanggan akan muncul di sini.</T>}
             />
           )}
         </div>
