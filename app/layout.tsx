@@ -8,7 +8,7 @@ import './globals.css';
 
 import ThemeProvider from '@/components/providers/ThemeProvider';
 import { SiteLanguageProvider } from '@/components/website/i18n';
-import { googleVerificationToken, siteUrl } from '@/lib/seo';
+import { googleVerificationTokens, shareImage, siteUrl } from '@/lib/seo';
 import { getSiteSettings } from '@/lib/supabase/public-data';
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap' });
@@ -26,7 +26,7 @@ const defaultMetadata: Metadata = {
   applicationName: siteName,
   creator: siteName,
   publisher: siteName,
-  verification: { google: googleVerificationToken },
+  verification: { google: googleVerificationTokens },
   openGraph: {
     type: 'website',
     locale: 'id_ID',
@@ -35,9 +35,9 @@ const defaultMetadata: Metadata = {
     title: `${siteName} | Jasa Website & Solusi Digital Kreatif`,
     description: siteDescription,
     url: siteUrl,
-    images: [{ url: new URL('/logo.png', siteUrl).toString(), width: 512, height: 512, alt: siteName }],
+    images: [shareImage],
   },
-  twitter: { card: 'summary_large_image', title: `${siteName} | Jasa Website & Solusi Digital Kreatif`, description: siteDescription, images: [new URL('/logo.png', siteUrl).toString()] },
+  twitter: { card: 'summary_large_image', title: `${siteName} | Jasa Website & Solusi Digital Kreatif`, description: siteDescription, images: [shareImage.url] },
   icons: { icon: '/logo.png', shortcut: '/logo.png', apple: '/logo.png' },
 };
 
@@ -47,9 +47,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   const title = settings.meta_title?.trim() || `${settings.business_name} | Jasa Website & Solusi Digital Kreatif`;
   const description = settings.meta_description?.trim() || settings.description?.trim() || "Solusi digital kreatif & pendampingan akademik terintegrasi.";
-  const logoUrl = settings.logo_path?.startsWith('http')
-    ? settings.logo_path
-    : new URL(settings.logo_path || '/logo.png', siteUrl).toString();
 
   return {
     ...defaultMetadata,
@@ -65,9 +62,9 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       url: siteUrl,
-      images: [{ url: logoUrl, width: 512, height: 512, alt: settings.business_name }],
+      images: [shareImage],
     },
-    twitter: { card: 'summary_large_image', title, description, images: [logoUrl] },
+    twitter: { card: 'summary_large_image', title, description, images: [shareImage.url] },
     icons: { icon: settings.favicon_path || '/logo.png', shortcut: settings.favicon_path || '/logo.png', apple: settings.favicon_path || '/logo.png' },
   };
 }

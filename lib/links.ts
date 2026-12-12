@@ -39,7 +39,7 @@ export const fallbackLinks: HubLink[] = [
   { key: 'instagram', label: 'Instagram', detail_id: '@digijockeys', detail_en: '@digijockeys', url: 'https://www.instagram.com/digijockeys/', icon: 'instagram' },
   { key: 'youtube', label: 'YouTube', detail_id: '@digijockeys', detail_en: '@digijockeys', url: 'https://www.youtube.com/@digijockeys', icon: 'youtube' },
   { key: 'email', label: 'Email', detail_id: 'digijockeys@gmail.com', detail_en: 'digijockeys@gmail.com', url: 'mailto:digijockeys@gmail.com', icon: 'email' },
-  { key: 'website', label: 'Website', detail_id: 'digijockeys.vercel.app', detail_en: 'digijockeys.vercel.app', url: 'https://digijockeys.vercel.app/', icon: 'globe' },
+  { key: 'website', label: 'Website', detail_id: 'digijockeys.com', detail_en: 'digijockeys.com', url: 'https://digijockeys.com/', icon: 'globe' },
 ].map((link, index) => ({ ...link, id: link.key, sort_order: (index + 1) * 10, is_active: true }));
 
 /** Same rule as the database check: web, mail and phone links only. */

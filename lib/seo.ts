@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://digijockeys.vercel.app').replace(/\/$/, '');
-export const googleVerificationToken = 'slnqBhkw2UGauEfaS5uK3vlUEoGPbI9RVU05LtA8E2o';
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://digijockeys.com').replace(/\/$/, '');
+/** The preview shown when a page is shared on WhatsApp, Instagram, X and the like. */
+export const shareImage = { url: `${siteUrl}/og.png`, width: 1200, height: 630, alt: 'DigiJockeys: website, desain, dan bantuan akademik' };
+/** Search Console: digijockeys.com, then the old digijockeys.vercel.app. */
+export const googleVerificationTokens = ['z8HGyPe4-VMrSgaNkRd79FK6jUy12w_uPwL_B-d0WWQ', 'slnqBhkw2UGauEfaS5uK3vlUEoGPbI9RVU05LtA8E2o'];
 
 export function pageMetadata({
   title,
@@ -30,13 +33,13 @@ export function pageMetadata({
       title: fullTitle,
       description,
       url: new URL(path, siteUrl).toString(),
-      images: [{ url: new URL('/logo.png', siteUrl).toString(), width: 512, height: 512, alt: 'DigiJockeys' }],
+      images: [shareImage],
     },
     twitter: {
       card: 'summary_large_image',
       title: fullTitle,
       description,
-      images: [new URL('/logo.png', siteUrl).toString()],
+      images: [shareImage.url],
     },
   };
 }

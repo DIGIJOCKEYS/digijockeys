@@ -15,7 +15,7 @@ Built with Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, 
    ```
    NEXT_PUBLIC_SUPABASE_URL=...
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
-   NEXT_PUBLIC_SITE_URL=https://digijockeys.vercel.app
+   NEXT_PUBLIC_SITE_URL=https://digijockeys.com
    ```
 3. In the Supabase SQL Editor run, in order:
    1. `supabase/migration.sql` (tables, storage, admin rules)

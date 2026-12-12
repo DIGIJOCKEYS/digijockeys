@@ -107,7 +107,7 @@ insert into public.hub_links (key, label, detail_id, detail_en, url, icon, sort_
   ('instagram', 'Instagram', '@digijockeys', '@digijockeys', 'https://www.instagram.com/digijockeys/', 'instagram', 20),
   ('youtube', 'YouTube', '@digijockeys', '@digijockeys', 'https://www.youtube.com/@digijockeys', 'youtube', 30),
   ('email', 'Email', 'digijockeys@gmail.com', 'digijockeys@gmail.com', 'mailto:digijockeys@gmail.com', 'email', 40),
-  ('website', 'Website', 'digijockeys.vercel.app', 'digijockeys.vercel.app', 'https://digijockeys.vercel.app/', 'globe', 50)
+  ('website', 'Website', 'digijockeys.com', 'digijockeys.com', 'https://digijockeys.com/', 'globe', 50)
 on conflict (key) do nothing;
 
 -- 3. Everything the dashboard shows, in one call. security invoker: RLS applies, so only admins get data.

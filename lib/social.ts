@@ -1,11 +1,16 @@
 const defaultWhatsAppMessage = 'Halo Admin Digijockeys👋';
 
-/** "0822-4182-6598", "+62 822…" or "62822…" -> a wa.me link with the greeting filled in. */
-export function getWhatsAppUrl(number: string | null | undefined) {
+/** "0822-4182-6598", "+62 822…" or "62822…" -> "62822…" */
+export function internationalNumber(number: string | null | undefined) {
   const digits = number?.replace(/\D/g, '');
   if (!digits) return null;
-  const normalized = digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
-  return `https://wa.me/${normalized}?text=${encodeURIComponent(defaultWhatsAppMessage)}`;
+  return digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
+}
+
+/** A wa.me link with the greeting filled in. */
+export function getWhatsAppUrl(number: string | null | undefined) {
+  const normalized = internationalNumber(number);
+  return normalized && `https://wa.me/${normalized}?text=${encodeURIComponent(defaultWhatsAppMessage)}`;
 }
 
 /** The Instagram username from "@name", "name" or any instagram.com profile URL. */

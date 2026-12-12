@@ -5,7 +5,7 @@ import Footer from '@/components/website/layout/Footer';
 import WhatsAppButton from '@/components/website/layout/WhatsAppButton';
 import SmoothScroll from '@/components/website/SmoothScroll';
 import SkipLink from '@/components/website/layout/SkipLink';
-import { getInstagramUrl } from '@/lib/social';
+import { getInstagramUrl, internationalNumber } from '@/lib/social';
 import { getSiteSettings } from '@/lib/supabase/public-data';
 import { siteUrl } from '@/lib/seo';
 
@@ -16,9 +16,10 @@ async function WebsiteChrome({
 }>) {
   const settings = await getSiteSettings();
   const instagram = getInstagramUrl(settings.instagram);
+  const phone = internationalNumber(settings.phone_number);
   const organization = {
-    '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${siteUrl}/#organization`,
     name: settings.business_name,
     url: siteUrl,
     logo: settings.logo_path?.startsWith('http')
@@ -26,16 +27,21 @@ async function WebsiteChrome({
       : new URL(settings.logo_path || '/logo.png', siteUrl).toString(),
     ...(settings.description ? { description: settings.description } : {}),
     ...(instagram ? { sameAs: [instagram] } : {}),
-    ...(settings.email || settings.phone_number
+    ...(settings.email || phone
       ? {
           contactPoint: {
             '@type': 'ContactPoint',
-            ...(settings.phone_number ? { telephone: settings.phone_number } : {}),
+            ...(phone ? { telephone: `+${phone}` } : {}),
             ...(settings.email ? { email: settings.email } : {}),
             contactType: 'customer support',
           },
         }
       : {}),
+  };
+  // WebSite is where Google reads the site name shown above a search result.
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [organization, { '@type': 'WebSite', '@id': `${siteUrl}/#website`, name: settings.business_name, url: `${siteUrl}/`, inLanguage: 'id', publisher: { '@id': `${siteUrl}/#organization` } }],
   };
   return (
     <>
@@ -46,7 +52,7 @@ async function WebsiteChrome({
 
       <Footer />
       <WhatsAppButton number={settings.whatsapp || settings.phone_number} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
     </>
   );
 }
