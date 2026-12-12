@@ -601,11 +601,15 @@ set public = true;
 -- 24. STORAGE POLICIES
 -- =========================================================
 
-create policy "Public can view site media"
+-- The bucket is public, so images open by their address without a policy. This one only covers listing the files.
+create policy "Admin can list site media"
 on storage.objects
 for select
-to anon, authenticated
-using (bucket_id = 'site-media');
+to authenticated
+using (
+  bucket_id = 'site-media'
+  and (select public.is_admin())
+);
 
 create policy "Admin can upload site media"
 on storage.objects
