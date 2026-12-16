@@ -1,155 +1,135 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { BriefcaseBusiness, FolderKanban, MessageSquareQuote, Plus, ArrowUpRight } from 'lucide-react';
-
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
+import Choice from '@/components/admin/Choice';
+import Figure from '@/components/admin/Figure';
+import { ColumnChart, SERIES, formatNumber } from '@/components/admin/analytics/Charts';
+import { LoadState } from '@/components/admin/invoices/fields';
 import PageHeader from '@/components/shared/PageHeader';
-
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { clickColumns, clicksSince, clickSummary, clickViews, type ClickView } from '@/lib/clicks';
+import { ENTRY_COLUMNS, FINANCE_INVOICE_COLUMNS, inPeriod, monthPeriod, movementsOf, totalsOf, unpaidOf, type CashEntry, type FinanceData, type FinanceInvoice } from '@/lib/finance';
+import { formatRupiah, nowInput } from '@/lib/invoices';
 import { createClient } from '@/lib/supabase/client';
-import { statusLabels } from '@/components/admin/status';
+import { readAll } from '@/lib/supabase/read-all';
 
-const statisticDefaults = [
-  {
-    title: 'Total Layanan',
-    value: '08',
-    description: 'Layanan bisnis yang tersedia',
-    icon: BriefcaseBusiness,
-  },
-  {
-    title: 'Proyek Portofolio',
-    value: '24',
-    description: 'Proyek dalam portofolio Anda',
-    icon: FolderKanban,
-  },
-  {
-    title: 'Testimoni',
-    value: '18',
-    description: 'Testimoni pelanggan',
-    icon: MessageSquareQuote,
-  },
-];
-
-const recentProjects: { id: string; name: string; category: string; status: string; date: string }[] = [];
-
-function getStatusVariant(status: string) {
-  switch (status) {
-    case 'Published':
-      return 'default';
-    case 'Ditinjau':
-      return 'secondary';
-    default:
-      return 'outline';
-  }
+export default function AdminDashboard() {
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Ringkasan" description="Uang, pekerjaan, dan klik link Anda saat ini." />
+      <Money />
+      <LinkClicks />
+      <Content />
+    </div>
+  );
 }
 
-export default function DashboardPage() {
-  const router = useRouter();
-  const [statistics, setStatistics] = useState(statisticDefaults.map((item) => ({ ...item, value: '0' })));
-  const [projects, setProjects] = useState(recentProjects);
+function Money() {
+  const [data, setData] = useState<FinanceData | null>(null);
+  const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     void (async () => {
-      const db = createClient();
-      const [services, portfolio, reviews] = await Promise.all([
-        db.from('services').select('id', { count: 'exact', head: true }),
-        db.from('portfolio_projects').select('id, project_name, category, status, updated_at').order('updated_at', { ascending: false }).limit(4),
-        db.from('testimonials').select('id', { count: 'exact', head: true }),
-      ]);
-      setStatistics((current) => current.map((item) => ({ ...item, value: item.title === 'Total Layanan' ? String(services.count ?? 0) : item.title === 'Proyek Portofolio' ? String(portfolio.data?.length ?? 0) : String(reviews.count ?? 0) })));
-      setProjects((portfolio.data ?? []).map((p) => ({ id: p.id, name: p.project_name, category: p.category, status: p.status === 'published' ? 'Published' : 'Draft', date: new Date(p.updated_at).toLocaleDateString('id-ID') })));
+      try {
+        const [invoices, entries] = await Promise.all([readAll<FinanceInvoice>('invoices', FINANCE_INVOICE_COLUMNS), readAll<CashEntry>('cash_entries', ENTRY_COLUMNS)]);
+        setData({ invoices, entries });
+        setFailed(false);
+      } catch {
+        setFailed(true);
+      }
     })();
   }, []);
+
+  if (failed || !data) return <LoadState loading={!data} failed={failed} />;
+  const rows = movementsOf(data);
+  const [year, month] = nowInput().split('-').map(Number);
+  const thisMonth = totalsOf(inPeriod(rows, monthPeriod(year, month)));
+  const unpaid = unpaidOf(data.invoices);
+  const count = (status: FinanceInvoice['work_status']) => data.invoices.filter((invoice) => invoice.work_status === status).length;
+  const waiting = count('waiting');
+
   return (
-    <div className="space-y-8">
-      {/* Page Header */}
-      <PageHeader
-        title="Ringkasan Dasbor"
-        description="Pantau performa bisnis dan kelola konten Anda."
-        action={
-            <Button onClick={() => router.push('/admin/portfolio')}>
-            <Plus className="size-4" />
-            Tambah Baru
-          </Button>
-        }
-      />
+    <section aria-label="Uang dan pekerjaan" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Figure label="Total uang" value={formatRupiah(totalsOf(rows).balance)} note="Semua uang masuk dikurangi semua uang keluar." />
+      <Figure label="Uang masuk bulan ini" value={formatRupiah(thisMonth.income)} note={`Uang keluar bulan ini ${formatRupiah(thisMonth.expense)}.`} />
+      <Figure label="Invoice sedang dikerjakan" value={formatNumber(count('in_progress'))} note={waiting ? `${waiting} lagi menunggu dikerjakan.` : 'Tidak ada yang menunggu.'} />
+      <Figure label="Belum dibayar klien" value={formatRupiah(unpaid.amount)} note={unpaid.count ? `Dari ${unpaid.count} invoice. Belum masuk total uang.` : 'Tidak ada tagihan yang terbuka.'} />
+    </section>
+  );
+}
 
-      {/* Statistics */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {statistics.map((item) => {
-          const Icon = item.icon;
+function LinkClicks() {
+  const [view, setView] = useState<ClickView>('days');
+  const [loaded, setLoaded] = useState<{ view: ClickView; now: number; times: string[] } | null>(null);
+  const [failed, setFailed] = useState(false);
 
-          return (
-            <Card key={item.title}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardDescription>{item.title}</CardDescription>
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const now = Date.now();
+      try {
+        // shortcut: counts in the browser, 1000 clicks per request. Count in the database when "Per tahun" gets slow.
+        const clicks = await readAll<{ created_at: string }>('link_events', 'created_at', { match: { event_type: 'click' }, since: clicksSince(view, now) });
+        if (!active) return;
+        setLoaded({ view, now, times: clicks.map((click) => click.created_at) });
+        setFailed(false);
+      } catch {
+        if (active) setFailed(true);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [view]);
 
-                <div className="rounded-lg bg-primary/10 p-2 text-primary">
-                  <Icon className="size-4" />
-                </div>
-              </CardHeader>
+  // The old columns stay, dimmed, until the new ones are there.
+  const columns = loaded && clickColumns(loaded.view, loaded.times, loaded.now);
+  const label = clickViews.find(({ key }) => key === view)?.label;
 
-              <CardContent>
-                <CardTitle className="text-2xl font-bold">{item.value}</CardTitle>
-
-                <p className="mt-1 text-xs text-muted-foreground">{item.description}</p>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </section>
-
-      {/* Recent Projects */}
-      <section>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div className="space-y-1">
-              <CardTitle>Proyek Terbaru</CardTitle>
-              <CardDescription>Ringkasan proyek portofolio terbaru Anda.</CardDescription>
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Klik link</CardTitle>
+        <CardDescription aria-live="polite">{failed ? '' : loaded?.view === view && columns ? clickSummary(view, columns) : 'Memuat…'}</CardDescription>
+        <CardAction>
+          <Button variant="outline" size="sm" render={<Link href="/admin/links" />}>Detail<ArrowUpRight /></Button>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <Choice label="Waktu" choices={clickViews} value={view} onChange={(next) => { setView(next); setFailed(false); }} />
+        {failed ? (
+          <LoadState loading={false} failed />
+        ) : (
+          columns && (
+            <div className={loaded.view === view ? undefined : 'opacity-50'}>
+              <ColumnChart label={`Klik link, ${label}`} color={SERIES.clicks.color} columns={columns.map((column) => ({ ...column, rows: [['Klik', column.value]] }))} />
             </div>
+          )
+        )}
+      </CardContent>
+    </Card>
+  );
+}
 
-              <Button variant="outline" size="sm" onClick={() => router.push('/admin/portfolio')}>
-              Lihat Semua
-              <ArrowUpRight className="size-4" />
-              </Button>
-          </CardHeader>
+const contents = [
+  { table: 'services', label: 'Layanan' },
+  { table: 'portfolio_projects', label: 'Proyek portofolio' },
+  { table: 'testimonials', label: 'Testimoni' },
+];
 
-          <CardContent>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Nama Proyek</TableHead>
-                    <TableHead>Kategori</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Terakhir Diperbarui</TableHead>
-                  </TableRow>
-                </TableHeader>
+function Content() {
+  const [counts, setCounts] = useState<(number | null)[]>([]);
 
-                <TableBody>
-                  {projects.map((project) => (
-                    <TableRow key={project.id}>
-                      <TableCell className="font-medium">{project.name}</TableCell>
+  useEffect(() => {
+    void Promise.all(contents.map(({ table }) => createClient().from(table).select('id', { count: 'exact', head: true }))).then((results) => setCounts(results.map((result) => result.count)));
+  }, []);
 
-                      <TableCell className="text-muted-foreground">{project.category}</TableCell>
-
-                      <TableCell>
-                        <Badge variant={getStatusVariant(project.status)}>{statusLabels[project.status]}</Badge>
-                      </TableCell>
-
-                      <TableCell className="text-muted-foreground">{project.date}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
-      </section>
-    </div>
+  return (
+    <section aria-label="Isi website" className="grid gap-4 sm:grid-cols-3">
+      {contents.map(({ table, label }, index) => <Figure key={table} label={label} value={counts[index] == null ? '–' : formatNumber(counts[index])} />)}
+    </section>
   );
 }

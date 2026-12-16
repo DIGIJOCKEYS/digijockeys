@@ -21,6 +21,8 @@ import {
 import { formatDate, formatRupiah, nowInput, toContact, type InvoiceContact } from '@/lib/invoices';
 import { createClient } from '@/lib/supabase/client';
 import { readAll } from '@/lib/supabase/read-all';
+import Choice from '@/components/admin/Choice';
+import Figure from '@/components/admin/Figure';
 import EntryDialog from './EntryDialog';
 import FinanceDocument from './FinanceDocument';
 
@@ -64,18 +66,6 @@ export default function FinancePageClient() {
   );
 }
 
-function Figure({ label, value, note, color }: { label: string; value: string; note?: string; color?: string }) {
-  return (
-    <Card size="sm">
-      <CardContent className="space-y-1">
-        <p className="flex items-center gap-2 text-muted-foreground">{color && <span aria-hidden="true" className="size-2.5 rounded-sm" style={{ background: color }} />}{label}</p>
-        <p className="text-2xl font-semibold tracking-tight wrap-anywhere">{value}</p>
-        {note && <p className="text-xs text-muted-foreground">{note}</p>}
-      </CardContent>
-    </Card>
-  );
-}
-
 const modes = [
   { key: 'month', label: 'Bulan' },
   { key: 'year', label: 'Tahun' },
@@ -86,21 +76,6 @@ const kinds = [
   { key: 'income', label: 'Masuk' },
   { key: 'expense', label: 'Keluar' },
 ] as const;
-
-interface ChoiceProps<Key extends string> {
-  label: string;
-  choices: ReadonlyArray<{ key: Key; label: string }>;
-  value: Key;
-  onChange: (key: Key) => void;
-}
-
-function Choice<Key extends string>({ label, choices, value, onChange }: ChoiceProps<Key>) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
-      {choices.map((choice) => <Button key={choice.key} size="sm" variant={value === choice.key ? 'default' : 'outline'} aria-pressed={value === choice.key} onClick={() => onChange(choice.key)}>{choice.label}</Button>)}
-    </div>
-  );
-}
 
 function FinanceReport({ data, contact, reload }: { data: FinanceData; contact: InvoiceContact; reload: () => Promise<void> }) {
   const [mode, setMode] = useState<(typeof modes)[number]['key']>('month');

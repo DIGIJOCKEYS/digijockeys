@@ -173,91 +173,100 @@ export function TrendChart({ data, series = defaultSeries, height = 260, label =
   );
 }
 
-/** Activity per hour of the day (Jakarta time): 24 thin columns, one series, each column hoverable and focusable. */
-export function HourChart({ hours, height = 180 }: { hours: { hour: number; visits: number; clicks: number }[]; height?: number }) {
+type Column = { key: string; tick: string; title: string; value: number; rows: [label: string, value: number][] };
+
+/** One series as columns, each hoverable and focusable. Up to 12 columns also have their number on top. */
+export function ColumnChart({ columns, label, color = SERIES.visits.color, height = 220 }: { columns: Column[]; label: string; color?: string; height?: number }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [active, setActive] = useState<number | null>(null);
-  const totals = Array.from({ length: 24 }, (_, hour) => {
-    const row = hours.find((h) => h.hour === hour);
-    return { hour, visits: row?.visits ?? 0, clicks: row?.clicks ?? 0 };
-  });
-  const max = niceMax(Math.max(0, ...totals.map((t) => t.visits + t.clicks)));
+  const max = niceMax(Math.max(0, ...columns.map((column) => column.value)));
+  const padTop = PAD.top + 8; // room for the number on the highest column
   const plotW = Math.max(width - PAD.left - PAD.right, 1);
-  const plotH = height - PAD.top - PAD.bottom;
-  const slot = plotW / 24;
-  const barW = Math.max(2, slot - 2); // 2px surface gap between columns
-  const y = (value: number) => PAD.top + plotH - (value / max) * plotH;
-  const busiest = totals.reduce((best, t) => (t.visits + t.clicks > best.visits + best.clicks ? t : best), totals[0]);
-  const hourLabel = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
-  const current = active === null ? null : totals[active];
+  const plotH = height - padTop - PAD.bottom;
+  const slot = plotW / columns.length;
+  const barW = Math.min(40, Math.max(2, slot - 2)); // 2px surface gap between columns
+  const y = (value: number) => padTop + plotH - (value / max) * plotH;
+  const radius = Math.min(4, barW / 2);
+  // Names under the columns that would touch are left out, counted back from the last one.
+  const tickEvery = Math.ceil((Math.max(...columns.map((column) => column.tick.length)) * 6.5 + 4) / slot);
+  const current = active === null ? null : columns[active];
+
+  return (
+    <div ref={ref} className="relative w-full" style={{ height }} onPointerLeave={() => setActive(null)}>
+      {width > 0 && (
+        <svg width={width} height={height} className="block" role="group" aria-label={label}>
+          {[0, 2, 4].map((step) => (
+            <g key={step}>
+              <line x1={PAD.left} x2={width - PAD.right} y1={y((max / 4) * step)} y2={y((max / 4) * step)} className="stroke-border" strokeDasharray={step ? '2 4' : undefined} />
+              <text x={PAD.left - 8} y={y((max / 4) * step)} dy="0.32em" textAnchor="end" className="fill-muted-foreground text-[11px] tabular-nums">
+                {formatNumber((max / 4) * step)}
+              </text>
+            </g>
+          ))}
+          {columns.map((column, index) => {
+            const top = y(column.value);
+            const h = padTop + plotH - top;
+            const middle = PAD.left + (index + 0.5) * slot;
+            const r = Math.min(radius, h);
+            return (
+              <g key={column.key} tabIndex={0} role="img" aria-label={`${column.title}: ${column.rows.map(([name, value]) => `${formatNumber(value)} ${name.toLowerCase()}`).join(', ')}`} className="outline-none" onPointerEnter={() => setActive(index)} onFocus={() => setActive(index)} onBlur={() => setActive(null)}>
+                {/* the hit area is the whole column slot, not just the painted bar */}
+                <rect x={middle - slot / 2} y={padTop} width={slot} height={plotH} fill="transparent" />
+                {column.value > 0 && (
+                  <path
+                    d={`M${middle - barW / 2},${top + r}a${radius},${r} 0 0 1 ${radius},-${r}h${barW - 2 * radius}a${radius},${r} 0 0 1 ${radius},${r}V${padTop + plotH}H${middle - barW / 2}Z`}
+                    fill={color}
+                    opacity={active === null || active === index ? 1 : 0.45}
+                  />
+                )}
+                {columns.length <= 12 && column.value > 0 && (
+                  <text x={middle} y={top - 6} textAnchor="middle" className="fill-foreground text-[11px] font-medium tabular-nums">
+                    {formatNumber(column.value)}
+                  </text>
+                )}
+                {(columns.length - 1 - index) % tickEvery === 0 && (
+                  <text x={middle} y={height - 8} textAnchor="middle" className="fill-muted-foreground text-[11px]">
+                    {column.tick}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+        </svg>
+      )}
+      {current && active !== null && (
+        <Tooltip x={PAD.left + (active + 0.5) * slot} width={width}>
+          <p className="mb-1 font-medium text-foreground">{current.title}</p>
+          {current.rows.map(([name, value]) => (
+            <TooltipRow key={name} label={name} value={formatNumber(value)} />
+          ))}
+        </Tooltip>
+      )}
+    </div>
+  );
+}
+
+/** Activity per hour of the day (Jakarta time). */
+export function HourChart({ hours }: { hours: { hour: number; visits: number; clicks: number }[] }) {
+  const hourLabel = (hour: number) => `${String(hour % 24).padStart(2, '0')}.00`;
+  const columns = Array.from({ length: 24 }, (_, hour): Column => {
+    const { visits = 0, clicks = 0 } = hours.find((row) => row.hour === hour) ?? {};
+    return { key: String(hour), tick: hourLabel(hour), title: `${hourLabel(hour)}–${hourLabel(hour + 1)} WIB`, value: visits + clicks, rows: [['Kunjungan', visits], ['Klik', clicks]] };
+  });
+  const busiest = columns.reduce((best, column) => (column.value > best.value ? column : best));
 
   return (
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground">
-        {busiest.visits + busiest.clicks > 0 ? (
+        {busiest.value > 0 ? (
           <>
-            Jam paling ramai: <strong className="text-foreground">{hourLabel(busiest.hour)}–{hourLabel((busiest.hour + 1) % 24)}</strong> WIB
+            Jam paling ramai: <strong className="text-foreground">{busiest.title}</strong>
           </>
         ) : (
           'Belum ada aktivitas di periode ini.'
         )}
       </p>
-      <div ref={ref} className="relative w-full" style={{ height }} onPointerLeave={() => setActive(null)}>
-        {width > 0 && (
-          <svg width={width} height={height} className="block" role="group" aria-label="Aktivitas per jam dalam sehari">
-            {[0, 2, 4].map((step) => (
-              <g key={step}>
-                <line x1={PAD.left} x2={width - PAD.right} y1={y((max / 4) * step)} y2={y((max / 4) * step)} className="stroke-border" strokeDasharray={step ? '2 4' : undefined} />
-                <text x={PAD.left - 8} y={y((max / 4) * step)} dy="0.32em" textAnchor="end" className="fill-muted-foreground text-[11px] tabular-nums">
-                  {formatNumber((max / 4) * step)}
-                </text>
-              </g>
-            ))}
-            {totals.map((t) => {
-              const value = t.visits + t.clicks;
-              const top = y(value);
-              const h = PAD.top + plotH - top;
-              const left = PAD.left + t.hour * slot + 1;
-              return (
-                <g
-                  key={t.hour}
-                  tabIndex={0}
-                  role="img"
-                  aria-label={`${hourLabel(t.hour)}: ${value} aktivitas`}
-                  className="outline-none"
-                  onPointerEnter={() => setActive(t.hour)}
-                  onFocus={() => setActive(t.hour)}
-                  onBlur={() => setActive(null)}
-                >
-                  {/* the hit area is the whole column slot, not just the painted bar */}
-                  <rect x={left - 1} y={PAD.top} width={slot} height={plotH} fill="transparent" />
-                  {value > 0 && (
-                    <path
-                      d={`M${left},${top + Math.min(4, h)}a${Math.min(4, barW / 2)},${Math.min(4, h)} 0 0 1 ${Math.min(4, barW / 2)},-${Math.min(4, h)}h${barW - 2 * Math.min(4, barW / 2)}a${Math.min(4, barW / 2)},${Math.min(4, h)} 0 0 1 ${Math.min(4, barW / 2)},${Math.min(4, h)}V${PAD.top + plotH}H${left}Z`}
-                      fill={SERIES.visits.color}
-                      opacity={active === null || active === t.hour ? 1 : 0.45}
-                    />
-                  )}
-                  {t.hour % 6 === 0 && (
-                    <text x={left + barW / 2} y={height - 8} textAnchor="middle" className="fill-muted-foreground text-[11px]">
-                      {hourLabel(t.hour)}
-                    </text>
-                  )}
-                </g>
-              );
-            })}
-          </svg>
-        )}
-        {current && active !== null && (
-          <Tooltip x={PAD.left + (active + 0.5) * slot} width={width}>
-            <p className="mb-1 font-medium text-foreground">
-              {hourLabel(current.hour)}–{hourLabel((current.hour + 1) % 24)} WIB
-            </p>
-            <TooltipRow label="Kunjungan" value={formatNumber(current.visits)} />
-            <TooltipRow label="Klik" value={formatNumber(current.clicks)} />
-          </Tooltip>
-        )}
-      </div>
+      <ColumnChart columns={columns} label="Aktivitas per jam dalam sehari" height={180} />
     </div>
   );
 }
