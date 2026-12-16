@@ -11,6 +11,7 @@ import PageHeader from '@/components/shared/PageHeader';
 import { notify } from '@/components/shared/ActionToast';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { syncCalendar } from '@/lib/calendar-sync';
 import { siteUrl } from '@/lib/seo';
 import { createClient } from '@/lib/supabase/client';
 import { getWhatsAppUrl } from '@/lib/social';
@@ -65,6 +66,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
   const saved = (message: string) => {
     setDialog(null);
     notify(message);
+    syncCalendar();
     void load();
   };
 
@@ -82,6 +84,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
     const { error: failure } = await createClient().from('invoices').update({ work_status }).eq('id', id);
     if (failure) return setError(saveErrorText(failure));
     setInvoice({ ...invoice, work_status });
+    syncCalendar();
   };
 
   const showProof = async (path: string) => {
@@ -99,6 +102,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
     setBusy(false);
     setDeleting(null);
     if (failure) return setError(saveErrorText(failure));
+    syncCalendar();
     if (deleting.kind === 'invoice') {
       notify(`${invoice.number} berhasil dihapus.`);
       return router.push('/admin/invoices');

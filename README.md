@@ -23,6 +23,7 @@ Built with Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, 
    3. `supabase/site-content.sql` (project pages, FAQ, privacy, terms and package prices; safe to run again)
    4. `supabase/invoices.sql` (clients, bank accounts, invoices, payments; safe to run again)
    5. `supabase/finance.sql` (other income and expenses; safe to run again)
+   6. `supabase/google-calendar.sql` (connection to the admin's Google Calendar; safe to run again)
 
    A database made before reviews were published automatically also needs `supabase/testimonials-auto-publish.sql` once.
 4. `npm run dev`, then open http://localhost:3000
@@ -32,4 +33,4 @@ Built with Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, 
 - `npm run dev`: development server
 - `npm run build` then `npm start`: production build
 - `npm run lint`: ESLint
-- `npm test`: checks of the invoice and finance calculations
+- `npm test`: checks of the invoice, finance and calendar logic

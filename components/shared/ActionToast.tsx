@@ -31,6 +31,7 @@ const translations: Record<string, string> = {
   'Portfolio project deleted.': 'Proyek portofolio berhasil dihapus.',
   'Project saved, but a removed photo could not be deleted from storage.': 'Proyek tersimpan, tetapi ada foto lama yang gagal dihapus dari penyimpanan.',
   'Project deleted, but an image could not be deleted from storage.': 'Proyek terhapus, tetapi ada gambarnya yang gagal dihapus dari penyimpanan.',
+  'Calendar not updated.': 'Data invoice sudah tersimpan, tetapi Google Calendar belum ikut berubah. Buka menu Invoice, klik Google Calendar, lalu Kirim ulang.',
   'Page saved.': 'Halaman berhasil disimpan.',
   'Could not save the page.': 'Halaman gagal disimpan.',
   'Profile details saved.': 'Profil berhasil disimpan.',

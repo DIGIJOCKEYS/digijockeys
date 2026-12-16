@@ -3,16 +3,18 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Landmark, Plus, ReceiptText, Search } from 'lucide-react';
+import { CalendarClock, Landmark, Plus, ReceiptText, Search } from 'lucide-react';
 import EmptyState from '@/components/shared/EmptyState';
 import PageHeader from '@/components/shared/PageHeader';
 import Pagination from '@/components/shared/Pagination';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { syncCalendar } from '@/lib/calendar-sync';
 import { createClient } from '@/lib/supabase/client';
 import { INVOICE_ROW_COLUMNS, clientLabel, formatDate, formatRupiah, summarize, workStatusLabel, type InvoiceRow } from '@/lib/invoices';
 import BankAccountsDialog from './BankAccountsDialog';
+import CalendarDialog from './CalendarDialog';
 import InvoiceFormDialog from './InvoiceFormDialog';
 import PaymentBadge from './PaymentBadge';
 import { LoadState } from './fields';
@@ -38,7 +40,7 @@ function matches(invoice: InvoiceRow, filter: FilterKey, search: string) {
 /** All invoices, newest first, with search and a payment filter. */
 export default function InvoicesPageClient() {
   const router = useRouter();
-  const [dialog, setDialog] = useState<'new' | 'banks' | null>(null);
+  const [dialog, setDialog] = useState<'new' | 'banks' | 'calendar' | null>(null);
   const [invoices, setInvoices] = useState<InvoiceRow[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState<FilterKey>('all');
@@ -64,6 +66,7 @@ export default function InvoicesPageClient() {
         description="Tagihan, pembayaran, dan kwitansi untuk klien."
         action={
           <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setDialog('calendar')}><CalendarClock />Google Calendar</Button>
             <Button variant="outline" onClick={() => setDialog('banks')}><Landmark />Daftar rekening</Button>
             {Boolean(invoices?.length) && newButton}
           </div>
@@ -120,12 +123,14 @@ export default function InvoicesPageClient() {
         </>
       )}
       {dialog === 'banks' && <BankAccountsDialog onClose={() => setDialog(null)} />}
+      {dialog === 'calendar' && <CalendarDialog onClose={() => setDialog(null)} />}
       {dialog === 'new' && (
         <InvoiceFormDialog
           invoice={null}
           onClose={() => setDialog(null)}
           onSaved={(id) => {
             setDialog(null);
+            syncCalendar();
             router.push(`/admin/invoices/${id}`);
           }}
         />

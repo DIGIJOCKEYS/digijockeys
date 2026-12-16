@@ -20,24 +20,13 @@ import {
 } from '@/lib/finance';
 import { formatDate, formatRupiah, nowInput, toContact, type InvoiceContact } from '@/lib/invoices';
 import { createClient } from '@/lib/supabase/client';
+import { readAll } from '@/lib/supabase/read-all';
 import EntryDialog from './EntryDialog';
 import FinanceDocument from './FinanceDocument';
 
 const INCOME = { label: 'Uang masuk', color: 'var(--chart-visits)' };
 const EXPENSE = { label: 'Uang keluar', color: 'var(--chart-clicks)' };
 const PAGE_SIZE = 10;
-
-/** Every row of a table. The API gives at most 1000 at a time, and a missing row would make the totals wrong. */
-async function readAll<Row>(table: string, columns: string): Promise<Row[]> {
-  const db = createClient();
-  const rows: Row[] = [];
-  for (;;) {
-    const { data, count, error } = await db.from(table).select(columns, { count: 'exact' }).order('created_at').order('id').range(rows.length, rows.length + 999);
-    if (error) throw error;
-    rows.push(...(data as Row[]));
-    if (!data.length || rows.length >= (count ?? 0)) return rows;
-  }
-}
 
 /** Loads the money in and out, then shows the report. */
 export default function FinancePageClient() {
