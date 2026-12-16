@@ -8,7 +8,7 @@ interface EmptyStateProps {
   action?: ReactNode;
 }
 
-export default function EmptyState({ title = 'No data found', description = 'There is currently no data to display.', icon, action }: EmptyStateProps) {
+export default function EmptyState({ title = 'Data tidak ditemukan', description = 'Belum ada data untuk ditampilkan.', icon, action }: EmptyStateProps) {
   return (
     <div className="flex min-h-[280px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40 px-6 py-10 text-center">
       <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">{icon ?? <Inbox className="size-6" />}</div>

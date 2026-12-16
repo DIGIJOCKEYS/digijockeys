@@ -43,7 +43,7 @@ const rate = (part: number, whole: number) => (whole ? (part / whole) * 100 : 0)
 
 /** Change against the previous period of the same length, as an icon, a sign and a word: never colour alone. */
 function Delta({ now, before, suffix = '%', points = false }: { now: number; before: number; suffix?: string; points?: boolean }) {
-  if (!points && before === 0) return <span className="text-xs text-muted-foreground">{now ? 'New this period' : 'No data before'}</span>;
+  if (!points && before === 0) return <span className="text-xs text-muted-foreground">{now ? 'Baru di periode ini' : 'Belum ada data sebelumnya'}</span>;
   const change = points ? now - before : ((now - before) / before) * 100;
   const rounded = Math.round(change * 10) / 10;
   const Icon = rounded > 0 ? ArrowUpRight : rounded < 0 ? ArrowDownRight : Minus;
@@ -52,9 +52,9 @@ function Delta({ now, before, suffix = '%', points = false }: { now: number; bef
     <span className="flex flex-wrap items-center gap-x-1.5 text-xs">
       <span className={`inline-flex items-center gap-0.5 whitespace-nowrap font-medium ${tone}`}>
         <Icon className="size-3.5" aria-hidden="true" />
-        {`${rounded > 0 ? '+' : ''}${rounded}${points ? ' pts' : suffix}`}
+        {`${rounded > 0 ? '+' : ''}${rounded}${points ? ' poin' : suffix}`}
       </span>
-      <span className="text-muted-foreground">vs previous period</span>
+      <span className="text-muted-foreground">dibanding periode sebelumnya</span>
     </span>
   );
 }
@@ -137,25 +137,25 @@ export default function LinkAnalytics() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Link Analytics"
-        description="How many people open your /links page, which links they click, and when."
+        title="Analitik Link"
+        description="Berapa orang membuka halaman /links, link mana yang diklik, dan kapan."
         action={
           <Button variant="outline" render={<Link href="/admin/links/manage" />}>
             <Settings2 className="size-4" />
-            Manage links
+            Kelola link
           </Button>
         }
       />
 
       {/* One filter row above everything it scopes. */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-lg border border-border p-0.5" role="group" aria-label="Period">
+        <div className="inline-flex rounded-lg border border-border p-0.5" role="group" aria-label="Periode">
           {RANGES.map((days) => (
             <Button key={days} variant={range === days ? 'default' : 'ghost'} size="sm" aria-pressed={range === days} onClick={() => {
                 setStatus('loading');
                 setRange(days);
               }} className="rounded-md">
-              {days === 365 ? '1 year' : `${days} days`}
+              {days === 365 ? '1 tahun' : `${days} hari`}
             </Button>
           ))}
         </div>
@@ -164,27 +164,27 @@ export default function LinkAnalytics() {
             setReload((value) => value + 1);
           }}>
           <RefreshCw className="size-4" />
-          Refresh
+          Muat ulang
         </Button>
         <Button variant="ghost" size="sm" onClick={downloadCsv} disabled={status !== 'ready'}>
           <Download className="size-4" />
-          Export CSV
+          Ekspor CSV
         </Button>
       </div>
 
       {status === 'missing' && (
         <Card className="border-amber-500/50">
           <CardHeader>
-            <CardTitle>Analytics update not installed yet</CardTitle>
-            <CardDescription>Run supabase/link-hub.sql once in the Supabase SQL Editor, then refresh this page.</CardDescription>
+            <CardTitle>Pembaruan analitik belum dipasang</CardTitle>
+            <CardDescription>Jalankan supabase/link-hub.sql sekali di Supabase SQL Editor, lalu muat ulang halaman ini.</CardDescription>
           </CardHeader>
         </Card>
       )}
       {status === 'error' && (
         <Card className="border-destructive/50">
           <CardHeader>
-            <CardTitle>Could not load analytics</CardTitle>
-            <CardDescription>Check your connection and admin access, then refresh.</CardDescription>
+            <CardTitle>Analitik gagal dimuat</CardTitle>
+            <CardDescription>Periksa koneksi dan akses admin, lalu muat ulang.</CardDescription>
           </CardHeader>
         </Card>
       )}
@@ -192,35 +192,35 @@ export default function LinkAnalytics() {
       {/* Older data stays on screen, dimmed, while a new period loads. */}
       <div className={`space-y-6 transition-opacity ${loading && data ? 'opacity-50' : ''}`}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
-          <StatTile title="Page visits" value={show(formatNumber(totals.visits))} hint="Times /links was opened" icon={Users} delta={<Delta now={totals.visits} before={previous.visits} />} />
-          <StatTile title="Unique visitors" value={show(formatNumber(totals.visitors))} hint="Different browser sessions" icon={UserRound} delta={<Delta now={totals.visitors} before={previous.visitors} />} />
-          <StatTile title="Link clicks" value={show(formatNumber(totals.clicks))} hint={topLink ? `Most clicked: ${topLink}` : 'Clicks on all links'} icon={MousePointerClick} delta={<Delta now={totals.clicks} before={previous.clicks} />} />
-          <StatTile title="Clicks per visit" value={show(`${Math.round(clickRate)}%`)} hint="Link clicks ÷ page visits" icon={Percent} delta={<Delta now={clickRate} before={rate(previous.clicks, previous.visits)} points />} />
-          <StatTile title="Visitors who clicked" value={show(`${Math.round(conversion)}%`)} hint="Visitors who clicked at least one link" icon={Target} delta={<Delta now={conversion} before={rate(previous.converted, previous.visitors)} points />} />
+          <StatTile title="Kunjungan halaman" value={show(formatNumber(totals.visits))} hint="Jumlah /links dibuka" icon={Users} delta={<Delta now={totals.visits} before={previous.visits} />} />
+          <StatTile title="Pengunjung unik" value={show(formatNumber(totals.visitors))} hint="Sesi browser yang berbeda" icon={UserRound} delta={<Delta now={totals.visitors} before={previous.visitors} />} />
+          <StatTile title="Klik link" value={show(formatNumber(totals.clicks))} hint={topLink ? `Paling sering diklik: ${topLink}` : 'Klik pada semua link'} icon={MousePointerClick} delta={<Delta now={totals.clicks} before={previous.clicks} />} />
+          <StatTile title="Klik per kunjungan" value={show(`${Math.round(clickRate)}%`)} hint="Klik link ÷ kunjungan halaman" icon={Percent} delta={<Delta now={clickRate} before={rate(previous.clicks, previous.visits)} points />} />
+          <StatTile title="Pengunjung yang mengklik" value={show(`${Math.round(conversion)}%`)} hint="Pengunjung yang mengklik minimal satu link" icon={Target} delta={<Delta now={conversion} before={rate(previous.converted, previous.visitors)} points />} />
         </div>
 
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
             <div>
-              <CardTitle>Visits and clicks per day</CardTitle>
-              <CardDescription>Hover or use the arrow keys to read a day (Jakarta time).</CardDescription>
+              <CardTitle>Kunjungan dan klik per hari</CardTitle>
+              <CardDescription>Arahkan kursor atau pakai tombol panah untuk membaca tiap hari (waktu Jakarta).</CardDescription>
             </div>
-            <Legend items={[{ label: 'Visits', color: SERIES.visits.color }, { label: 'Clicks', color: SERIES.clicks.color }]} />
+            <Legend items={[{ label: 'Kunjungan', color: SERIES.visits.color }, { label: 'Klik', color: SERIES.clicks.color }]} />
           </CardHeader>
           <CardContent className="space-y-3">
             <TrendChart data={days} />
             <button type="button" className="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" aria-expanded={showTable} onClick={() => setShowTable((value) => !value)}>
-              {showTable ? 'Hide table' : 'Show as table'}
+              {showTable ? 'Sembunyikan tabel' : 'Tampilkan sebagai tabel'}
             </button>
             {showTable && (
               <div className="max-h-80 overflow-y-auto rounded-lg border border-border" data-lenis-prevent>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead className="text-right">Visits</TableHead>
-                      <TableHead className="text-right">Clicks</TableHead>
-                      <TableHead className="text-right">Clicks per visit</TableHead>
+                      <TableHead>Tanggal</TableHead>
+                      <TableHead className="text-right">Kunjungan</TableHead>
+                      <TableHead className="text-right">Klik</TableHead>
+                      <TableHead className="text-right">Klik per kunjungan</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -253,8 +253,8 @@ export default function LinkAnalytics() {
         <div className="grid gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle>Busy hours</CardTitle>
-              <CardDescription>Visits and clicks by hour of the day</CardDescription>
+              <CardTitle>Jam ramai</CardTitle>
+              <CardDescription>Kunjungan dan klik per jam</CardDescription>
             </CardHeader>
             <CardContent>
               <HourChart hours={data?.hours ?? []} />
@@ -263,31 +263,31 @@ export default function LinkAnalytics() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Devices</CardTitle>
-              <CardDescription>Page visits by screen size</CardDescription>
+              <CardTitle>Perangkat</CardTitle>
+              <CardDescription>Kunjungan halaman menurut ukuran layar</CardDescription>
             </CardHeader>
             <CardContent>
               <BarList
                 total={totals.visits}
-                empty="No visits in this period."
+                empty="Belum ada kunjungan di periode ini."
                 rows={(data?.devices ?? [])
                   .filter((d) => d.visits > 0)
                   .sort((a, b) => b.visits - a.visits)
-                  .map((d) => ({ id: d.device, label: deviceLabels[d.device] ?? d.device, value: d.visits, note: `${formatNumber(d.clicks)} clicks · ${Math.round(rate(d.clicks, d.visits))}% clicks per visit` }))}
+                  .map((d) => ({ id: d.device, label: deviceLabels[d.device] ?? d.device, value: d.visits, note: `${formatNumber(d.clicks)} klik · ${Math.round(rate(d.clicks, d.visits))}% klik per kunjungan` }))}
               />
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Where visitors come from</CardTitle>
-              <CardDescription>The site that sent them; “direct” means typed, bookmarked or opened from an app</CardDescription>
+              <CardTitle>Asal pengunjung</CardTitle>
+              <CardDescription>Situs yang mengirim mereka; “langsung” berarti diketik, dari bookmark, atau dibuka dari aplikasi</CardDescription>
             </CardHeader>
             <CardContent>
               <BarList
                 total={totals.visits}
-                empty="No visits in this period."
-                rows={(data?.referrers ?? []).map((r) => ({ id: r.source, label: r.source === 'direct' ? 'Direct / app' : r.source, value: r.visits }))}
+                empty="Belum ada kunjungan di periode ini."
+                rows={(data?.referrers ?? []).map((r) => ({ id: r.source, label: r.source === 'direct' ? 'Langsung / aplikasi' : r.source, value: r.visits }))}
               />
             </CardContent>
           </Card>

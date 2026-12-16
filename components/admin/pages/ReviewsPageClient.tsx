@@ -18,6 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { createClient } from '@/lib/supabase/client';
+import { statusLabels } from '@/components/admin/status';
 import { notify } from '@/components/shared/ActionToast';
 
 // ==========================================
@@ -33,9 +34,9 @@ interface Testimonial extends TestimonialFormData {
 // TEMPORARY DATA
 // ==========================================
 
-const services = ['All Services', 'Web Development', 'UI/UX Design', 'Graphic Design', 'Branding', 'Academic Assistance', 'Other'];
+const services = ['Semua Layanan', 'Web Development', 'UI/UX Design', 'Graphic Design', 'Branding', 'Academic Assistance', 'Other'];
 
-const statuses = ['All Status', 'Published', 'Draft'];
+const statuses = ['Semua Status', 'Published', 'Draft'];
 
 // ==========================================
 // HELPERS
@@ -60,8 +61,8 @@ export default function ReviewsPage() {
   const [error, setError] = useState('');
 
   const [search, setSearch] = useState('');
-  const [service, setService] = useState('All Services');
-  const [status, setStatus] = useState('All Status');
+  const [service, setService] = useState('Semua Layanan');
+  const [status, setStatus] = useState('Semua Status');
 
   const [formOpen, setFormOpen] = useState(false);
   const [selectedTestimonial, setSelectedTestimonial] = useState<Testimonial | null>(null);
@@ -72,7 +73,7 @@ export default function ReviewsPage() {
   const [testimonialToDelete, setTestimonialToDelete] = useState<Testimonial | null>(null);
   const loadReviews = async () => {
     const { data, error } = await createClient().from('testimonials').select('*, services(name)').order('created_at', { ascending: false });
-    if (error) setError(error.message); else { setTestimonials((data ?? []).map((t) => ({ id: t.id, name: t.customer_name, service: (t.services as { name: string } | null)?.name ?? '', rating: t.rating, message: t.description, status: t.status === 'published' ? 'Published' : 'Draft', createdAt: new Date(t.created_at).toLocaleDateString() })) as Testimonial[]); setError(''); }
+    if (error) setError(error.message); else { setTestimonials((data ?? []).map((t) => ({ id: t.id, name: t.customer_name, service: (t.services as { name: string } | null)?.name ?? '', rating: t.rating, message: t.description, status: t.status === 'published' ? 'Published' : 'Draft', createdAt: new Date(t.created_at).toLocaleDateString('id-ID') })) as Testimonial[]); setError(''); }
   };
   useEffect(() => {
     const timer = window.setTimeout(() => { void loadReviews(); }, 0);
@@ -135,9 +136,9 @@ export default function ReviewsPage() {
     return testimonials.filter((testimonial) => {
       const matchesSearch = [testimonial.name, testimonial.service, testimonial.message].join(' ').toLowerCase().includes(keyword);
 
-      const matchesService = service === 'All Services' || testimonial.service === service;
+      const matchesService = service === 'Semua Layanan' || testimonial.service === service;
 
-      const matchesStatus = status === 'All Status' || testimonial.status === status;
+      const matchesStatus = status === 'Semua Status' || testimonial.status === status;
 
       return matchesSearch && matchesService && matchesStatus;
     });
@@ -160,54 +161,54 @@ export default function ReviewsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Customer Reviews"
-        description="Manage customer feedback, ratings, and written testimonials."
+        title="Ulasan Pelanggan"
+        description="Kelola masukan, penilaian, dan testimoni tertulis pelanggan."
       />
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
       <Link href="/admin/testimonials" className="inline-flex h-9 w-fit items-center gap-2 rounded-md px-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground">
           <ArrowLeft className="size-4" />
-          Back to Testimonials
+          Kembali ke Testimoni
       </Link>
 
       {/* STATISTICS */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription>Total Reviews</CardDescription>
+            <CardDescription>Total Ulasan</CardDescription>
             <MessageSquareQuote className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <CardTitle className="text-2xl">{testimonials.length}</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">All customer reviews</p>
+            <p className="mt-1 text-xs text-muted-foreground">Semua ulasan pelanggan</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription>Published</CardDescription>
+            <CardDescription>Dipublikasikan</CardDescription>
             <MessageSquareQuote className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <CardTitle className="text-2xl">{publishedCount}</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">Visible on public website</p>
+            <p className="mt-1 text-xs text-muted-foreground">Tampil di situs publik</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription>Drafts</CardDescription>
+            <CardDescription>Draf</CardDescription>
             <MessageSquareQuote className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <CardTitle className="text-2xl">{draftCount}</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">Unpublished reviews</p>
+            <p className="mt-1 text-xs text-muted-foreground">Ulasan yang belum dipublikasikan</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription>Average Rating</CardDescription>
+            <CardDescription>Nilai Rata-rata</CardDescription>
             <Star className="size-4 fill-amber-400 text-amber-400" />
           </CardHeader>
           <CardContent>
@@ -215,7 +216,7 @@ export default function ReviewsPage() {
               {averageRating}
               <Star className="size-5 fill-amber-400 text-amber-400" />
             </CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">Based on all reviews</p>
+            <p className="mt-1 text-xs text-muted-foreground">Berdasarkan semua ulasan</p>
           </CardContent>
         </Card>
       </section>
@@ -223,13 +224,13 @@ export default function ReviewsPage() {
       {/* REVIEW LIST */}
       <Card>
         <CardHeader>
-          <CardTitle>All Customer Reviews</CardTitle>
-          <CardDescription>Search, filter, and manage customer feedback.</CardDescription>
+          <CardTitle>Semua Ulasan Pelanggan</CardTitle>
+          <CardDescription>Cari, saring, dan kelola masukan pelanggan.</CardDescription>
 
           <div className="flex flex-col gap-3 pt-3 lg:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search customer reviews..." className="pl-9" />
+              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari ulasan pelanggan..." className="pl-9" />
             </div>
 
             <div className="relative">
@@ -254,7 +255,7 @@ export default function ReviewsPage() {
             >
               {statuses.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {statusLabels[item] ?? item}
                 </option>
               ))}
             </select>
@@ -267,13 +268,13 @@ export default function ReviewsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Service</TableHead>
-                    <TableHead>Rating</TableHead>
-                    <TableHead>Testimonial</TableHead>
+                    <TableHead>Pelanggan</TableHead>
+                    <TableHead>Layanan</TableHead>
+                    <TableHead>Penilaian</TableHead>
+                    <TableHead>Testimoni</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>Tanggal</TableHead>
+                    <TableHead className="text-right">Tindakan</TableHead>
                   </TableRow>
                 </TableHeader>
 
@@ -308,16 +309,16 @@ export default function ReviewsPage() {
                       </TableCell>
 
                       <TableCell>
-                        <Badge variant={testimonial.status === 'Published' ? 'default' : 'secondary'}>{testimonial.status}</Badge>
+                        <Badge variant={testimonial.status === 'Published' ? 'default' : 'secondary'}>{statusLabels[testimonial.status]}</Badge>
                       </TableCell>
 
                       <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{testimonial.createdAt}</TableCell>
 
                       <TableCell>
                         <div className="flex items-center justify-end gap-1">
-                          {testimonial.status === 'Draft' && <Button variant="ghost" size="icon" onClick={() => handleEditClick(testimonial)} aria-label={`Publish ${testimonial.name}`}><Pencil className="size-4" /></Button>}
+                          {testimonial.status === 'Draft' && <Button variant="ghost" size="icon" onClick={() => handleEditClick(testimonial)} aria-label={`Publikasikan ${testimonial.name}`}><Pencil className="size-4" /></Button>}
 
-                          <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => handleDeleteClick(testimonial)} aria-label={`Delete ${testimonial.name}`}>
+                          <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => handleDeleteClick(testimonial)} aria-label={`Hapus ${testimonial.name}`}>
                             <Trash2 className="size-4" />
                           </Button>
                         </div>
@@ -330,14 +331,14 @@ export default function ReviewsPage() {
           ) : (
             <EmptyState
               icon={<MessageSquareQuote className="size-6" />}
-              title="No reviews found"
-              description={search || service !== 'All Services' || status !== 'All Status' ? 'Try adjusting your search or filters.' : "You haven't added any reviews yet."}
+              title="Ulasan tidak ditemukan"
+              description={search || service !== 'Semua Layanan' || status !== 'Semua Status' ? 'Coba ubah pencarian atau filter Anda.' : 'Belum ada ulasan.'}
             />
           )}
 
           <div className="mt-4 border-t border-border pt-4">
             <p className="text-xs text-muted-foreground">
-              Showing {filteredTestimonials.length} of {testimonials.length} reviews
+              Menampilkan {filteredTestimonials.length} dari {testimonials.length} ulasan
             </p>
           </div>
         </CardContent>
@@ -369,10 +370,10 @@ export default function ReviewsPage() {
             setTestimonialToDelete(null);
           }
         }}
-        title="Delete Review?"
-        description={`Are you sure you want to delete the review from "${testimonialToDelete?.name ?? 'this customer'}"? This action cannot be undone.`}
-        confirmText="Delete Review"
-        cancelText="Cancel"
+        title="Hapus Ulasan?"
+        description={`Ulasan dari "${testimonialToDelete?.name ?? 'pelanggan ini'}" dihapus permanen.`}
+        confirmText="Hapus Ulasan"
+        cancelText="Batal"
         onConfirm={handleDeleteTestimonial}
         loading={deleting}
       />

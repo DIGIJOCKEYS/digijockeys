@@ -17,7 +17,7 @@ export default function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <Button variant="outline" size="icon" disabled aria-label="Loading theme">
+      <Button variant="outline" size="icon" disabled aria-label="Memuat tema">
         <Sun className="size-4" />
       </Button>
     );
@@ -26,7 +26,7 @@ export default function ThemeToggle() {
   const isDark = theme === 'dark';
 
   return (
-    <Button variant="outline" size="icon" onClick={() => switchTheme(setTheme, isDark ? 'light' : 'dark')} aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`} title={`Switch to ${isDark ? 'light' : 'dark'} mode`}>
+    <Button variant="outline" size="icon" onClick={() => switchTheme(setTheme, isDark ? 'light' : 'dark')} aria-label={`Ganti ke mode ${isDark ? 'terang' : 'gelap'}`} title={`Ganti ke mode ${isDark ? 'terang' : 'gelap'}`}>
       {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
     </Button>
   );

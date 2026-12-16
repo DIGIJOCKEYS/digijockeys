@@ -12,7 +12,7 @@ type LinkEventRow = { id: number; created_at: string; event_type: 'visit' | 'cli
 
 const PAGE_SIZE = 10;
 
-export const deviceLabels: Record<string, string> = { mobile: 'Mobile', tablet: 'Tablet', desktop: 'Desktop', unknown: 'Unknown' };
+export const deviceLabels: Record<string, string> = { mobile: 'HP', tablet: 'Tablet', desktop: 'Laptop / PC', unknown: 'Tidak diketahui' };
 
 /** Every visit and click of the period, newest first, fetched one page at a time. Give it a `key` per period so it starts at page 1. */
 export default function RecentActivity({ range, links }: { range: number; links: Map<string, HubLink> }) {
@@ -49,13 +49,13 @@ export default function RecentActivity({ range, links }: { range: number; links:
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Recent activity</CardTitle>
-        <CardDescription>Every visit and click in this period, newest first</CardDescription>
+        <CardTitle>Aktivitas terbaru</CardTitle>
+        <CardDescription>Semua kunjungan dan klik di periode ini, terbaru di atas</CardDescription>
       </CardHeader>
       <CardContent className="p-0">
         {status === 'error' && (
           <p role="alert" className="px-6 py-3 text-sm text-destructive">
-            Could not load recent activity. Refresh to try again.
+            Aktivitas terbaru gagal dimuat. Muat ulang untuk mencoba lagi.
           </p>
         )}
         {events.length > 0 && (
@@ -63,11 +63,11 @@ export default function RecentActivity({ range, links }: { range: number; links:
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="pl-6">Time</TableHead>
-                  <TableHead>Event</TableHead>
+                  <TableHead className="pl-6">Waktu</TableHead>
+                  <TableHead>Kejadian</TableHead>
                   <TableHead>Link</TableHead>
-                  <TableHead>Device</TableHead>
-                  <TableHead className="pr-6">Source</TableHead>
+                  <TableHead>Perangkat</TableHead>
+                  <TableHead className="pr-6">Sumber</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -77,11 +77,11 @@ export default function RecentActivity({ range, links }: { range: number; links:
                       {new Date(event.created_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={event.event_type === 'click' ? 'default' : 'outline'}>{event.event_type === 'click' ? 'Click' : 'Visit'}</Badge>
+                      <Badge variant={event.event_type === 'click' ? 'default' : 'outline'}>{event.event_type === 'click' ? 'Klik' : 'Kunjungan'}</Badge>
                     </TableCell>
                     <TableCell>{event.link_key ? links.get(event.link_key)?.label ?? event.link_key : '–'}</TableCell>
                     <TableCell>{deviceLabels[event.device ?? 'unknown'] ?? event.device}</TableCell>
-                    <TableCell className="pr-6">{event.referrer ?? 'Direct / app'}</TableCell>
+                    <TableCell className="pr-6">{event.referrer ?? 'Langsung / aplikasi'}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -89,14 +89,14 @@ export default function RecentActivity({ range, links }: { range: number; links:
           </div>
         )}
         {events.length === 0 && status !== 'error' && (
-          <p className="px-6 py-10 text-center text-sm text-muted-foreground">{status === 'loading' ? 'Loading…' : 'No activity in this period.'}</p>
+          <p className="px-6 py-10 text-center text-sm text-muted-foreground">{status === 'loading' ? 'Memuat…' : 'Belum ada aktivitas di periode ini.'}</p>
         )}
         <Pagination
           page={page}
           pageSize={PAGE_SIZE}
           total={total}
           disabled={status === 'loading'}
-          label="Recent activity pages"
+          label="Halaman aktivitas terbaru"
           onPageChange={(next) => {
             setStatus('loading');
             setPage(next);

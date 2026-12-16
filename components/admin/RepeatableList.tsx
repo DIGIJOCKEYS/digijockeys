@@ -33,13 +33,13 @@ export default function RepeatableList<Item>({ items, onChange, empty, addLabel,
             <div className="flex items-center justify-between">
               <span className="font-mono text-sm text-muted-foreground">{String(number).padStart(2, '0')}</span>
               <div className="flex gap-1">
-                <Button type="button" variant="ghost" size="icon" title="Move up" aria-label={`Move item ${number} up`} disabled={index === 0} onClick={() => move(index, index - 1)}>
+                <Button type="button" variant="ghost" size="icon" title="Naikkan" aria-label={`Pindahkan poin ${number} ke atas`} disabled={index === 0} onClick={() => move(index, index - 1)}>
                   <ArrowUp className="size-4" />
                 </Button>
-                <Button type="button" variant="ghost" size="icon" title="Move down" aria-label={`Move item ${number} down`} disabled={index === items.length - 1} onClick={() => move(index, index + 1)}>
+                <Button type="button" variant="ghost" size="icon" title="Turunkan" aria-label={`Pindahkan poin ${number} ke bawah`} disabled={index === items.length - 1} onClick={() => move(index, index + 1)}>
                   <ArrowDown className="size-4" />
                 </Button>
-                <Button type="button" variant="ghost" size="icon" title="Delete" aria-label={`Delete item ${number}`} className="text-destructive hover:text-destructive" onClick={() => onChange(items.filter((_, position) => position !== index))}>
+                <Button type="button" variant="ghost" size="icon" title="Hapus" aria-label={`Hapus poin ${number}`} className="text-destructive hover:text-destructive" onClick={() => onChange(items.filter((_, position) => position !== index))}>
                   <Trash2 className="size-4" />
                 </Button>
               </div>

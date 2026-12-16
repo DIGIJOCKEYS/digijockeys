@@ -16,6 +16,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { createClient } from '@/lib/supabase/client';
+import { statusLabels } from '@/components/admin/status';
 import { notify } from '@/components/shared/ActionToast';
 import { compressImage } from '@/lib/images/compressImage';
 
@@ -149,14 +150,14 @@ export default function ServicesPage() {
   const filteredServices = useMemo(() => {
     const keyword = search.toLowerCase().trim();
 
-    return services.filter((service) => [service.name, service.category, service.description, service.status].join(' ').toLowerCase().includes(keyword));
+    return services.filter((service) => [service.name, service.category, service.description, statusLabels[service.status]].join(' ').toLowerCase().includes(keyword));
   }, [services, search]);
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Services"
-        description="Manage the services displayed on your DigiJockeys website."
+        title="Layanan"
+        description="Kelola layanan yang ditampilkan di situs DigiJockeys Anda."
         action={
           <Button
             onClick={() => {
@@ -165,7 +166,7 @@ export default function ServicesPage() {
             }}
           >
             <Plus className="size-4" />
-            Add Service
+            Tambah Layanan
           </Button>
         }
       />
@@ -175,13 +176,13 @@ export default function ServicesPage() {
         <CardHeader>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
-              <CardTitle>All Services</CardTitle>
-              <CardDescription>Manage and monitor your business services.</CardDescription>
+              <CardTitle>Semua Layanan</CardTitle>
+              <CardDescription>Kelola dan pantau layanan bisnis Anda.</CardDescription>
             </div>
 
             <div className="relative w-full sm:max-w-xs">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search services..." className="pl-9" />
+              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari layanan..." className="pl-9" />
             </div>
           </div>
         </CardHeader>
@@ -192,12 +193,12 @@ export default function ServicesPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Cover</TableHead>
-                    <TableHead>Service Name</TableHead>
-                    <TableHead>Category</TableHead>
+                    <TableHead>Sampul</TableHead>
+                    <TableHead>Nama Layanan</TableHead>
+                    <TableHead>Kategori</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Last Updated</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>Terakhir Diperbarui</TableHead>
+                    <TableHead className="text-right">Tindakan</TableHead>
                   </TableRow>
                 </TableHeader>
 
@@ -206,7 +207,7 @@ export default function ServicesPage() {
                     <TableRow key={service.id}>
                       <TableCell>
                         <div className="relative size-14 overflow-hidden rounded-lg border border-border bg-muted">
-                          {service.coverImage ? <Image src={service.coverImage} alt={`${service.name} cover`} fill sizes="56px" unoptimized className="object-cover" /> : <BriefcaseBusiness className="m-auto size-5 text-muted-foreground" />}
+                          {service.coverImage ? <Image src={service.coverImage} alt={`Sampul ${service.name}`} fill sizes="56px" unoptimized className="object-cover" /> : <BriefcaseBusiness className="m-auto size-5 text-muted-foreground" />}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -221,18 +222,18 @@ export default function ServicesPage() {
                       </TableCell>
 
                       <TableCell>
-                        <Badge variant={service.status === 'Active' ? 'default' : 'secondary'}>{service.status}</Badge>
+                        <Badge variant={service.status === 'Active' ? 'default' : 'secondary'}>{statusLabels[service.status]}</Badge>
                       </TableCell>
 
-                      <TableCell className="text-sm text-muted-foreground">{new Date(service.updated_at).toLocaleDateString()}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">{new Date(service.updated_at).toLocaleDateString('id-ID')}</TableCell>
 
                       <TableCell>
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" aria-label={`Edit ${service.name}`} onClick={() => handleEditClick(service)}>
+                          <Button variant="ghost" size="icon" aria-label={`Ubah ${service.name}`} onClick={() => handleEditClick(service)}>
                             <Pencil className="size-4" />
                           </Button>
 
-                          <Button variant="ghost" size="icon" aria-label={`Delete ${service.name}`} className="text-destructive hover:text-destructive" onClick={() => handleDeleteClick(service)}>
+                          <Button variant="ghost" size="icon" aria-label={`Hapus ${service.name}`} className="text-destructive hover:text-destructive" onClick={() => handleDeleteClick(service)}>
                             <Trash2 className="size-4" />
                           </Button>
                         </div>
@@ -243,12 +244,12 @@ export default function ServicesPage() {
               </Table>
             </div>
           ) : (
-            <EmptyState icon={<BriefcaseBusiness className="size-6" />} title="No services found" description={search ? 'Try another keyword to find a service.' : "You haven't added any services yet."} />
+            <EmptyState icon={<BriefcaseBusiness className="size-6" />} title="Layanan tidak ditemukan" description={search ? 'Coba kata kunci lain.' : 'Anda belum menambahkan layanan.'} />
           )}
 
           <div className="mt-4 border-t border-border pt-4">
             <p className="text-xs text-muted-foreground">
-              Showing {filteredServices.length} of {services.length} services
+              Menampilkan {filteredServices.length} dari {services.length} layanan
             </p>
           </div>
         </CardContent>
@@ -280,9 +281,9 @@ export default function ServicesPage() {
             setServiceToDelete(null);
           }
         }}
-        title="Delete Service?"
-        description={`Are you sure you want to delete "${serviceToDelete?.name ?? 'this service'}"? This action cannot be undone.`}
-        confirmText="Delete Service"
+        title="Hapus Layanan?"
+        description={`"${serviceToDelete?.name ?? 'Layanan ini'}" dihapus permanen.`}
+        confirmText="Hapus Layanan"
         onConfirm={handleDeleteService}
         loading={deleting}
       />

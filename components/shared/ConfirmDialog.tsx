@@ -14,7 +14,7 @@ interface ConfirmDialogProps {
   loading?: boolean;
 }
 
-export default function ConfirmDialog({ open, onOpenChange, title = 'Are you sure?', description = 'This action cannot be undone.', confirmText = 'Continue', cancelText = 'Cancel', onConfirm, loading = false }: ConfirmDialogProps) {
+export default function ConfirmDialog({ open, onOpenChange, title = 'Apakah Anda yakin?', description = 'Tindakan ini tidak dapat dibatalkan.', confirmText = 'Lanjutkan', cancelText = 'Batal', onConfirm, loading = false }: ConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>

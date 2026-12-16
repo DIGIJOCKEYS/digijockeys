@@ -20,6 +20,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { createClient } from '@/lib/supabase/client';
+import { statusLabels } from '@/components/admin/status';
 import { notify } from '@/components/shared/ActionToast';
 
 // ==========================================
@@ -40,7 +41,7 @@ interface CustomerProof extends ProofFormData {
 
 const initialProofs: CustomerProof[] = [];
 
-const statuses = ['All Status', 'Published', 'Draft'];
+const statuses = ['Semua Status', 'Published', 'Draft'];
 
 // ==========================================
 // HELPERS
@@ -56,8 +57,8 @@ export default function ProofsPage() {
   const [error, setError] = useState('');
 
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('All Categories');
-  const [status, setStatus] = useState('All Status');
+  const [category, setCategory] = useState('Semua Kategori');
+  const [status, setStatus] = useState('Semua Status');
 
   const [formOpen, setFormOpen] = useState(false);
   const [selectedProof, setSelectedProof] = useState<CustomerProof | null>(null);
@@ -71,7 +72,7 @@ export default function ProofsPage() {
     const db = createClient();
     const [{ data, error }, { data: serviceRows }] = await Promise.all([db.from('customer_proofs').select('*, services(id,name,category)').order('proof_date', { ascending: false }), db.from('services').select('id,name,category').eq('status', 'active').order('category')]);
     setServices((serviceRows ?? []) as ProofService[]);
-    if (error) setError(error.message); else { setProofs((data ?? []).map((p) => { const service = p.services as { id: string; name: string; category: string } | null; const image = p.image_path.startsWith('http') ? p.image_path : db.storage.from('site-media').getPublicUrl(p.image_path).data.publicUrl; return { id: p.id, customerName: '', projectName: p.description || 'Customer proof', category: service?.category ?? 'Uncategorized', serviceId: service?.id ?? '', description: p.description ?? '', image, proofDate: p.proof_date, status: p.status === 'published' ? 'Published' : 'Draft', createdAt: p.proof_date }; })); setError(''); }
+    if (error) setError(error.message); else { setProofs((data ?? []).map((p) => { const service = p.services as { id: string; name: string; category: string } | null; const image = p.image_path.startsWith('http') ? p.image_path : db.storage.from('site-media').getPublicUrl(p.image_path).data.publicUrl; return { id: p.id, customerName: '', projectName: p.description || 'Bukti pelanggan', category: service?.category ?? 'Tanpa kategori', serviceId: service?.id ?? '', description: p.description ?? '', image, proofDate: p.proof_date, status: p.status === 'published' ? 'Published' : 'Draft', createdAt: p.proof_date }; })); setError(''); }
   };
   useEffect(() => { const timer = window.setTimeout(() => { void loadProofs(); }, 0); return () => window.clearTimeout(timer); }, []);
 
@@ -162,9 +163,9 @@ export default function ProofsPage() {
     return proofs.filter((proof) => {
       const matchesSearch = [proof.customerName, proof.projectName, proof.description, proof.category].join(' ').toLowerCase().includes(keyword);
 
-      const matchesCategory = category === 'All Categories' || proof.category === category;
+      const matchesCategory = category === 'Semua Kategori' || proof.category === category;
 
-      const matchesStatus = status === 'All Status' || proof.status === status;
+      const matchesStatus = status === 'Semua Status' || proof.status === status;
 
       return matchesSearch && matchesCategory && matchesStatus;
     });
@@ -182,12 +183,12 @@ export default function ProofsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Customer Proofs"
-        description="Upload and manage customer transaction and project evidence."
+        title="Bukti Pelanggan"
+        description="Unggah dan kelola bukti transaksi serta proyek pelanggan."
         action={
           <Button onClick={handleAddClick}>
             <Plus className="size-4" />
-            Upload Proof
+            Unggah Bukti
           </Button>
         }
       />
@@ -195,21 +196,21 @@ export default function ProofsPage() {
 
       <Link href="/admin/testimonials" className="inline-flex h-9 w-fit items-center gap-2 rounded-md px-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground">
           <ArrowLeft className="size-4" />
-          Back to Testimonials
+          Kembali ke Testimoni
       </Link>
 
       {/* PROOFS LIST */}
       <Card>
         <CardHeader>
-          <CardTitle>All Customer Proofs</CardTitle>
-          <CardDescription>Manage uploaded screenshots and customer evidence.</CardDescription>
+          <CardTitle>Semua Bukti Pelanggan</CardTitle>
+          <CardDescription>Kelola tangkapan layar dan bukti pelanggan yang diunggah.</CardDescription>
 
           {/* SEARCH AND FILTER */}
           <div className="flex flex-col gap-3 pt-3 lg:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 
-              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search customer or project..." className="pl-9" />
+              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari pelanggan atau proyek..." className="pl-9" />
             </div>
 
             <select
@@ -217,7 +218,7 @@ export default function ProofsPage() {
               onChange={(event) => setCategory(event.target.value)}
               className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 sm:w-52"
             >
-              {['All Categories', ...new Set(services.map((item) => item.category))].map((item) => (
+              {['Semua Kategori', ...new Set(services.map((item) => item.category))].map((item) => (
                 <option key={item} value={item}>
                   {item}
                 </option>
@@ -231,7 +232,7 @@ export default function ProofsPage() {
             >
               {statuses.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {statusLabels[item] ?? item}
                 </option>
               ))}
             </select>
@@ -242,27 +243,27 @@ export default function ProofsPage() {
           {filteredProofs.length > 0 ? (
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader><TableRow><TableHead>Image</TableHead><TableHead>Proof</TableHead><TableHead>Category</TableHead><TableHead>Date</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
+                <TableHeader><TableRow><TableHead>Gambar</TableHead><TableHead>Bukti</TableHead><TableHead>Kategori</TableHead><TableHead>Tanggal</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Tindakan</TableHead></TableRow></TableHeader>
                 <TableBody>{filteredProofs.map((proof) => <TableRow key={proof.id}>
-                  <TableCell><button type="button" onClick={() => setPreviewProof(proof)} aria-label={`Preview ${proof.projectName}`} className="size-14 overflow-hidden rounded-md border bg-muted"><Image src={proof.image} alt={proof.projectName} width={56} height={56} unoptimized className="size-full object-cover" /></button></TableCell>
+                  <TableCell><button type="button" onClick={() => setPreviewProof(proof)} aria-label={`Lihat ${proof.projectName}`} className="size-14 overflow-hidden rounded-md border bg-muted"><Image src={proof.image} alt={proof.projectName} width={56} height={56} unoptimized className="size-full object-cover" /></button></TableCell>
                   <TableCell><p className="max-w-64 truncate font-medium">{proof.projectName}</p><p className="max-w-64 truncate text-xs text-muted-foreground">{proof.description}</p></TableCell>
                   <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{proof.category}</TableCell>
                   <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{proof.createdAt}</TableCell>
-                  <TableCell><Badge variant={proof.status === 'Published' ? 'default' : 'secondary'}>{proof.status}</Badge></TableCell>
-                  <TableCell><div className="flex justify-end gap-1"><Button variant="ghost" size="icon" onClick={() => setPreviewProof(proof)} aria-label="Preview proof"><Eye className="size-4" /></Button><Button variant="ghost" size="icon" onClick={() => handleEditClick(proof)} aria-label="Edit proof"><Pencil className="size-4" /></Button><Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDeleteClick(proof)} aria-label="Delete proof"><Trash2 className="size-4" /></Button></div></TableCell>
+                  <TableCell><Badge variant={proof.status === 'Published' ? 'default' : 'secondary'}>{statusLabels[proof.status]}</Badge></TableCell>
+                  <TableCell><div className="flex justify-end gap-1"><Button variant="ghost" size="icon" onClick={() => setPreviewProof(proof)} aria-label="Lihat bukti"><Eye className="size-4" /></Button><Button variant="ghost" size="icon" onClick={() => handleEditClick(proof)} aria-label="Ubah bukti"><Pencil className="size-4" /></Button><Button variant="ghost" size="icon" className="text-destructive" onClick={() => handleDeleteClick(proof)} aria-label="Hapus bukti"><Trash2 className="size-4" /></Button></div></TableCell>
                 </TableRow>)}</TableBody>
               </Table>
             </div>
           ) : (
             <EmptyState
               icon={<Images className="size-6" />}
-              title="No customer proofs found"
-              description={search || category !== 'All Categories' || status !== 'All Status' ? 'Try adjusting your search or filters.' : 'Upload your first customer proof to get started.'}
+              title="Bukti pelanggan tidak ditemukan"
+              description={search || category !== 'Semua Kategori' || status !== 'Semua Status' ? 'Coba ubah pencarian atau filter Anda.' : 'Unggah bukti pelanggan pertama Anda.'}
               action={
-                !search && category === 'All Categories' && status === 'All Status' ? (
+                !search && category === 'Semua Kategori' && status === 'Semua Status' ? (
                   <Button onClick={handleAddClick}>
                     <Plus className="size-4" />
-                    Upload First Proof
+                    Unggah Bukti Pertama
                   </Button>
                 ) : undefined
               }
@@ -271,7 +272,7 @@ export default function ProofsPage() {
 
           <div className="mt-4 border-t border-border pt-4">
             <p className="text-xs text-muted-foreground">
-              Showing {filteredProofs.length} of {proofs.length} proofs
+              Menampilkan {filteredProofs.length} dari {proofs.length} bukti
             </p>
           </div>
         </CardContent>
@@ -301,7 +302,7 @@ export default function ProofsPage() {
       >
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>{previewProof?.projectName ?? 'Proof Preview'}</DialogTitle>
+            <DialogTitle>{previewProof?.projectName ?? 'Pratinjau Bukti'}</DialogTitle>
 
             <DialogDescription>
               {previewProof?.customerName} · {previewProof?.category}
@@ -317,7 +318,7 @@ export default function ProofsPage() {
               {previewProof.description && <p className="text-sm text-muted-foreground">{previewProof.description}</p>}
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Badge variant={previewProof.status === 'Published' ? 'default' : 'secondary'}>{previewProof.status}</Badge>
+                <Badge variant={previewProof.status === 'Published' ? 'default' : 'secondary'}>{statusLabels[previewProof.status]}</Badge>
 
                 <span className="text-xs text-muted-foreground">{previewProof.createdAt}</span>
               </div>
@@ -336,10 +337,10 @@ export default function ProofsPage() {
             setProofToDelete(null);
           }
         }}
-        title="Delete Customer Proof?"
-        description={`Are you sure you want to delete "${proofToDelete?.projectName ?? 'this proof'}"? This action cannot be undone.`}
-        confirmText="Delete Proof"
-        cancelText="Cancel"
+        title="Hapus Bukti Pelanggan?"
+        description={`"${proofToDelete?.projectName ?? 'Bukti ini'}" dihapus permanen.`}
+        confirmText="Hapus Bukti"
+        cancelText="Batal"
         onConfirm={handleDeleteProof}
         loading={deleting}
       />

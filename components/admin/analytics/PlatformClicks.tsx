@@ -31,18 +31,18 @@ export default function PlatformClicks({ rows, links, days, daily, devices, tota
   const perDay = (key: string) => days.map((day) => daily.filter((d) => d.day === day && (key === ALL || d.key === key)).reduce((sum, d) => sum + d.clicks, 0));
   const byDevice = (key: string, device: string) => devices.find((d) => d.key === key && d.device === device)?.clicks ?? 0;
 
-  const pickedLabel = picked === ALL ? 'All platforms' : nameOf(picked);
+  const pickedLabel = picked === ALL ? 'Semua platform' : nameOf(picked);
   const chartData = perDay(picked).map((clicks, index) => ({ day: days[index], clicks }));
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Clicks per platform</CardTitle>
-        <CardDescription>How often each link was clicked in this period. Pick a platform to see its clicks per day.</CardDescription>
+        <CardTitle>Klik per platform</CardTitle>
+        <CardDescription>Berapa kali tiap link diklik di periode ini. Pilih platform untuk melihat kliknya per hari.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Platform shown in the chart">
-          {[{ key: ALL, label: 'All platforms' }, ...rows.map((row) => ({ key: row.key, label: nameOf(row.key) }))].map((option) => (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Platform yang tampil di grafik">
+          {[{ key: ALL, label: 'Semua platform' }, ...rows.map((row) => ({ key: row.key, label: nameOf(row.key) }))].map((option) => (
             <button
               key={option.key}
               type="button"
@@ -58,22 +58,22 @@ export default function PlatformClicks({ rows, links, days, daily, devices, tota
           ))}
         </div>
 
-        <TrendChart data={chartData} series={[{ key: 'clicks', label: `${pickedLabel} clicks`, color: SERIES.clicks.color }]} height={220} label={`${pickedLabel}: clicks per day`} />
+        <TrendChart data={chartData} series={[{ key: 'clicks', label: `Klik ${pickedLabel}`, color: SERIES.clicks.color }]} height={220} label={`${pickedLabel}: klik per hari`} />
 
         <div className="overflow-x-auto rounded-lg border border-border">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Platform</TableHead>
-                <TableHead className="text-right">Clicks</TableHead>
-                <TableHead className="text-right">Share</TableHead>
-                <TableHead className="text-right">Previous period</TableHead>
-                <TableHead>Change</TableHead>
-                <TableHead className="text-right">Per 100 visits</TableHead>
-                <TableHead className="text-right">Mobile</TableHead>
+                <TableHead className="text-right">Klik</TableHead>
+                <TableHead className="text-right">Porsi</TableHead>
+                <TableHead className="text-right">Periode sebelumnya</TableHead>
+                <TableHead>Perubahan</TableHead>
+                <TableHead className="text-right">Per 100 kunjungan</TableHead>
+                <TableHead className="text-right">HP</TableHead>
                 <TableHead className="text-right">Tablet</TableHead>
-                <TableHead className="text-right">Desktop</TableHead>
-                <TableHead>Per day</TableHead>
+                <TableHead className="text-right">Laptop / PC</TableHead>
+                <TableHead>Per hari</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -82,11 +82,11 @@ export default function PlatformClicks({ rows, links, days, daily, devices, tota
                 return (
                   <TableRow key={row.key} data-state={picked === row.key ? 'selected' : undefined}>
                     <TableCell>
-                      <button type="button" onClick={() => setPicked(row.key)} className="flex items-center gap-2 font-medium hover:underline" title="Show in the chart">
+                      <button type="button" onClick={() => setPicked(row.key)} className="flex items-center gap-2 font-medium hover:underline" title="Tampilkan di grafik">
                         <LinkIcon icon={link?.icon ?? 'link'} className="size-5" />
                         {nameOf(row.key)}
-                        {!link && <Badge variant="secondary">Deleted</Badge>}
-                        {link && !link.is_active && <Badge variant="secondary">Hidden</Badge>}
+                        {!link && <Badge variant="secondary">Dihapus</Badge>}
+                        {link && !link.is_active && <Badge variant="secondary">Disembunyikan</Badge>}
                       </button>
                     </TableCell>
                     <TableCell className="text-right text-base font-semibold tabular-nums">{formatNumber(row.clicks)}</TableCell>
@@ -98,7 +98,7 @@ export default function PlatformClicks({ rows, links, days, daily, devices, tota
                     <TableCell className="text-right tabular-nums">{formatNumber(byDevice(row.key, 'tablet'))}</TableCell>
                     <TableCell className="text-right tabular-nums">{formatNumber(byDevice(row.key, 'desktop'))}</TableCell>
                     <TableCell>
-                      <Sparkline values={perDay(row.key)} label={`${nameOf(row.key)}: clicks per day`} />
+                      <Sparkline values={perDay(row.key)} label={`${nameOf(row.key)}: klik per hari`} />
                     </TableCell>
                   </TableRow>
                 );
@@ -116,7 +116,7 @@ export default function PlatformClicks({ rows, links, days, daily, devices, tota
                   </TableCell>
                 ))}
                 <TableCell>
-                  <Sparkline values={perDay(ALL)} label="All platforms: clicks per day" />
+                  <Sparkline values={perDay(ALL)} label="Semua platform: klik per hari" />
                 </TableCell>
               </TableRow>
             </TableBody>

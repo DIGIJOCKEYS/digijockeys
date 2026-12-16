@@ -107,21 +107,21 @@ export default function LinkManager() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Manage Links"
-        description="The links on your public /links page. Changes appear there within a few seconds."
+        title="Kelola Link"
+        description="Link di halaman publik /links. Perubahan tampil di sana dalam beberapa detik."
         action={
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" render={<a href="/links" target="_blank" rel="noopener noreferrer" />}>
               <ExternalLink className="size-4" />
-              View page
+              Lihat halaman
             </Button>
             <Button variant="outline" render={<Link href="/admin/links" />}>
               <BarChart3 className="size-4" />
-              Analytics
+              Analitik
             </Button>
             <Button onClick={() => openForm(null)} disabled={status !== 'ready'}>
               <Plus className="size-4" />
-              Add link
+              Tambah link
             </Button>
           </div>
         }
@@ -130,16 +130,16 @@ export default function LinkManager() {
       {status === 'missing' && (
         <Card className="border-amber-500/50">
           <CardHeader>
-            <CardTitle>Links table not set up yet</CardTitle>
-            <CardDescription>Run supabase/link-hub.sql once in the Supabase SQL Editor, then refresh this page.</CardDescription>
+            <CardTitle>Tabel link belum dibuat</CardTitle>
+            <CardDescription>Jalankan supabase/link-hub.sql sekali di Supabase SQL Editor, lalu muat ulang halaman ini.</CardDescription>
           </CardHeader>
         </Card>
       )}
       {status === 'error' && (
         <Card className="border-destructive/50">
           <CardHeader>
-            <CardTitle>Could not load links</CardTitle>
-            <CardDescription>Check your connection and admin access, then refresh.</CardDescription>
+            <CardTitle>Link gagal dimuat</CardTitle>
+            <CardDescription>Periksa koneksi dan akses admin, lalu muat ulang.</CardDescription>
           </CardHeader>
         </Card>
       )}
@@ -148,7 +148,7 @@ export default function LinkManager() {
         <Card>
           <CardContent className="p-0">
             {links.length === 0 ? (
-              <p className="px-6 py-12 text-center text-sm text-muted-foreground">No links yet. The page shows the built-in list until you add one.</p>
+              <p className="px-6 py-12 text-center text-sm text-muted-foreground">Belum ada link. Halaman memakai daftar bawaan sampai Anda menambahkan link.</p>
             ) : (
               <ul className="divide-y divide-border">
                 {links.slice(pageStart, pageStart + PAGE_SIZE).map((link, offset) => {
@@ -162,7 +162,7 @@ export default function LinkManager() {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-semibold">{link.label}</span>
-                          {!link.is_active && <Badge variant="secondary">Hidden</Badge>}
+                          {!link.is_active && <Badge variant="secondary">Disembunyikan</Badge>}
                         </div>
                         <a href={link.url} target="_blank" rel="noopener noreferrer" className="block truncate text-sm text-muted-foreground hover:text-foreground hover:underline">
                           {link.url}
@@ -170,19 +170,19 @@ export default function LinkManager() {
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
-                      <Button variant="ghost" size="icon" aria-label={`Move ${link.label} up`} title="Move up" disabled={index === 0} onClick={() => move(index, -1)}>
+                      <Button variant="ghost" size="icon" aria-label={`Pindahkan ${link.label} ke atas`} title="Naikkan" disabled={index === 0} onClick={() => move(index, -1)}>
                         <ArrowUp className="size-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" aria-label={`Move ${link.label} down`} title="Move down" disabled={index === links.length - 1} onClick={() => move(index, 1)}>
+                      <Button variant="ghost" size="icon" aria-label={`Pindahkan ${link.label} ke bawah`} title="Turunkan" disabled={index === links.length - 1} onClick={() => move(index, 1)}>
                         <ArrowDown className="size-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" aria-label={link.is_active ? `Hide ${link.label}` : `Show ${link.label}`} title={link.is_active ? 'Hide' : 'Show'} onClick={() => toggle(link)}>
+                      <Button variant="ghost" size="icon" aria-label={link.is_active ? `Sembunyikan ${link.label}` : `Tampilkan ${link.label}`} title={link.is_active ? 'Sembunyikan' : 'Tampilkan'} onClick={() => toggle(link)}>
                         {link.is_active ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
                       </Button>
-                      <Button variant="ghost" size="icon" aria-label={`Edit ${link.label}`} title="Edit" onClick={() => openForm(link)}>
+                      <Button variant="ghost" size="icon" aria-label={`Ubah ${link.label}`} title="Ubah" onClick={() => openForm(link)}>
                         <Pencil className="size-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" aria-label={`Delete ${link.label}`} title="Delete" className="text-destructive hover:text-destructive" onClick={() => setDeleting(link)}>
+                      <Button variant="ghost" size="icon" aria-label={`Hapus ${link.label}`} title="Hapus" className="text-destructive hover:text-destructive" onClick={() => setDeleting(link)}>
                         <Trash2 className="size-4" />
                       </Button>
                     </div>
@@ -191,7 +191,7 @@ export default function LinkManager() {
                 })}
               </ul>
             )}
-            <Pagination page={page} pageSize={PAGE_SIZE} total={links.length} onPageChange={setPage} label="Link pages" />
+            <Pagination page={page} pageSize={PAGE_SIZE} total={links.length} onPageChange={setPage} label="Halaman link" />
           </CardContent>
         </Card>
       )}
@@ -211,9 +211,9 @@ export default function LinkManager() {
       <ConfirmDialog
         open={Boolean(deleting)}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title="Delete this link?"
-        description={deleting ? `"${deleting.label}" is removed from the /links page. Its past clicks stay in the analytics.` : ''}
-        confirmText="Delete"
+        title="Hapus link ini?"
+        description={deleting ? `"${deleting.label}" dihapus dari halaman /links. Klik lamanya tetap ada di analitik.` : ''}
+        confirmText="Hapus"
         onConfirm={remove}
         loading={busy}
       />

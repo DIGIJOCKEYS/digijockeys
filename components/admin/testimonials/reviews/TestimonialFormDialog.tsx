@@ -80,22 +80,22 @@ export default function TestimonialFormDialog({ open, onOpenChange, onSubmit, in
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Moderate Testimonial</DialogTitle>
+          <DialogTitle>Tinjau Testimoni</DialogTitle>
 
-          <DialogDescription>Review the customer submission and change its publication status.</DialogDescription>
+          <DialogDescription>Baca ulasan pelanggan, lalu atur status publikasinya.</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* CUSTOMER NAME */}
           <div className="space-y-2">
-            <Label htmlFor="testimonial-name">Customer Name</Label>
+            <Label htmlFor="testimonial-name">Nama Pelanggan</Label>
 
             <Input id="testimonial-name" value={form.name} readOnly />
           </div>
 
           {/* SERVICE */}
           <div className="space-y-2">
-            <Label htmlFor="testimonial-service">Service Category</Label>
+            <Label htmlFor="testimonial-service">Kategori Layanan</Label>
 
             <select
               id="testimonial-service"
@@ -114,7 +114,7 @@ export default function TestimonialFormDialog({ open, onOpenChange, onSubmit, in
 
           {/* RATING */}
           <div className="space-y-2">
-            <Label htmlFor="testimonial-rating">Rating</Label>
+            <Label htmlFor="testimonial-rating">Penilaian</Label>
 
             <div className="flex items-center gap-3">
               <Input id="testimonial-rating" type="number" min={1} max={5} value={form.rating} readOnly className="w-24" required />
@@ -126,19 +126,19 @@ export default function TestimonialFormDialog({ open, onOpenChange, onSubmit, in
               </div>
             </div>
 
-            <p className="text-xs text-muted-foreground">Select a rating between 1 and 5 stars.</p>
+            <p className="text-xs text-muted-foreground">Pilih nilai antara 1 hingga 5 bintang.</p>
           </div>
 
           {/* MESSAGE */}
           <div className="space-y-2">
-            <Label htmlFor="testimonial-message">Testimonial Message</Label>
+            <Label htmlFor="testimonial-message">Pesan Testimoni</Label>
 
             <Textarea id="testimonial-message" value={form.message} rows={4} readOnly />
           </div>
 
           {/* STATUS */}
           <div className="space-y-2">
-            <Label htmlFor="testimonial-status">Publication Status</Label>
+            <Label htmlFor="testimonial-status">Status Publikasi</Label>
 
             <select
               id="testimonial-status"
@@ -147,21 +147,21 @@ export default function TestimonialFormDialog({ open, onOpenChange, onSubmit, in
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
             >
               <option value="Draft" disabled={initialData?.status === 'Published'}>
-                Draft
+                Draf
               </option>
-              <option value="Published">Published</option>
+              <option value="Published">Dipublikasikan</option>
             </select>
           </div>
 
           {/* ACTIONS */}
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>
-              Cancel
+              Batal
             </Button>
 
             <Button type="submit" disabled={saving}>
               {saving ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
-              {saving ? 'Menyimpan…' : 'Save Status'}
+              {saving ? 'Menyimpan…' : 'Simpan Status'}
             </Button>
           </DialogFooter>
         </form>

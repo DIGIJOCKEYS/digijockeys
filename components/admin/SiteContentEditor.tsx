@@ -89,7 +89,7 @@ export default function SiteContentEditor<Value, Page extends EditablePage<Value
         action={
           <Button variant="outline" render={<a href={page.href} target="_blank" rel="noopener noreferrer" />}>
             <ExternalLink className="size-4" />
-            View page
+            Lihat halaman
           </Button>
         }
       />
@@ -97,23 +97,23 @@ export default function SiteContentEditor<Value, Page extends EditablePage<Value
       {status === 'missing' && (
         <Card className="border-amber-500/50">
           <CardHeader>
-            <CardTitle>Pages table not set up yet</CardTitle>
-            <CardDescription>Run supabase/site-content.sql once in the Supabase SQL Editor, then refresh this page.</CardDescription>
+            <CardTitle>Tabel halaman belum disiapkan</CardTitle>
+            <CardDescription>Jalankan supabase/site-content.sql sekali di Supabase SQL Editor, lalu muat ulang halaman ini.</CardDescription>
           </CardHeader>
         </Card>
       )}
       {status === 'error' && (
         <Card className="border-destructive/50">
           <CardHeader>
-            <CardTitle>Could not load the pages</CardTitle>
-            <CardDescription>Check your connection and admin access, then refresh.</CardDescription>
+            <CardTitle>Halaman gagal dimuat</CardTitle>
+            <CardDescription>Periksa koneksi dan akses admin, lalu muat ulang.</CardDescription>
           </CardHeader>
         </Card>
       )}
 
       {status === 'ready' && (
         <>
-          <div role="group" aria-label="Choose a page" className="flex flex-wrap gap-2">
+          <div role="group" aria-label="Pilih halaman" className="flex flex-wrap gap-2">
             {pages.map((item) => (
               <Button key={item.key} variant={item.key === activeKey ? 'default' : 'outline'} aria-pressed={item.key === activeKey} disabled={saving} onClick={() => setActiveKey(item.key)}>
                 {item.label}
@@ -129,10 +129,10 @@ export default function SiteContentEditor<Value, Page extends EditablePage<Value
               <form onSubmit={save} className="space-y-4">
                 <Fragment key={activeKey}>{children(page, content[activeKey], change)}</Fragment>
                 <div className="flex items-center justify-end gap-3">
-                  {dirty[activeKey] && <p className="text-sm text-muted-foreground">Not saved yet</p>}
+                  {dirty[activeKey] && <p className="text-sm text-muted-foreground">Belum disimpan</p>}
                   <Button type="submit" disabled={saving || isEmpty(content[activeKey])}>
                     {saving ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
-                    Save page
+                    Simpan halaman
                   </Button>
                 </div>
               </form>

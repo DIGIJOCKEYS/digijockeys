@@ -15,7 +15,7 @@ export default function TestimonialsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Testimonials" description="Manage customer reviews, ratings, and project proofs." />
+      <PageHeader title="Testimoni" description="Kelola ulasan, rating, dan bukti pengerjaan." />
 
       <section className="grid gap-5 md:grid-cols-2">
         {/* CUSTOMER REVIEWS */}
@@ -25,23 +25,23 @@ export default function TestimonialsPage() {
               <MessageSquareQuote className="size-6" />
             </div>
 
-            <CardTitle>Customer Reviews</CardTitle>
+            <CardTitle>Ulasan Pelanggan</CardTitle>
 
-            <CardDescription>Manage customer feedback, ratings, and written testimonials displayed on your website.</CardDescription>
+            <CardDescription>Kelola masukan, penilaian, dan testimoni tertulis yang ditampilkan di situs.</CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-4">
             <div className="flex flex-wrap gap-2">
               <div className="flex items-center gap-1 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
                 <Star className="size-3.5 fill-amber-400 text-amber-400" />
-                Customer Rating
+                Rating Pelanggan
               </div>
 
-              <div className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">Written Reviews</div>
+              <div className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">Ulasan Tertulis</div>
             </div>
 
             <Button className="w-full" onClick={() => router.push('/admin/testimonials/reviews')}>
-              Manage Reviews
+              Kelola Ulasan
               <ArrowRight className="ml-2 size-4" />
             </Button>
           </CardContent>
@@ -54,20 +54,20 @@ export default function TestimonialsPage() {
               <Images className="size-6" />
             </div>
 
-            <CardTitle>Customer Proofs</CardTitle>
+            <CardTitle>Bukti Pelanggan</CardTitle>
 
-            <CardDescription>Upload and manage customer chat screenshots, payment confirmations, and completed project evidence.</CardDescription>
+            <CardDescription>Unggah dan kelola tangkapan layar percakapan, konfirmasi pembayaran, dan bukti proyek selesai.</CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-4">
             <div className="flex flex-wrap gap-2">
-              <div className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">Chat Screenshots</div>
+              <div className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">Tangkapan Layar Percakapan</div>
 
-              <div className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">Payment Proofs</div>
+              <div className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">Bukti Pembayaran</div>
             </div>
 
             <Button className="w-full" onClick={() => router.push('/admin/testimonials/proofs')}>
-              Manage Proofs
+              Kelola Bukti
               <ArrowRight className="ml-2 size-4" />
             </Button>
           </CardContent>
@@ -80,9 +80,9 @@ export default function TestimonialsPage() {
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
 
           <div className="space-y-1">
-            <p className="text-sm font-medium">Build Customer Trust</p>
+            <p className="text-sm font-medium">Bangun Kepercayaan Pelanggan</p>
 
-            <p className="text-sm text-muted-foreground">Customer Reviews display feedback and ratings, while Customer Proofs showcase real project interactions and transaction evidence. Both can be managed independently.</p>
+            <p className="text-sm text-muted-foreground">Ulasan Pelanggan menampilkan masukan dan penilaian, sedangkan Bukti Pelanggan menunjukkan interaksi proyek dan transaksi nyata. Keduanya dapat dikelola secara terpisah.</p>
           </div>
         </CardContent>
       </Card>

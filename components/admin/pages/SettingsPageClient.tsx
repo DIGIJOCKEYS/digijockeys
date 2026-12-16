@@ -139,18 +139,18 @@ export default function SettingsPage() {
     <div className="space-y-6">
       {/* PAGE HEADER */}
       <PageHeader
-        title="Settings"
-        description="Manage your website configuration and business information."
+        title="Pengaturan"
+        description="Kelola konfigurasi situs dan informasi bisnis Anda."
         action={
           <div className="flex items-center gap-2">
             <Button variant="outline" onClick={handleReset}>
               <RotateCcw className="size-4" />
-              Reset
+              Atur Ulang
             </Button>
 
             <Button onClick={handleSave} disabled={saving}>
               {saving ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
-              {saving ? 'Menyimpan…' : 'Save Changes'}
+              {saving ? 'Menyimpan…' : 'Simpan Perubahan'}
             </Button>
           </div>
         }
@@ -160,7 +160,7 @@ export default function SettingsPage() {
       {saved && (
         <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-600 dark:text-emerald-400">
           <CheckCircle2 className="size-4" />
-          Settings saved to the website configuration.
+          Pengaturan berhasil disimpan.
         </div>
       )}
 
@@ -176,8 +176,8 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <CardTitle>General Information</CardTitle>
-              <CardDescription>Manage your business identity and website information.</CardDescription>
+              <CardTitle>Informasi Umum</CardTitle>
+              <CardDescription>Kelola identitas bisnis dan informasi situs Anda.</CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -186,24 +186,24 @@ export default function SettingsPage() {
           <div className="grid gap-5 md:grid-cols-2">
             {/* BUSINESS NAME */}
             <div className="space-y-2">
-              <Label htmlFor="site-name">Business Name</Label>
+              <Label htmlFor="site-name">Nama Bisnis</Label>
 
               <Input id="site-name" value={settings.siteName} onChange={(event) => updateSetting('siteName', event.target.value)} placeholder="DigiJockeys" />
             </div>
 
             {/* TAGLINE */}
             <div className="space-y-2">
-              <Label htmlFor="tagline">Tagline</Label>
+              <Label htmlFor="tagline">Slogan</Label>
 
-              <Input id="tagline" value={settings.tagline} onChange={(event) => updateSetting('tagline', event.target.value)} placeholder="Your business tagline" />
+              <Input id="tagline" value={settings.tagline} onChange={(event) => updateSetting('tagline', event.target.value)} placeholder="Slogan bisnis Anda" />
             </div>
           </div>
 
           {/* DESCRIPTION */}
           <div className="space-y-2">
-            <Label htmlFor="business-description">Business Description</Label>
+            <Label htmlFor="business-description">Deskripsi Bisnis</Label>
 
-            <Textarea id="business-description" value={settings.description} onChange={(event) => updateSetting('description', event.target.value)} rows={4} placeholder="Describe your business..." />
+            <Textarea id="business-description" value={settings.description} onChange={(event) => updateSetting('description', event.target.value)} rows={4} placeholder="Jelaskan bisnis Anda..." />
           </div>
 
           <Separator />
@@ -211,16 +211,16 @@ export default function SettingsPage() {
           <div className="grid gap-5 md:grid-cols-2">
             {/* LOGO */}
             <div className="space-y-2">
-              <Label htmlFor="logo-url">Logo URL</Label>
+              <Label htmlFor="logo-url">URL Logo</Label>
 
               <Input id="logo-url" value="/logo.png" readOnly />
 
-              <p className="text-xs text-muted-foreground">Public image URL for your business logo.</p>
+              <p className="text-xs text-muted-foreground">URL publik untuk logo bisnis Anda.</p>
             </div>
 
             {/* FAVICON */}
             <div className="space-y-2">
-              <Label htmlFor="favicon-url">Favicon URL</Label>
+              <Label htmlFor="favicon-url">URL Favicon</Label>
 
               <Input id="favicon-url" value="/logo.png" readOnly />
             </div>
@@ -232,7 +232,7 @@ export default function SettingsPage() {
               <div className="flex size-14 items-center justify-center overflow-hidden rounded-lg border border-border bg-background">
                 <Image
                   src={settings.logoUrl}
-                  alt="Business logo preview"
+                  alt="Pratinjau logo"
                   width={56}
                   height={56}
                   unoptimized
@@ -248,8 +248,8 @@ export default function SettingsPage() {
               </div>
 
               <div>
-                <p className="text-sm font-medium">Logo Preview</p>
-                <p className="text-xs text-muted-foreground">Your business logo.</p>
+                <p className="text-sm font-medium">Pratinjau Logo</p>
+                <p className="text-xs text-muted-foreground">Logo bisnis Anda.</p>
               </div>
             </div>
           )}
@@ -268,8 +268,8 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <CardTitle>Contact Information</CardTitle>
-              <CardDescription>Manage the contact details displayed on your website.</CardDescription>
+              <CardTitle>Informasi Kontak</CardTitle>
+              <CardDescription>Kelola informasi kontak yang ditampilkan di situs.</CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -278,7 +278,7 @@ export default function SettingsPage() {
           <div className="grid gap-5 md:grid-cols-2">
             {/* EMAIL */}
             <div className="space-y-2">
-              <Label htmlFor="contact-email">Email Address</Label>
+              <Label htmlFor="contact-email">Alamat Email</Label>
 
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -289,7 +289,7 @@ export default function SettingsPage() {
 
             {/* PHONE */}
             <div className="space-y-2">
-              <Label htmlFor="contact-phone">Phone Number</Label>
+              <Label htmlFor="contact-phone">Nomor Telepon</Label>
 
               <div className="relative">
                 <Phone className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -300,7 +300,7 @@ export default function SettingsPage() {
 
             {/* WHATSAPP */}
             <div className="space-y-2">
-              <Label htmlFor="contact-whatsapp">WhatsApp Number</Label>
+              <Label htmlFor="contact-whatsapp">Nomor WhatsApp</Label>
 
               <div className="relative">
                 <Phone className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -308,7 +308,7 @@ export default function SettingsPage() {
                 <Input id="contact-whatsapp" value={settings.whatsapp} onChange={(event) => updateSetting('whatsapp', event.target.value)} className="pl-9" placeholder="62812xxxxxxxx" />
               </div>
 
-              <p className="text-xs text-muted-foreground">Use international format without the + sign.</p>
+              <p className="text-xs text-muted-foreground">Gunakan format internasional tanpa tanda +.</p>
             </div>
 
           </div>
@@ -328,8 +328,8 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <CardTitle>Social Media</CardTitle>
-              <CardDescription>Connect your social media profiles.</CardDescription>
+              <CardTitle>Media Sosial</CardTitle>
+              <CardDescription>Hubungkan profil media sosial Anda.</CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -361,8 +361,8 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <CardTitle>SEO Settings</CardTitle>
-              <CardDescription>Optimize your website for search engines.</CardDescription>
+              <CardTitle>Pengaturan SEO</CardTitle>
+              <CardDescription>Optimalkan situs Anda untuk mesin pencari.</CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -371,44 +371,44 @@ export default function SettingsPage() {
           {/* META TITLE */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <Label htmlFor="meta-title">Meta Title</Label>
+              <Label htmlFor="meta-title">Judul Meta</Label>
 
               <span className="text-xs text-muted-foreground">{settings.metaTitle.length}/60</span>
             </div>
 
-            <Input id="meta-title" value={settings.metaTitle} onChange={(event) => updateSetting('metaTitle', event.target.value)} maxLength={60} placeholder="Your website title" />
+            <Input id="meta-title" value={settings.metaTitle} onChange={(event) => updateSetting('metaTitle', event.target.value)} maxLength={60} placeholder="Judul situs Anda" />
           </div>
 
           {/* META DESCRIPTION */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <Label htmlFor="meta-description">Meta Description</Label>
+              <Label htmlFor="meta-description">Deskripsi Meta</Label>
 
               <span className="text-xs text-muted-foreground">{settings.metaDescription.length}/160</span>
             </div>
 
-            <Textarea id="meta-description" value={settings.metaDescription} onChange={(event) => updateSetting('metaDescription', event.target.value)} maxLength={160} rows={3} placeholder="Describe your website for search engines..." />
+            <Textarea id="meta-description" value={settings.metaDescription} onChange={(event) => updateSetting('metaDescription', event.target.value)} maxLength={160} rows={3} placeholder="Jelaskan situs Anda untuk mesin pencari..." />
           </div>
 
           {/* KEYWORDS */}
           <div className="space-y-2">
-            <Label htmlFor="meta-keywords">Keywords</Label>
+            <Label htmlFor="meta-keywords">Kata Kunci</Label>
 
-            <Textarea id="meta-keywords" value={settings.keywords} onChange={(event) => updateSetting('keywords', event.target.value)} rows={2} placeholder="keyword one, keyword two, keyword three" />
+            <Textarea id="meta-keywords" value={settings.keywords} onChange={(event) => updateSetting('keywords', event.target.value)} rows={2} placeholder="kata kunci satu, kata kunci dua, kata kunci tiga" />
 
-            <p className="text-xs text-muted-foreground">Separate keywords with commas.</p>
+            <p className="text-xs text-muted-foreground">Pisahkan kata kunci dengan koma.</p>
           </div>
 
           {/* SEARCH PREVIEW */}
           <div className="space-y-2">
-            <Label>Search Engine Preview</Label>
+            <Label>Pratinjau Mesin Pencari</Label>
 
             <div className="rounded-lg border border-border bg-background p-4">
-              <p className="truncate text-lg font-medium text-blue-600 dark:text-blue-400">{settings.metaTitle || 'Website Title'}</p>
+              <p className="truncate text-lg font-medium text-blue-600 dark:text-blue-400">{settings.metaTitle || 'Judul Website'}</p>
 
               <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">www.digijockeys.com</p>
 
-              <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{settings.metaDescription || 'Your website description will appear here.'}</p>
+              <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{settings.metaDescription || 'Deskripsi website Anda tampil di sini.'}</p>
             </div>
           </div>
         </CardContent>
@@ -426,8 +426,8 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <CardTitle>Website Configuration</CardTitle>
-              <CardDescription>Manage your website availability and maintenance settings.</CardDescription>
+              <CardTitle>Konfigurasi Situs</CardTitle>
+              <CardDescription>Kelola ketersediaan situs dan pengaturan pemeliharaan.</CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -436,12 +436,12 @@ export default function SettingsPage() {
           {/* WEBSITE PUBLISHED */}
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-sm font-medium">Website Published</p>
+              <p className="text-sm font-medium">Situs Dipublikasikan</p>
 
-              <p className="text-xs text-muted-foreground">Control whether your website is publicly available.</p>
+              <p className="text-xs text-muted-foreground">Atur apakah situs Anda tersedia untuk publik.</p>
             </div>
 
-            <input type="checkbox" checked={settings.websitePublished} onChange={(event) => updateSetting('websitePublished', event.target.checked)} className="size-4 cursor-pointer accent-primary" aria-label="Website published" />
+            <input type="checkbox" checked={settings.websitePublished} onChange={(event) => updateSetting('websitePublished', event.target.checked)} className="size-4 cursor-pointer accent-primary" aria-label="Website dipublikasikan" />
           </div>
 
           <Separator />
@@ -450,21 +450,21 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <p className="text-sm font-medium">Maintenance Mode</p>
+                <p className="text-sm font-medium">Mode Pemeliharaan</p>
 
-                {settings.maintenanceMode && <Badge variant="destructive">Enabled</Badge>}
+                {settings.maintenanceMode && <Badge variant="destructive">Aktif</Badge>}
               </div>
 
-              <p className="text-xs text-muted-foreground">Temporarily display a maintenance page to visitors.</p>
+              <p className="text-xs text-muted-foreground">Tampilkan halaman pemeliharaan kepada pengunjung untuk sementara.</p>
             </div>
 
-            <input type="checkbox" checked={settings.maintenanceMode} onChange={(event) => updateSetting('maintenanceMode', event.target.checked)} className="size-4 cursor-pointer accent-primary" aria-label="Maintenance mode" />
+            <input type="checkbox" checked={settings.maintenanceMode} onChange={(event) => updateSetting('maintenanceMode', event.target.checked)} className="size-4 cursor-pointer accent-primary" aria-label="Mode pemeliharaan" />
           </div>
 
           {/* MAINTENANCE NOTICE */}
           {settings.maintenanceMode && (
             <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-700 dark:text-amber-400">
-              Maintenance mode is enabled in the saved website configuration.
+              Mode pemeliharaan sedang aktif di pengaturan yang tersimpan.
             </div>
           )}
         </CardContent>
@@ -475,17 +475,17 @@ export default function SettingsPage() {
       {/* ====================================== */}
 
       <div className="flex flex-col-reverse justify-between gap-3 border-t border-border pt-5 sm:flex-row sm:items-center">
-        <p className="text-xs text-muted-foreground">Website settings are saved to Supabase.</p>
+        <p className="text-xs text-muted-foreground">Pengaturan website disimpan di Supabase.</p>
 
         <div className="flex items-center justify-end gap-2">
           <Button variant="outline" onClick={handleReset}>
             <RotateCcw className="size-4" />
-            Reset
+            Atur Ulang
           </Button>
 
           <Button onClick={handleSave}>
             <Save className="size-4" />
-            Save Changes
+            Simpan Perubahan
           </Button>
         </div>
       </div>

@@ -109,12 +109,12 @@ export default function ProofFormDialog({ open, onOpenChange, onSubmit, initialD
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
     if (!allowedTypes.includes(file.type)) {
-      setImageError('Only JPG, PNG, and WEBP images are allowed.');
+      setImageError('Hanya gambar JPG, PNG, dan WEBP yang diperbolehkan.');
       return;
     }
 
     if (file.size > 20 * 1024 * 1024) {
-      setImageError('Original image size must not exceed 20MB.');
+      setImageError('Ukuran gambar asli maksimal 20 MB.');
       return;
     }
     setIsPreparing(true);
@@ -129,12 +129,12 @@ export default function ProofFormDialog({ open, onOpenChange, onSubmit, initialD
         setIsPreparing(false);
       };
       reader.onerror = () => {
-        setImageError('Failed to read the compressed image.');
+        setImageError('Gagal membaca gambar hasil kompresi.');
         setIsPreparing(false);
       };
       reader.readAsDataURL(compressed);
     } catch (cause) {
-      setImageError(cause instanceof Error ? cause.message : 'Failed to prepare image.');
+      setImageError(cause instanceof Error ? cause.message : 'Gambar gagal disiapkan.');
       setIsPreparing(false);
     }
   };
@@ -182,7 +182,7 @@ export default function ProofFormDialog({ open, onOpenChange, onSubmit, initialD
     event.preventDefault();
 
     if (!form.image) {
-      setImageError('Please upload a customer proof image.');
+      setImageError('Silakan unggah gambar bukti pelanggan.');
       return;
     }
 
@@ -205,33 +205,33 @@ export default function ProofFormDialog({ open, onOpenChange, onSubmit, initialD
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         {/* HEADER */}
         <DialogHeader>
-          <DialogTitle>{isEditing ? 'Edit Customer Proof' : 'Upload Customer Proof'}</DialogTitle>
+          <DialogTitle>{isEditing ? 'Ubah Bukti Pelanggan' : 'Unggah Bukti Pelanggan'}</DialogTitle>
 
-          <DialogDescription>{isEditing ? 'Update customer proof information and screenshot.' : 'Upload a screenshot of customer transactions, conversations, or completed projects.'}</DialogDescription>
+          <DialogDescription>{isEditing ? 'Perbarui informasi dan gambar bukti pelanggan.' : 'Unggah gambar transaksi, percakapan, atau proyek yang telah selesai.'}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="proof-service">Service Category</Label>
+            <Label htmlFor="proof-service">Kategori Layanan</Label>
             <select id="proof-service" value={form.serviceId} onChange={(event) => updateField('serviceId', event.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-              <option value="">No service assigned</option>
+              <option value="">Tanpa layanan</option>
               {services.map((service) => (
                 <option key={service.id} value={service.id}>
                   {service.category} — {service.name}
                 </option>
               ))}
             </select>
-            {services.length === 0 && <p className="text-xs text-destructive">Create an active service before uploading a proof.</p>}
+            {services.length === 0 && <p className="text-xs text-destructive">Buat layanan aktif dulu sebelum mengunggah bukti.</p>}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="proof-date">Proof Date</Label>
+            <Label htmlFor="proof-date">Tanggal Bukti</Label>
             <Input id="proof-date" type="date" value={form.proofDate} onChange={(event) => updateField('proofDate', event.target.value)} required />
           </div>
 
           {/* IMAGE UPLOAD */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label>Proof Screenshot</Label>
+              <Label>Gambar Bukti</Label>
 
               <Badge variant="outline">JPG / PNG / WEBP</Badge>
             </div>
@@ -241,13 +241,13 @@ export default function ProofFormDialog({ open, onOpenChange, onSubmit, initialD
             {form.image ? (
               <div className="space-y-3">
                 <div className="group relative overflow-hidden rounded-lg border border-border bg-muted/30">
-                  <img src={form.image} alt="Customer proof preview" className="max-h-[300px] w-full object-contain" />
+                  <img src={form.image} alt="Pratinjau bukti pelanggan" className="max-h-[300px] w-full object-contain" />
 
                   <button
                     type="button"
                     onClick={handleRemoveImage}
                     className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-background/90 text-destructive shadow-sm transition-colors hover:bg-background"
-                    aria-label="Remove proof image"
+                    aria-label="Hapus gambar bukti"
                   >
                     <X className="size-4" />
                   </button>
@@ -256,11 +256,11 @@ export default function ProofFormDialog({ open, onOpenChange, onSubmit, initialD
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <ImageIcon className="size-4" />
-                    <span>Image ready to upload</span>
+                    <span>Gambar siap diunggah</span>
                   </div>
 
                   <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
-                    Change Image
+                    Ganti Gambar
                   </Button>
                 </div>
               </div>
@@ -278,23 +278,23 @@ export default function ProofFormDialog({ open, onOpenChange, onSubmit, initialD
                   <ImagePlus className="size-6" />
                 </div>
 
-                <p className="text-sm font-medium">Drag and drop your screenshot here</p>
+                <p className="text-sm font-medium">Seret dan letakkan gambar bukti di sini</p>
 
-                <p className="mt-1 text-xs text-muted-foreground">Or browse an image from your device</p>
+                <p className="mt-1 text-xs text-muted-foreground">Atau pilih gambar dari perangkat Anda</p>
 
                 <Button type="button" variant="outline" size="sm" className="mt-4" onClick={() => fileInputRef.current?.click()}>
                   <Upload className="size-4" />
-                  Select Image
+                  Pilih Gambar
                 </Button>
 
-                <p className="mt-3 text-[11px] text-muted-foreground">Images are optimized before upload. Maximum original size: 20MB.</p>
+                <p className="mt-3 text-[11px] text-muted-foreground">Gambar dikompres sebelum diunggah. Ukuran asli maksimal 20 MB.</p>
               </div>
             )}
 
             {imageError && <p className="text-xs text-destructive">{imageError}</p>}
             {isPreparing && (
               <p role="status" className="text-xs text-primary">
-                Compressing image before upload…
+                Mengompres gambar sebelum diunggah…
               </p>
             )}
           </div>
@@ -302,16 +302,16 @@ export default function ProofFormDialog({ open, onOpenChange, onSubmit, initialD
           {/* DESCRIPTION */}
           <div className="space-y-2">
             <Label htmlFor="proof-description">
-              Description
-              <span className="ml-1 text-muted-foreground">(Optional)</span>
+              Deskripsi
+              <span className="ml-1 text-muted-foreground">(Opsional)</span>
             </Label>
 
-            <Textarea id="proof-description" placeholder="Add additional information about this proof..." value={form.description} onChange={(event) => updateField('description', event.target.value)} rows={3} />
+            <Textarea id="proof-description" placeholder="Tambahkan keterangan tentang bukti ini..." value={form.description} onChange={(event) => updateField('description', event.target.value)} rows={3} />
           </div>
 
           {/* STATUS */}
           <div className="space-y-2">
-            <Label htmlFor="proof-status">Publication Status</Label>
+            <Label htmlFor="proof-status">Status Publikasi</Label>
 
             <select
               id="proof-status"
@@ -319,23 +319,23 @@ export default function ProofFormDialog({ open, onOpenChange, onSubmit, initialD
               onChange={(event) => updateField('status', event.target.value as ProofStatus)}
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
             >
-              <option value="Draft">Draft</option>
-              <option value="Published">Published</option>
+              <option value="Draft">Draf</option>
+              <option value="Published">Dipublikasikan</option>
             </select>
 
-            <p className="text-xs text-muted-foreground">Published proofs can be displayed on your public website.</p>
+            <p className="text-xs text-muted-foreground">Bukti yang dipublikasikan dapat ditampilkan di situs publik Anda.</p>
           </div>
 
           {/* FOOTER */}
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              Batal
             </Button>
 
             <Button type="submit" disabled={isPreparing || isSaving}>
               {isSaving ? <LoaderCircle className="size-4 animate-spin" /> : isEditing ? <Save className="size-4" /> : <Plus className="size-4" />}
 
-              {isSaving ? 'Mengunggah…' : isEditing ? 'Save Changes' : 'Save Proof'}
+              {isSaving ? 'Mengunggah…' : isEditing ? 'Simpan Perubahan' : 'Simpan Bukti'}
             </Button>
           </DialogFooter>
         </form>

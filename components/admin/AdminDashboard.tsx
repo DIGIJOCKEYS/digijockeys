@@ -12,24 +12,25 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { createClient } from '@/lib/supabase/client';
+import { statusLabels } from '@/components/admin/status';
 
 const statisticDefaults = [
   {
-    title: 'Total Services',
+    title: 'Total Layanan',
     value: '08',
-    description: 'Available business services',
+    description: 'Layanan bisnis yang tersedia',
     icon: BriefcaseBusiness,
   },
   {
-    title: 'Portfolio Projects',
+    title: 'Proyek Portofolio',
     value: '24',
-    description: 'Projects in your portfolio',
+    description: 'Proyek dalam portofolio Anda',
     icon: FolderKanban,
   },
   {
-    title: 'Testimonials',
+    title: 'Testimoni',
     value: '18',
-    description: 'Customer testimonials',
+    description: 'Testimoni pelanggan',
     icon: MessageSquareQuote,
   },
 ];
@@ -40,7 +41,7 @@ function getStatusVariant(status: string) {
   switch (status) {
     case 'Published':
       return 'default';
-    case 'In Review':
+    case 'Ditinjau':
       return 'secondary';
     default:
       return 'outline';
@@ -59,20 +60,20 @@ export default function DashboardPage() {
         db.from('portfolio_projects').select('id, project_name, category, status, updated_at').order('updated_at', { ascending: false }).limit(4),
         db.from('testimonials').select('id', { count: 'exact', head: true }),
       ]);
-      setStatistics((current) => current.map((item) => ({ ...item, value: item.title === 'Total Services' ? String(services.count ?? 0) : item.title === 'Portfolio Projects' ? String(portfolio.data?.length ?? 0) : String(reviews.count ?? 0) })));
-      setProjects((portfolio.data ?? []).map((p) => ({ id: p.id, name: p.project_name, category: p.category, status: p.status === 'published' ? 'Published' : 'Draft', date: new Date(p.updated_at).toLocaleDateString() })));
+      setStatistics((current) => current.map((item) => ({ ...item, value: item.title === 'Total Layanan' ? String(services.count ?? 0) : item.title === 'Proyek Portofolio' ? String(portfolio.data?.length ?? 0) : String(reviews.count ?? 0) })));
+      setProjects((portfolio.data ?? []).map((p) => ({ id: p.id, name: p.project_name, category: p.category, status: p.status === 'published' ? 'Published' : 'Draft', date: new Date(p.updated_at).toLocaleDateString('id-ID') })));
     })();
   }, []);
   return (
     <div className="space-y-8">
       {/* Page Header */}
       <PageHeader
-        title="Dashboard Overview"
-        description="Monitor your business performance and manage your content."
+        title="Ringkasan Dasbor"
+        description="Pantau performa bisnis dan kelola konten Anda."
         action={
             <Button onClick={() => router.push('/admin/portfolio')}>
             <Plus className="size-4" />
-            Add New
+            Tambah Baru
           </Button>
         }
       />
@@ -107,12 +108,12 @@ export default function DashboardPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div className="space-y-1">
-              <CardTitle>Recent Projects</CardTitle>
-              <CardDescription>Overview of your latest portfolio projects.</CardDescription>
+              <CardTitle>Proyek Terbaru</CardTitle>
+              <CardDescription>Ringkasan proyek portofolio terbaru Anda.</CardDescription>
             </div>
 
               <Button variant="outline" size="sm" onClick={() => router.push('/admin/portfolio')}>
-              View All
+              Lihat Semua
               <ArrowUpRight className="size-4" />
               </Button>
           </CardHeader>
@@ -122,10 +123,10 @@ export default function DashboardPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Project Name</TableHead>
-                    <TableHead>Category</TableHead>
+                    <TableHead>Nama Proyek</TableHead>
+                    <TableHead>Kategori</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Last Updated</TableHead>
+                    <TableHead>Terakhir Diperbarui</TableHead>
                   </TableRow>
                 </TableHeader>
 
@@ -137,7 +138,7 @@ export default function DashboardPage() {
                       <TableCell className="text-muted-foreground">{project.category}</TableCell>
 
                       <TableCell>
-                        <Badge variant={getStatusVariant(project.status)}>{project.status}</Badge>
+                        <Badge variant={getStatusVariant(project.status)}>{statusLabels[project.status]}</Badge>
                       </TableCell>
 
                       <TableCell className="text-muted-foreground">{project.date}</TableCell>

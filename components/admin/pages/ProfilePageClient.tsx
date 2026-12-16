@@ -139,11 +139,11 @@ export default function ProfilePage() {
     if (!file.type.startsWith('image/')) { notify('Please choose an image file.', 'error'); return; }
     if (file.size > 12 * 1024 * 1024) { notify('Avatar image must be 12 MB or smaller.', 'error'); return; }
     setAvatarBusy(true);
-    setAvatarStatus('Preparing image…');
+    setAvatarStatus('Menyiapkan gambar…');
     const db = createClient();
     try {
       const optimized = await compressImage(file, 512, 0.78);
-      setAvatarStatus('Uploading avatar…');
+      setAvatarStatus('Mengunggah foto profil…');
       const path = `profiles/${userId}/avatar-${crypto.randomUUID()}.webp`;
       const { error: uploadError } = await db.storage.from('site-media').upload(path, optimized, { upsert: false, contentType: 'image/webp' });
       if (uploadError) throw uploadError;
@@ -199,28 +199,28 @@ export default function ProfilePage() {
     setPasswordError('');
 
     if (!password.currentPassword || !password.newPassword || !password.confirmPassword) {
-      setPasswordError('Please complete all password fields.');
+      setPasswordError('Lengkapi semua bagian kata sandi.');
       return;
     }
 
     if (password.newPassword.length < 8) {
-      setPasswordError('New password must contain at least 8 characters.');
+      setPasswordError('Kata sandi baru harus terdiri dari minimal 8 karakter.');
       return;
     }
 
     if (password.newPassword !== password.confirmPassword) {
-      setPasswordError('New passwords do not match.');
+      setPasswordError('Kata sandi baru tidak cocok.');
       return;
     }
 
     if (password.currentPassword === password.newPassword) {
-      setPasswordError('New password must be different from current password.');
+      setPasswordError('Kata sandi baru harus berbeda dari kata sandi saat ini.');
       return;
     }
 
     void createClient().auth.updateUser({ password: password.newPassword }).then(({ error }) => {
       if (error) setPasswordError(error.message);
-      else { setPasswordMessage('Password updated successfully.'); setPassword({ ...initialPassword }); }
+      else { setPasswordMessage('Kata sandi berhasil diperbarui.'); setPassword({ ...initialPassword }); }
     });
   };
 
@@ -246,7 +246,7 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6">
       {/* PAGE HEADER */}
-      <PageHeader title="My Profile" description="Manage your personal information and account security." />
+      <PageHeader title="Profil Saya" description="Kelola informasi pribadi dan keamanan akun Anda." />
 
       {/* PROFILE OVERVIEW */}
       <Card>
@@ -255,7 +255,7 @@ export default function ProfilePage() {
             {/* AVATAR */}
             <div className="relative w-fit">
               <div className="flex size-20 items-center justify-center overflow-hidden rounded-full border-2 border-border bg-primary text-2xl font-bold text-primary-foreground sm:size-24">
-                {avatarPath ? <Image src={createClient().storage.from('site-media').getPublicUrl(avatarPath).data.publicUrl} alt="Profile avatar" width={96} height={96} unoptimized className="size-full object-cover" /> : getInitials(profile.fullName || 'Administrator')}
+                {avatarPath ? <Image src={createClient().storage.from('site-media').getPublicUrl(avatarPath).data.publicUrl} alt="Foto profil" width={96} height={96} unoptimized className="size-full object-cover" /> : getInitials(profile.fullName || 'Administrator')}
               </div>
 
             </div>
@@ -276,7 +276,7 @@ export default function ProfilePage() {
 
                 <Badge variant="outline" className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
                   <span className="mr-1.5 size-1.5 rounded-full bg-emerald-500" />
-                  Active Account
+                  Akun Aktif
                 </Badge>
               </div>
             </div>
@@ -284,8 +284,8 @@ export default function ProfilePage() {
             {/* UPLOAD BUTTON */}
             <div className="flex flex-wrap gap-2">
               <input ref={avatarInput} type="file" accept="image/*" className="hidden" onChange={(event) => { void handleAvatarChange(event.target.files?.[0]); event.currentTarget.value = ''; }} />
-              <Button variant="outline" size="sm" disabled={avatarBusy} onClick={() => avatarInput.current?.click()}>{avatarBusy ? <LoaderCircle className="size-4 animate-spin" /> : <Camera className="size-4" />}{avatarBusy ? avatarStatus : 'Change Avatar'}</Button>
-              {avatarPath && <Button variant="ghost" size="sm" disabled={avatarBusy} onClick={() => void handleRemoveAvatar()}>{avatarBusy ? <LoaderCircle className="size-4 animate-spin" /> : <X className="size-4" />}{avatarBusy ? 'Memproses…' : 'Remove'}</Button>}
+              <Button variant="outline" size="sm" disabled={avatarBusy} onClick={() => avatarInput.current?.click()}>{avatarBusy ? <LoaderCircle className="size-4 animate-spin" /> : <Camera className="size-4" />}{avatarBusy ? avatarStatus : 'Ganti Foto'}</Button>
+              {avatarPath && <Button variant="ghost" size="sm" disabled={avatarBusy} onClick={() => void handleRemoveAvatar()}>{avatarBusy ? <LoaderCircle className="size-4 animate-spin" /> : <X className="size-4" />}{avatarBusy ? 'Memproses…' : 'Hapus'}</Button>}
             </div>
           </div>
 
@@ -301,8 +301,8 @@ export default function ProfilePage() {
             </div>
 
             <div>
-              <CardTitle>Personal Information</CardTitle>
-              <CardDescription>Update your personal details and contact information.</CardDescription>
+              <CardTitle>Informasi Pribadi</CardTitle>
+              <CardDescription>Perbarui data pribadi dan informasi kontak Anda.</CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -311,25 +311,25 @@ export default function ProfilePage() {
           <div className="grid gap-5 md:grid-cols-2">
             {/* FULL NAME */}
             <div className="space-y-2">
-              <Label htmlFor="full-name">Full Name</Label>
+              <Label htmlFor="full-name">Nama Lengkap</Label>
 
-              <Input id="full-name" value={profile.fullName} onChange={(event) => updateProfile('fullName', event.target.value)} placeholder="Enter your full name" />
+              <Input id="full-name" value={profile.fullName} onChange={(event) => updateProfile('fullName', event.target.value)} placeholder="Masukkan nama lengkap Anda" />
             </div>
 
             {/* EMAIL */}
             <div className="space-y-2">
-              <Label htmlFor="profile-email">Email Address</Label>
+              <Label htmlFor="profile-email">Alamat Email</Label>
 
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 
-                <Input id="profile-email" type="email" value={profile.email} onChange={(event) => updateProfile('email', event.target.value)} className="pl-9" placeholder="admin@example.com" />
+                <Input id="profile-email" type="email" value={profile.email} onChange={(event) => updateProfile('email', event.target.value)} className="pl-9" placeholder="admin@contoh.com" />
               </div>
             </div>
 
             {/* PHONE */}
             <div className="space-y-2">
-              <Label htmlFor="profile-phone">Phone Number</Label>
+              <Label htmlFor="profile-phone">Nomor Telepon</Label>
 
               <div className="relative">
                 <Phone className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -340,11 +340,11 @@ export default function ProfilePage() {
 
             {/* ROLE */}
             <div className="space-y-2">
-              <Label htmlFor="profile-role">Account Role</Label>
+              <Label htmlFor="profile-role">Peran Akun</Label>
 
               <Input id="profile-role" value="Administrator" disabled />
 
-              <p className="text-xs text-muted-foreground">Account role cannot be changed from this page.</p>
+              <p className="text-xs text-muted-foreground">Peran akun tidak dapat diubah dari halaman ini.</p>
             </div>
           </div>
 
@@ -353,19 +353,19 @@ export default function ProfilePage() {
           <div className="flex flex-col-reverse justify-end gap-2 sm:flex-row">
             <Button variant="outline" onClick={handleResetProfile}>
               <RotateCcw className="size-4" />
-              Reset
+              Atur Ulang
             </Button>
 
             <Button onClick={handleSaveProfile} disabled={profileBusy}>
               {profileBusy ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
-              {profileBusy ? 'Menyimpan…' : 'Save Changes'}
+              {profileBusy ? 'Menyimpan…' : 'Simpan Perubahan'}
             </Button>
           </div>
 
           {saved && (
             <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-sm text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="size-4" />
-              Profile information has been saved.
+              Informasi profil berhasil disimpan.
             </div>
           )}
         </CardContent>
@@ -380,8 +380,8 @@ export default function ProfilePage() {
             </div>
 
             <div>
-              <CardTitle>Change Password</CardTitle>
-              <CardDescription>Update your password to keep your account secure.</CardDescription>
+              <CardTitle>Ubah Kata Sandi</CardTitle>
+              <CardDescription>Perbarui kata sandi untuk menjaga keamanan akun.</CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -389,7 +389,7 @@ export default function ProfilePage() {
         <CardContent className="space-y-5">
           {/* CURRENT PASSWORD */}
           <div className="space-y-2">
-            <Label htmlFor="current-password">Current Password</Label>
+            <Label htmlFor="current-password">Kata Sandi Saat Ini</Label>
 
             <div className="relative">
               <Input
@@ -398,14 +398,14 @@ export default function ProfilePage() {
                 value={password.currentPassword}
                 onChange={(event) => updatePassword('currentPassword', event.target.value)}
                 className="pr-10"
-                placeholder="Enter current password"
+                placeholder="Masukkan kata sandi saat ini"
               />
 
               <button
                 type="button"
                 onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                aria-label="Toggle current password visibility"
+                aria-label="Tampilkan atau sembunyikan kata sandi saat ini"
               >
                 {showCurrentPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
@@ -415,12 +415,12 @@ export default function ProfilePage() {
           <div className="grid gap-5 md:grid-cols-2">
             {/* NEW PASSWORD */}
             <div className="space-y-2">
-              <Label htmlFor="new-password">New Password</Label>
+              <Label htmlFor="new-password">Kata Sandi Baru</Label>
 
               <div className="relative">
-                <Input id="new-password" type={showNewPassword ? 'text' : 'password'} value={password.newPassword} onChange={(event) => updatePassword('newPassword', event.target.value)} className="pr-10" placeholder="Enter new password" />
+                <Input id="new-password" type={showNewPassword ? 'text' : 'password'} value={password.newPassword} onChange={(event) => updatePassword('newPassword', event.target.value)} className="pr-10" placeholder="Masukkan kata sandi baru" />
 
-                <button type="button" onClick={() => setShowNewPassword(!showNewPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label="Toggle new password visibility">
+                <button type="button" onClick={() => setShowNewPassword(!showNewPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label="Tampilkan atau sembunyikan kata sandi baru">
                   {showNewPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </div>
@@ -428,7 +428,7 @@ export default function ProfilePage() {
 
             {/* CONFIRM PASSWORD */}
             <div className="space-y-2">
-              <Label htmlFor="confirm-password">Confirm New Password</Label>
+              <Label htmlFor="confirm-password">Konfirmasi Kata Sandi Baru</Label>
 
               <div className="relative">
                 <Input
@@ -437,14 +437,14 @@ export default function ProfilePage() {
                   value={password.confirmPassword}
                   onChange={(event) => updatePassword('confirmPassword', event.target.value)}
                   className="pr-10"
-                  placeholder="Confirm new password"
+                  placeholder="Ulangi kata sandi baru"
                 />
 
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label="Toggle confirm password visibility"
+                  aria-label="Tampilkan atau sembunyikan ulangan kata sandi"
                 >
                   {showConfirmPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
@@ -456,9 +456,9 @@ export default function ProfilePage() {
             <KeyRound className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
 
             <div className="space-y-1">
-              <p className="text-sm font-medium">Password Requirements</p>
+              <p className="text-sm font-medium">Persyaratan Kata Sandi</p>
 
-              <p className="text-xs text-muted-foreground">Use at least 8 characters. Choose a password that is difficult to guess.</p>
+              <p className="text-xs text-muted-foreground">Gunakan minimal 8 karakter. Pilih kata sandi yang sulit ditebak.</p>
             </div>
           </div>
 
@@ -481,7 +481,7 @@ export default function ProfilePage() {
           <div className="flex justify-end">
             <Button onClick={handleChangePassword}>
               <LockKeyhole className="size-4" />
-              Update Password
+              Perbarui Kata Sandi
             </Button>
           </div>
         </CardContent>
@@ -496,8 +496,8 @@ export default function ProfilePage() {
             </div>
 
             <div>
-              <CardTitle>Account Information</CardTitle>
-              <CardDescription>Overview of your administrator account.</CardDescription>
+              <CardTitle>Informasi Akun</CardTitle>
+              <CardDescription>Ringkasan akun administrator Anda.</CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -511,7 +511,7 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <p className="text-xs text-muted-foreground">Account Role</p>
+                <p className="text-xs text-muted-foreground">Peran Akun</p>
 
                 <p className="mt-1 text-sm font-medium">Administrator</p>
               </div>
@@ -524,9 +524,9 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <p className="text-xs text-muted-foreground">Account Status</p>
+                <p className="text-xs text-muted-foreground">Status Akun</p>
 
-                <p className="mt-1 text-sm font-medium">Active</p>
+                <p className="mt-1 text-sm font-medium">Aktif</p>
               </div>
             </div>
 
@@ -537,9 +537,9 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <p className="text-xs text-muted-foreground">Account Created</p>
+                <p className="text-xs text-muted-foreground">Akun Dibuat</p>
 
-                <p className="mt-1 text-sm font-medium">November 1, 2026</p>
+                <p className="mt-1 text-sm font-medium">1 November 2026</p>
               </div>
             </div>
 
@@ -550,9 +550,9 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <p className="text-xs text-muted-foreground">Last Login</p>
+                <p className="text-xs text-muted-foreground">Login Terakhir</p>
 
-                <p className="mt-1 text-sm font-medium">Not available yet</p>
+                <p className="mt-1 text-sm font-medium">Belum tersedia</p>
               </div>
             </div>
           </div>
@@ -565,10 +565,10 @@ export default function ProfilePage() {
           <AlertCircle className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
 
           <div className="space-y-1">
-            <p className="text-sm font-medium">Account Management</p>
+            <p className="text-sm font-medium">Pengelolaan Akun</p>
 
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Profile details are stored in your administrator profile, and password changes are handled by Supabase Auth.
+              Detail profil disimpan pada profil administrator, dan perubahan kata sandi ditangani oleh Supabase Auth.
             </p>
           </div>
         </div>

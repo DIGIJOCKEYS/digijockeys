@@ -9,7 +9,6 @@ import AdminHeader from '@/components/admin/AdminHeader';
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { createClient } from '@/lib/supabase/client';
-import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import ActionToast from '@/components/shared/ActionToast';
 
 interface AdminShellProps {
@@ -23,17 +22,18 @@ interface AdminProfile {
 }
 
 const pageTitles: Record<string, string> = {
-  '/admin': 'Dashboard',
+  '/admin': 'Dasbor',
   '/admin/invoices': 'Invoice',
   '/admin/finance': 'Keuangan',
-  '/admin/services': 'Services',
-  '/admin/services/prices': 'Package Prices',
-  '/admin/portfolio': 'Portfolio',
-  '/admin/testimonials': 'Testimonials',
-  '/admin/pages': 'Pages',
-  '/admin/links': 'Link Analytics',
-  '/admin/links/manage': 'Manage Links',
-  '/admin/settings': 'Settings',
+  '/admin/services': 'Layanan',
+  '/admin/services/prices': 'Harga Paket',
+  '/admin/portfolio': 'Portofolio',
+  '/admin/testimonials': 'Testimoni',
+  '/admin/pages': 'Halaman',
+  '/admin/links': 'Analitik Link',
+  '/admin/links/manage': 'Kelola Link',
+  '/admin/settings': 'Pengaturan Website',
+  '/admin/profile': 'Profil',
 };
 
 export default function AdminShell({ children }: AdminShellProps) {
@@ -77,7 +77,7 @@ export default function AdminShell({ children }: AdminShellProps) {
     .filter((path) => pathname === path || (path !== '/admin' && pathname.startsWith(`${path}/`)))
     .sort((a, b) => b.length - a.length)[0];
 
-  const pageTitle = currentPage ? pageTitles[currentPage] : 'Dashboard';
+  const pageTitle = currentPage ? pageTitles[currentPage] : 'Dasbor';
 
   if (!authorized)
     return (
@@ -89,7 +89,6 @@ export default function AdminShell({ children }: AdminShellProps) {
       </div>
     );
   return (
-    <LanguageProvider>
       <div className="min-h-screen bg-background text-foreground">
         <ActionToast />
         {/* Desktop Sidebar */}
@@ -100,9 +99,9 @@ export default function AdminShell({ children }: AdminShellProps) {
         {/* Mobile Sidebar */}
         <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
           <SheetContent side="left" className="w-64 max-w-[80vw] border-0 p-0 shadow-none">
-            <SheetTitle className="sr-only">Admin Navigation</SheetTitle>
+            <SheetTitle className="sr-only">Menu admin</SheetTitle>
 
-            <SheetDescription className="sr-only">Navigate between DigiJockeys admin pages.</SheetDescription>
+            <SheetDescription className="sr-only">Pindah ke halaman admin lain.</SheetDescription>
 
             <AdminSidebar onNavigate={() => setSidebarOpen(false)} />
           </SheetContent>
@@ -117,6 +116,5 @@ export default function AdminShell({ children }: AdminShellProps) {
           </main>
         </div>
       </div>
-    </LanguageProvider>
   );
 }

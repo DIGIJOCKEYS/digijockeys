@@ -18,7 +18,7 @@ interface ContentItemsEditorProps {
 }
 
 /** A list of titled texts that can be added, moved and removed. Must sit inside a <form>: it relies on required fields. */
-export default function ContentItemsEditor({ id, items, onChange, titleLabel = 'Title', textLabel = 'Description', textHint, addLabel }: ContentItemsEditorProps) {
+export default function ContentItemsEditor({ id, items, onChange, titleLabel = 'Judul', textLabel = 'Deskripsi', textHint, addLabel }: ContentItemsEditorProps) {
   return (
     <RepeatableList items={items} onChange={onChange} empty={emptyItem} addLabel={addLabel} itemLabel={titleLabel}>
       {(item, index, patch) => {
@@ -36,7 +36,7 @@ export default function ContentItemsEditor({ id, items, onChange, titleLabel = '
               {textHint && <p className="text-xs text-muted-foreground">{textHint}</p>}
             </div>
             <details>
-              <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">English version (optional)</summary>
+              <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">Versi Inggris (opsional)</summary>
               <div className="mt-3 space-y-3">
                 <Input aria-label={`${titleLabel} (English)`} placeholder={`${titleLabel} (English)`} value={item.title_en} maxLength={150} onChange={(event) => patch({ title_en: event.target.value })} />
                 <Textarea aria-label={`${textLabel} (English)`} placeholder={`${textLabel} (English)`} value={item.text_en} maxLength={3000} rows={3} onChange={(event) => patch({ text_en: event.target.value })} />

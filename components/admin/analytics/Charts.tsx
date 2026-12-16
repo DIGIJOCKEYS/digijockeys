@@ -7,8 +7,8 @@ type Series = { key: string; label: string; color: string };
 type Row = { day: string } & Record<string, number | string>;
 
 export const SERIES = {
-  visits: { label: 'Visits', color: 'var(--chart-visits)' },
-  clicks: { label: 'Clicks', color: 'var(--chart-clicks)' },
+  visits: { label: 'Kunjungan', color: 'var(--chart-visits)' },
+  clicks: { label: 'Klik', color: 'var(--chart-clicks)' },
 } as const;
 
 const nf = new Intl.NumberFormat('id-ID');
@@ -17,7 +17,7 @@ export const formatNumber = (value: number) => nf.format(value);
 /** "2026-12-11" -> "11 Dec" (no time zone shift: the day comes from the server already in Jakarta time). */
 export function shortDay(day: string) {
   const [year, month, date] = day.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, date)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return new Date(Date.UTC(year, month - 1, date)).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 }
 
 /** A rounded-up axis maximum with 4 even steps (0, 5, 10, 15, 20 …). */
@@ -88,7 +88,7 @@ const defaultSeries: Series[] = [
 ];
 
 /** Values per day: 2px lines on one shared axis, with a crosshair tooltip (pointer and arrow keys). Visits and clicks by default. */
-export function TrendChart({ data, series = defaultSeries, height = 260, label = 'Visits and clicks per day' }: { data: Row[]; series?: Series[]; height?: number; label?: string }) {
+export function TrendChart({ data, series = defaultSeries, height = 260, label = 'Kunjungan dan klik per hari' }: { data: Row[]; series?: Series[]; height?: number; label?: string }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [active, setActive] = useState<number | null>(null);
   const plotW = Math.max(width - PAD.left - PAD.right, 1);
@@ -126,7 +126,7 @@ export function TrendChart({ data, series = defaultSeries, height = 260, label =
           className="block touch-pan-y outline-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring"
           tabIndex={0}
           role="img"
-          aria-label={`${label}. Use the left and right arrow keys to read each day.`}
+          aria-label={`${label}. Tekan panah kiri dan kanan untuk membaca tiap hari.`}
           onPointerMove={(event) => pick(event.clientX, event.currentTarget)}
           onPointerDown={(event) => pick(event.clientX, event.currentTarget)}
           onPointerLeave={() => setActive(null)}
@@ -196,15 +196,15 @@ export function HourChart({ hours, height = 180 }: { hours: { hour: number; visi
       <p className="text-sm text-muted-foreground">
         {busiest.visits + busiest.clicks > 0 ? (
           <>
-            Busiest hour: <strong className="text-foreground">{hourLabel(busiest.hour)}–{hourLabel((busiest.hour + 1) % 24)}</strong> WIB
+            Jam paling ramai: <strong className="text-foreground">{hourLabel(busiest.hour)}–{hourLabel((busiest.hour + 1) % 24)}</strong> WIB
           </>
         ) : (
-          'No activity yet in this period.'
+          'Belum ada aktivitas di periode ini.'
         )}
       </p>
       <div ref={ref} className="relative w-full" style={{ height }} onPointerLeave={() => setActive(null)}>
         {width > 0 && (
-          <svg width={width} height={height} className="block" role="group" aria-label="Activity per hour of the day">
+          <svg width={width} height={height} className="block" role="group" aria-label="Aktivitas per jam dalam sehari">
             {[0, 2, 4].map((step) => (
               <g key={step}>
                 <line x1={PAD.left} x2={width - PAD.right} y1={y((max / 4) * step)} y2={y((max / 4) * step)} className="stroke-border" strokeDasharray={step ? '2 4' : undefined} />
@@ -223,7 +223,7 @@ export function HourChart({ hours, height = 180 }: { hours: { hour: number; visi
                   key={t.hour}
                   tabIndex={0}
                   role="img"
-                  aria-label={`${hourLabel(t.hour)}: ${value} events`}
+                  aria-label={`${hourLabel(t.hour)}: ${value} aktivitas`}
                   className="outline-none"
                   onPointerEnter={() => setActive(t.hour)}
                   onFocus={() => setActive(t.hour)}
@@ -253,8 +253,8 @@ export function HourChart({ hours, height = 180 }: { hours: { hour: number; visi
             <p className="mb-1 font-medium text-foreground">
               {hourLabel(current.hour)}–{hourLabel((current.hour + 1) % 24)} WIB
             </p>
-            <TooltipRow label="Visits" value={formatNumber(current.visits)} />
-            <TooltipRow label="Clicks" value={formatNumber(current.clicks)} />
+            <TooltipRow label="Kunjungan" value={formatNumber(current.visits)} />
+            <TooltipRow label="Klik" value={formatNumber(current.clicks)} />
           </Tooltip>
         )}
       </div>

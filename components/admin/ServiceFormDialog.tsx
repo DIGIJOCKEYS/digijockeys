@@ -92,22 +92,22 @@ export default function ServiceFormDialog({ open, onOpenChange, onSubmit, initia
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{isEditing ? 'Edit Service' : 'Add New Service'}</DialogTitle>
+          <DialogTitle>{isEditing ? 'Ubah Layanan' : 'Tambah Layanan Baru'}</DialogTitle>
 
-          <DialogDescription>{isEditing ? 'Update your service information.' : 'Add a new service to your DigiJockeys website.'}</DialogDescription>
+          <DialogDescription>{isEditing ? 'Perbarui informasi layanan Anda.' : 'Tambahkan layanan baru ke situs DigiJockeys Anda.'}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="service-name">Service Name</Label>
-            <Input id="service-name" placeholder="e.g. Web Development" value={form.name} onChange={(event) => handleNameChange(event.target.value)} required />
+            <Label htmlFor="service-name">Nama Layanan</Label>
+            <Input id="service-name" placeholder="mis. Pengembangan Web" value={form.name} onChange={(event) => handleNameChange(event.target.value)} required />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="service-category">Category</Label>
+            <Label htmlFor="service-category">Kategori</Label>
             <Input
               id="service-category"
-              placeholder="e.g. Development"
+              placeholder="mis. Pengembangan"
               value={form.category}
               onChange={(event) =>
                 setForm((current) => ({
@@ -120,10 +120,10 @@ export default function ServiceFormDialog({ open, onOpenChange, onSubmit, initia
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="service-description">Description</Label>
+            <Label htmlFor="service-description">Deskripsi</Label>
             <Textarea
               id="service-description"
-              placeholder="Describe your service..."
+              placeholder="Jelaskan layanan Anda..."
               value={form.description}
               onChange={(event) =>
                 setForm((current) => ({
@@ -137,7 +137,7 @@ export default function ServiceFormDialog({ open, onOpenChange, onSubmit, initia
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="service-cover">Cover / Thumbnail</Label>
+            <Label htmlFor="service-cover">Sampul / Thumbnail</Label>
             <Input
               id="service-cover"
               type="file"
@@ -147,8 +147,8 @@ export default function ServiceFormDialog({ open, onOpenChange, onSubmit, initia
             />
             {form.coverImage ? (
               <div className="relative aspect-[16/9] overflow-hidden rounded-xl border border-border bg-muted">
-                <Image src={form.coverImage} alt={`${form.name || 'Service'} cover preview`} fill sizes="(max-width: 640px) 100vw, 500px" unoptimized className="object-cover" />
-                <Button type="button" size="icon-sm" variant="secondary" disabled={saving} onClick={handleRemoveCover} className="absolute right-2 top-2" aria-label="Remove service cover">
+                <Image src={form.coverImage} alt={`Pratinjau sampul ${form.name || 'layanan'}`} fill sizes="(max-width: 640px) 100vw, 500px" unoptimized className="object-cover" />
+                <Button type="button" size="icon-sm" variant="secondary" disabled={saving} onClick={handleRemoveCover} className="absolute right-2 top-2" aria-label="Hapus sampul layanan">
                   <X className="size-4" />
                 </Button>
               </div>
@@ -173,19 +173,19 @@ export default function ServiceFormDialog({ open, onOpenChange, onSubmit, initia
               }
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
             >
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
+              <option value="Active">Aktif</option>
+              <option value="Inactive">Nonaktif</option>
             </select>
           </div>
 
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>
-              Cancel
+              Batal
             </Button>
 
             <Button type="submit" disabled={saving}>
               {saving ? <LoaderCircle className="size-4 animate-spin" /> : isEditing ? <Save className="size-4" /> : <Plus className="size-4" />}
-              {saving ? 'Menyimpan…' : isEditing ? 'Save Changes' : 'Save Service'}
+              {saving ? 'Menyimpan…' : isEditing ? 'Simpan Perubahan' : 'Simpan Layanan'}
             </Button>
           </DialogFooter>
         </form>

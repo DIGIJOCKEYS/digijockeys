@@ -18,6 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { createClient } from '@/lib/supabase/client';
+import { statusLabels } from '@/components/admin/status';
 import { notify } from '@/components/shared/ActionToast';
 import { compressImage } from '@/lib/images/compressImage';
 import { parseProjectDetails, toProjectSlug } from '@/lib/projects';
@@ -33,7 +34,7 @@ interface Portfolio extends PortfolioFormData {
 const storagePath = (image: string) => image.split('/site-media/')[1];
 
 // Status Options
-const statuses = ['All Status', 'Published', 'Draft'];
+const statuses = ['Semua Status', 'Published', 'Draft'];
 
 export default function PortfolioPage() {
   const [portfolio, setPortfolio] = useState<Portfolio[]>([]);
@@ -44,8 +45,8 @@ export default function PortfolioPage() {
   const [deleting, setDeleting] = useState(false);
 
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('All Categories');
-  const [status, setStatus] = useState('All Status');
+  const [category, setCategory] = useState('Semua Kategori');
+  const [status, setStatus] = useState('Semua Status');
 
   // Form Dialog State
   const [formOpen, setFormOpen] = useState(false);
@@ -98,17 +99,17 @@ export default function PortfolioPage() {
   };
 
   const persistPortfolio = async (data: PortfolioFormData, id?: string): Promise<boolean> => {
-    setSaving(true); setError(''); setNotice('Uploading images and saving project…');
+    setSaving(true); setError(''); setNotice('Mengunggah gambar dan menyimpan proyek…');
     const db = createClient();
     let uploaded: string[] = [];
-    const upload = async (file: File, folder: string) => { const optimized = await compressImage(file); if (optimized.size > 5 * 1024 * 1024) throw new Error(`Compressed image ${file.name} is still above the 5 MB upload limit.`); const path = `${folder}/${crypto.randomUUID()}.webp`; const { error } = await db.storage.from('site-media').upload(path, optimized, { upsert: false, contentType: 'image/webp' }); if (error) throw error; uploaded.push(path); return path; };
+    const upload = async (file: File, folder: string) => { const optimized = await compressImage(file); if (optimized.size > 5 * 1024 * 1024) throw new Error(`Gambar ${file.name} masih di atas 5 MB setelah dikompres.`); const path = `${folder}/${crypto.randomUUID()}.webp`; const { error } = await db.storage.from('site-media').upload(path, optimized, { upsert: false, contentType: 'image/webp' }); if (error) throw error; uploaded.push(path); return path; };
     try {
       const thumbnailPath = data.thumbnailFile ? await upload(data.thumbnailFile, 'portfolio') : (id ? (await db.from('portfolio_projects').select('cover_image').eq('id', id).single()).data?.cover_image : null);
       // Every photo is uploaded before the database changes, so a failed upload leaves the project as it was.
       const newGallery: string[] = [];
       const galleryFiles = data.galleryFiles ?? [];
       for (let index = 0; index < galleryFiles.length; index += 3) {
-        setNotice(`Optimizing and uploading gallery photos ${index + 1}–${Math.min(index + 3, galleryFiles.length)} of ${galleryFiles.length}…`);
+        setNotice(`Mengunggah foto galeri ${index + 1}–${Math.min(index + 3, galleryFiles.length)} dari ${galleryFiles.length}…`);
         newGallery.push(...await Promise.all(galleryFiles.slice(index, index + 3).map((file) => upload(file, 'portfolio/gallery'))));
       }
       const { data: service } = await db.from('services').select('id').eq('category', data.category).eq('status', 'active').limit(1).maybeSingle();
@@ -130,12 +131,12 @@ export default function PortfolioPage() {
       // Replaced covers and removed photos leave storage too; otherwise their public address keeps working.
       const previous = id && selectedPortfolio ? [...(data.thumbnailFile ? [selectedPortfolio.thumbnail] : []), ...(selectedPortfolio.galleryPaths ?? [])].filter((path) => !gallery.includes(path)) : [];
       const cleaned = await removeImages(previous);
-      await loadPortfolio(); setNotice(id ? 'Portfolio project updated successfully.' : 'Portfolio project created successfully.'); setSaving(false);
+      await loadPortfolio(); setNotice(id ? 'Proyek portofolio berhasil diperbarui.' : 'Proyek portofolio berhasil ditambahkan.'); setSaving(false);
       if (cleaned) notify(id ? 'Portfolio project updated.' : 'Portfolio project created.'); else notify('Project saved, but a removed photo could not be deleted from storage.', 'error');
       return true;
     } catch (cause) {
       if (uploaded.length) await db.storage.from('site-media').remove(uploaded);
-      const message = cause instanceof Error ? cause.message : 'Unable to save portfolio project.'; setError(message); setNotice(''); notify(message, 'error'); setSaving(false); return false;
+      const message = cause instanceof Error ? cause.message : 'Proyek portofolio gagal disimpan.'; setError(message); setNotice(''); notify(message, 'error'); setSaving(false); return false;
     }
   };
 
@@ -176,9 +177,9 @@ export default function PortfolioPage() {
     return portfolio.filter((project) => {
       const matchesSearch = [project.name, project.category, project.description].join(' ').toLowerCase().includes(keyword);
 
-      const matchesCategory = category === 'All Categories' || project.category === category;
+      const matchesCategory = category === 'Semua Kategori' || project.category === category;
 
-      const matchesStatus = status === 'All Status' || project.status === status;
+      const matchesStatus = status === 'Semua Status' || project.status === status;
 
       return matchesSearch && matchesCategory && matchesStatus;
     });
@@ -193,12 +194,12 @@ export default function PortfolioPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        title="Portfolio"
-        description="Manage and showcase your completed projects."
+        title="Portofolio"
+        description="Kelola dan tampilkan proyek yang telah selesai."
         action={
           <Button onClick={handleAddClick}>
             <Plus className="size-4" />
-            Add Project
+            Tambah Proyek
           </Button>
         }
       />
@@ -209,37 +210,37 @@ export default function PortfolioPage() {
       <section className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription>Total Projects</CardDescription>
+            <CardDescription>Total Proyek</CardDescription>
             <FolderKanban className="size-4 text-muted-foreground" />
           </CardHeader>
 
           <CardContent>
             <CardTitle className="text-2xl">{portfolio.length}</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">All portfolio projects</p>
+            <p className="mt-1 text-xs text-muted-foreground">Semua proyek portofolio</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription>Published</CardDescription>
+            <CardDescription>Dipublikasikan</CardDescription>
             <ExternalLink className="size-4 text-muted-foreground" />
           </CardHeader>
 
           <CardContent>
             <CardTitle className="text-2xl">{publishedCount}</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">Visible on public website</p>
+            <p className="mt-1 text-xs text-muted-foreground">Tampil di situs publik</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription>Drafts</CardDescription>
+            <CardDescription>Draf</CardDescription>
             <FolderKanban className="size-4 text-muted-foreground" />
           </CardHeader>
 
           <CardContent>
             <CardTitle className="text-2xl">{draftCount}</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">Unpublished projects</p>
+            <p className="mt-1 text-xs text-muted-foreground">Proyek yang belum dipublikasikan</p>
           </CardContent>
         </Card>
       </section>
@@ -248,8 +249,8 @@ export default function PortfolioPage() {
       <Card>
         <CardHeader>
           <div className="space-y-1">
-            <CardTitle>All Projects</CardTitle>
-            <CardDescription>Manage your portfolio projects and publication status.</CardDescription>
+            <CardTitle>Semua Proyek</CardTitle>
+            <CardDescription>Kelola proyek portofolio dan status publikasinya.</CardDescription>
           </div>
 
           {/* Search and Filters */}
@@ -258,7 +259,7 @@ export default function PortfolioPage() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 
-              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search projects..." className="pl-9" />
+              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari proyek..." className="pl-9" />
             </div>
 
             {/* Category Filter */}
@@ -270,7 +271,7 @@ export default function PortfolioPage() {
                 onChange={(event) => setCategory(event.target.value)}
                 className="h-10 w-full appearance-none rounded-md border border-input bg-background pl-9 pr-8 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 sm:w-48"
               >
-                {['All Categories', ...serviceCategories].map((item) => (
+                {['Semua Kategori', ...serviceCategories].map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>
@@ -286,7 +287,7 @@ export default function PortfolioPage() {
             >
               {statuses.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {statusLabels[item] ?? item}
                 </option>
               ))}
             </select>
@@ -299,12 +300,12 @@ export default function PortfolioPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Project</TableHead>
-                    <TableHead>Category</TableHead>
+                    <TableHead>Proyek</TableHead>
+                    <TableHead>Kategori</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Last Updated</TableHead>
-                    <TableHead>Preview</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>Terakhir Diperbarui</TableHead>
+                    <TableHead>Pratinjau</TableHead>
+                    <TableHead className="text-right">Tindakan</TableHead>
                   </TableRow>
                 </TableHeader>
 
@@ -332,7 +333,7 @@ export default function PortfolioPage() {
 
                       {/* Status */}
                       <TableCell>
-                        <Badge variant={project.status === 'Published' ? 'default' : 'secondary'}>{project.status}</Badge>
+                        <Badge variant={project.status === 'Published' ? 'default' : 'secondary'}>{statusLabels[project.status]}</Badge>
                       </TableCell>
 
                       {/* Updated Date */}
@@ -344,7 +345,7 @@ export default function PortfolioPage() {
                           href={project.projectUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={`Preview ${project.name}`}
+                          aria-label={`Lihat ${project.name}`}
                           className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                         >
                           <ExternalLink className="size-4" />
@@ -354,11 +355,11 @@ export default function PortfolioPage() {
                       {/* Actions */}
                       <TableCell>
                         <div className="flex items-center justify-end gap-1">
-                          <Button variant="ghost" size="icon" onClick={() => handleEditPortfolio(project)} aria-label={`Edit ${project.name}`}>
+                          <Button variant="ghost" size="icon" onClick={() => handleEditPortfolio(project)} aria-label={`Ubah ${project.name}`}>
                             <Pencil className="size-4" />
                           </Button>
 
-                          <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => handleDeleteClick(project)} aria-label={`Delete ${project.name}`}>
+                          <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => handleDeleteClick(project)} aria-label={`Hapus ${project.name}`}>
                             <Trash2 className="size-4" />
                           </Button>
                         </div>
@@ -371,15 +372,15 @@ export default function PortfolioPage() {
           ) : (
             <EmptyState
               icon={<FolderKanban className="size-6" />}
-              title="No projects found"
-              description={search || category !== 'All Categories' || status !== 'All Status' ? 'Try adjusting your search or filters.' : "You haven't added any portfolio projects yet."}
+              title="Proyek tidak ditemukan"
+              description={search || category !== 'Semua Kategori' || status !== 'Semua Status' ? 'Coba ubah pencarian atau filter Anda.' : 'Anda belum menambahkan proyek portofolio.'}
             />
           )}
 
           {/* Table Footer */}
           <div className="mt-4 border-t border-border pt-4">
             <p className="text-xs text-muted-foreground">
-              Showing {filteredPortfolio.length} of {portfolio.length} projects
+              Menampilkan {filteredPortfolio.length} dari {portfolio.length} proyek
             </p>
           </div>
         </CardContent>
@@ -412,10 +413,10 @@ export default function PortfolioPage() {
             setPortfolioToDelete(null);
           }
         }}
-        title="Delete Portfolio Project?"
-        description={`Are you sure you want to delete "${portfolioToDelete?.name ?? 'this project'}"? Its images are deleted too. This action cannot be undone.`}
-        confirmText="Delete Project"
-        cancelText="Cancel"
+        title="Hapus Proyek Portofolio?"
+        description={`"${portfolioToDelete?.name ?? 'Proyek ini'}" dan semua gambarnya dihapus permanen.`}
+        confirmText="Hapus Proyek"
+        cancelText="Batal"
         onConfirm={handleDeletePortfolio}
         loading={deleting}
       />

@@ -15,7 +15,6 @@ import { Badge } from '@/components/ui/badge';
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
-import { useLanguage } from '@/components/providers/LanguageProvider';
 import { createClient } from '@/lib/supabase/client';
 
 // ==========================================
@@ -52,20 +51,8 @@ interface AdminHeaderProps {
 // ADMIN HEADER
 // ==========================================
 
-export default function AdminHeader({ title = 'Dashboard', onMenuClick, profile }: AdminHeaderProps) {
-  const { language, setLanguage } = useLanguage();
+export default function AdminHeader({ title = 'Dasbor', onMenuClick, profile }: AdminHeaderProps) {
   const router = useRouter();
-
-  const translatedTitle: Record<string, string> = {
-    Dashboard: 'Dasbor',
-    Services: 'Layanan',
-    'Package Prices': 'Harga Paket',
-    Portfolio: 'Portofolio',
-    Testimonials: 'Testimoni',
-    Pages: 'Halaman',
-    Settings: 'Pengaturan',
-    Profile: 'Profil',
-  };
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
 
@@ -183,23 +170,6 @@ export default function AdminHeader({ title = 'Dashboard', onMenuClick, profile 
   };
 
   // ==========================================
-  // LANGUAGE HELPER
-  // ==========================================
-
-  const currentLanguage = {
-    id: {
-      name: 'ID',
-      icon: '/icon/id.svg',
-      label: 'Pilih Bahasa',
-    },
-    en: {
-      name: 'ENG',
-      icon: '/icon/eng.svg',
-      label: 'Choose Language',
-    },
-  };
-
-  // ==========================================
   // RENDER
   // ==========================================
 
@@ -210,14 +180,14 @@ export default function AdminHeader({ title = 'Dashboard', onMenuClick, profile 
       {/* ================================== */}
 
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="lg:hidden" onClick={onMenuClick} aria-label="Open navigation menu">
+        <Button variant="ghost" size="icon" className="lg:hidden" onClick={onMenuClick} aria-label="Buka menu">
           <Menu className="size-5" />
         </Button>
 
         <div>
-          <h1 className="text-sm font-semibold sm:text-base">{language === 'id' ? (translatedTitle[title] ?? title) : title}</h1>
+          <h1 className="text-sm font-semibold sm:text-base">{title}</h1>
 
-          <p className="hidden text-xs text-muted-foreground sm:block">{language === 'en' ? 'Welcome back to DigiJockeys CMS' : 'Selamat datang kembali di CMS DigiJockeys'}</p>
+          <p className="hidden text-xs text-muted-foreground sm:block">Selamat datang kembali</p>
         </div>
       </div>
 
@@ -227,49 +197,11 @@ export default function AdminHeader({ title = 'Dashboard', onMenuClick, profile 
 
       <div className="flex items-center gap-2">
         {/* ================================== */}
-        {/* LANGUAGE DROPDOWN */}
-        {/* ================================== */}
-
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="outline" size="sm" className="gap-2" aria-label={currentLanguage[language].label} />}>
-            <Image src={currentLanguage[language].icon} alt={currentLanguage[language].name} width={20} height={20} className="size-5 rounded-full object-cover" />
-
-            <span className="hidden sm:inline">{currentLanguage[language].name}</span>
-
-            <ChevronDown className="size-4" />
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent align="end" sideOffset={8} className="w-48 p-2 shadow-lg">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>{language === 'en' ? 'Choose Language' : 'Pilih Bahasa'}</DropdownMenuLabel>
-
-              {/* ENGLISH */}
-              <DropdownMenuItem onClick={() => setLanguage('en')} className="gap-3 py-2.5">
-                <Image src="/icon/eng.svg" alt="English" width={20} height={20} className="size-5 rounded-full object-cover" />
-
-                <span>English</span>
-
-                {language === 'en' && <span className="ml-auto text-xs text-primary">✓</span>}
-              </DropdownMenuItem>
-
-              {/* INDONESIA */}
-              <DropdownMenuItem onClick={() => setLanguage('id')} className="gap-3 py-2.5">
-                <Image src="/icon/id.svg" alt="Indonesia" width={20} height={20} className="size-5 rounded-full object-cover" />
-
-                <span>Indonesia</span>
-
-                {language === 'id' && <span className="ml-auto text-xs text-primary">✓</span>}
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        {/* ================================== */}
         {/* NOTIFICATION DROPDOWN */}
         {/* ================================== */}
 
         <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="relative" aria-label="Notifications" />}>
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="relative" aria-label="Notifikasi" />}>
             <Bell className="size-5" />
 
             {unreadCount > 0 && (
@@ -283,9 +215,9 @@ export default function AdminHeader({ title = 'Dashboard', onMenuClick, profile 
               <DropdownMenuLabel className="px-4 py-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-foreground">{language === 'en' ? 'Notifications' : 'Notifikasi'}</p>
+                    <p className="text-sm font-semibold text-foreground">Notifikasi</p>
 
-                    <p className="mt-1 text-xs font-normal text-muted-foreground">{language === 'en' ? `You have ${unreadCount} unread notifications` : `Ada ${unreadCount} notifikasi belum dibaca`}</p>
+                    <p className="mt-1 text-xs font-normal text-muted-foreground">{`Ada ${unreadCount} notifikasi belum dibaca`}</p>
                   </div>
 
                   {unreadCount > 0 && <Badge variant="secondary">{unreadCount} Baru</Badge>}
@@ -301,7 +233,7 @@ export default function AdminHeader({ title = 'Dashboard', onMenuClick, profile 
                 <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={markAllAsRead}>
                   <CheckCheck className="mr-1.5 size-3.5" />
 
-                  {language === 'en' ? 'Mark all as read' : 'Tandai semua telah dibaca'}
+                  Tandai semua telah dibaca
                 </Button>
               </div>
             )}
@@ -330,7 +262,7 @@ export default function AdminHeader({ title = 'Dashboard', onMenuClick, profile 
 
                         <p className="line-clamp-2 text-xs text-muted-foreground">{copy.message}</p>
 
-                        <p className="text-[11px] text-muted-foreground">{new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(notification.created_at))}</p>
+                        <p className="text-[11px] text-muted-foreground">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(notification.created_at))}</p>
                       </div>
                     </DropdownMenuItem>
                   );
@@ -341,18 +273,11 @@ export default function AdminHeader({ title = 'Dashboard', onMenuClick, profile 
                     <Bell className="size-5 text-muted-foreground" />
                   </div>
 
-                  <p className="text-sm font-medium">{language === 'en' ? 'All caught up!' : 'Semua sudah terbaca!'}</p>
+                  <p className="text-sm font-medium">Semua sudah terbaca!</p>
 
-                  <p className="mt-1 text-xs text-muted-foreground">{language === 'en' ? "You don't have any notifications." : 'Tidak ada notifikasi.'}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Tidak ada notifikasi.</p>
                 </div>
               )}
-            </div>
-
-            <DropdownMenuSeparator />
-
-            {/* FOOTER */}
-            <div className="p-2">
-              <p className="py-1 text-center text-[11px] text-muted-foreground">DigiJockeys CMS Notifications</p>
             </div>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -374,7 +299,7 @@ export default function AdminHeader({ title = 'Dashboard', onMenuClick, profile 
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button variant="ghost" className="h-auto gap-2 px-2 py-1.5 hover:bg-muted" />}>
             <div className="flex size-9 items-center justify-center overflow-hidden rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-              {adminProfile.avatarUrl ? <Image src={adminProfile.avatarUrl} alt="Profile avatar" width={36} height={36} unoptimized className="size-full object-cover" /> : adminProfile.fullName.slice(0, 1).toUpperCase()}
+              {adminProfile.avatarUrl ? <Image src={adminProfile.avatarUrl} alt="Foto profil" width={36} height={36} unoptimized className="size-full object-cover" /> : adminProfile.fullName.slice(0, 1).toUpperCase()}
             </div>
 
             <div className="hidden text-left sm:block">
@@ -410,7 +335,7 @@ export default function AdminHeader({ title = 'Dashboard', onMenuClick, profile 
               render={
                 <Link href="/admin/profile">
                   <UserRound className="mr-2 size-4" />
-                  {language === 'en' ? 'My Profile' : 'Profil Saya'}
+                  Profil Saya
                 </Link>
               }
             />
@@ -420,7 +345,7 @@ export default function AdminHeader({ title = 'Dashboard', onMenuClick, profile 
               render={
                 <Link href="/admin/settings">
                   <Settings className="mr-2 size-4" />
-                  {language === 'en' ? 'Account Settings' : 'Pengaturan Akun'}
+                  Pengaturan Website
                 </Link>
               }
             />
@@ -431,7 +356,7 @@ export default function AdminHeader({ title = 'Dashboard', onMenuClick, profile 
             <DropdownMenuItem onClick={handleLogout} disabled={loggingOut} className="text-destructive focus:text-destructive">
               <LogOut className="mr-2 size-4" />
 
-              {loggingOut ? (language === 'en' ? 'Logging out…' : 'Sedang keluar…') : language === 'en' ? 'Logout' : 'Keluar'}
+              {loggingOut ? 'Sedang keluar…' : 'Keluar'}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

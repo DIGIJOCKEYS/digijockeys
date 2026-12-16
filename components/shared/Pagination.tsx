@@ -10,7 +10,7 @@ interface PaginationProps {
   disabled?: boolean;
 }
 
-/** "Showing 11–20 of 34" with previous/next buttons, for the footer of an admin list. */
+/** "Menampilkan 11–20 dari 34" with previous/next buttons, for the footer of an admin list. */
 export default function Pagination({ page, pageSize, total, onPageChange, label, disabled = false }: PaginationProps) {
   if (total === 0) return null;
   const pages = Math.ceil(total / pageSize);
@@ -18,16 +18,16 @@ export default function Pagination({ page, pageSize, total, onPageChange, label,
   return (
     <nav aria-label={label} className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-6">
       <p className="text-sm tabular-nums text-muted-foreground" aria-live="polite">
-        {`Showing ${first}–${Math.min(page * pageSize, total)} of ${total}`}
+        {`Menampilkan ${first}–${Math.min(page * pageSize, total)} dari ${total}`}
       </p>
       <div className="flex items-center gap-2">
         <Button variant="outline" size="sm" disabled={disabled || page <= 1} onClick={() => onPageChange(page - 1)}>
           <ChevronLeft className="size-4" />
-          <span>Previous</span>
+          <span>Sebelumnya</span>
         </Button>
-        <span className="text-sm tabular-nums text-muted-foreground">{`Page ${page} of ${pages}`}</span>
+        <span className="text-sm tabular-nums text-muted-foreground">{`Halaman ${page} dari ${pages}`}</span>
         <Button variant="outline" size="sm" disabled={disabled || page >= pages} onClick={() => onPageChange(page + 1)}>
-          <span>Next</span>
+          <span>Berikutnya</span>
           <ChevronRight className="size-4" />
         </Button>
       </div>

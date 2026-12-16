@@ -49,10 +49,10 @@ export default function LinkFormDialog({ open, onOpenChange, initialData, takenK
 
   const validate = () => {
     const next: Record<string, string> = {};
-    if (!form.label.trim()) next.label = 'Name is required.';
-    if (!/^[a-z0-9-]{1,40}$/.test(form.key)) next.key = 'Use lowercase letters, numbers and dashes only.';
-    else if (!editing && takenKeys.includes(form.key)) next.key = 'Another link already uses this key.';
-    if (!isAllowedLinkUrl(form.url) || /^https?:\/\/$/i.test(form.url.trim())) next.url = 'Start with https://, mailto: or tel:.';
+    if (!form.label.trim()) next.label = 'Nama wajib diisi.';
+    if (!/^[a-z0-9-]{1,40}$/.test(form.key)) next.key = 'Gunakan huruf kecil, angka, dan tanda hubung saja.';
+    else if (!editing && takenKeys.includes(form.key)) next.key = 'Kunci ini sudah dipakai link lain.';
+    if (!isAllowedLinkUrl(form.url) || /^https?:\/\/$/i.test(form.url.trim())) next.url = 'Awali dengan https://, mailto:, atau tel:.';
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -73,13 +73,13 @@ export default function LinkFormDialog({ open, onOpenChange, initialData, takenK
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{editing ? 'Edit link' : 'Add link'}</DialogTitle>
-          <DialogDescription>Shown on the public /links page.</DialogDescription>
+          <DialogTitle>{editing ? 'Ubah link' : 'Tambah link'}</DialogTitle>
+          <DialogDescription>Ditampilkan di halaman publik /links.</DialogDescription>
         </DialogHeader>
 
         <form id="link-form" onSubmit={submit} className="space-y-4" noValidate>
           <div className="space-y-1.5">
-            <Label htmlFor="link-label">Name</Label>
+            <Label htmlFor="link-label">Nama</Label>
             <Input
               id="link-label"
               value={form.label}
@@ -95,7 +95,7 @@ export default function LinkFormDialog({ open, onOpenChange, initialData, takenK
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="link-url">Address (URL)</Label>
+            <Label htmlFor="link-url">Alamat (URL)</Label>
             <Input
               id="link-url"
               value={form.url}
@@ -112,13 +112,13 @@ export default function LinkFormDialog({ open, onOpenChange, initialData, takenK
             {errors.url ? (
               <p className="text-sm text-destructive">{errors.url}</p>
             ) : (
-              <p className="text-xs text-muted-foreground">https:// for websites, mailto: for email, tel: for phone.</p>
+              <p className="text-xs text-muted-foreground">https:// untuk website, mailto: untuk email, tel: untuk telepon.</p>
             )}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="link-icon">Icon</Label>
+              <Label htmlFor="link-icon">Ikon</Label>
               <div className="flex items-center gap-2">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted">
                   <LinkIcon icon={form.icon} className="size-5" />
@@ -141,7 +141,7 @@ export default function LinkFormDialog({ open, onOpenChange, initialData, takenK
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="link-key">Analytics key</Label>
+              <Label htmlFor="link-key">Kunci analitik</Label>
               <Input
                 id="link-key"
                 value={form.key}
@@ -156,35 +156,35 @@ export default function LinkFormDialog({ open, onOpenChange, initialData, takenK
               {errors.key ? (
                 <p className="text-sm text-destructive">{errors.key}</p>
               ) : (
-                <p className="text-xs text-muted-foreground">{editing ? 'Fixed, so past clicks stay counted.' : 'Cannot be changed later.'}</p>
+                <p className="text-xs text-muted-foreground">{editing ? 'Tetap, agar klik lama tetap terhitung.' : 'Tidak bisa diubah nanti.'}</p>
               )}
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="link-detail-id">Subtitle (Indonesian)</Label>
+              <Label htmlFor="link-detail-id">Subjudul (Indonesia)</Label>
               <Input id="link-detail-id" value={form.detail_id ?? ''} maxLength={120} placeholder="@digijockeys" onChange={(event) => set({ detail_id: event.target.value })} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="link-detail-en">Subtitle (English)</Label>
-              <Input id="link-detail-en" value={form.detail_en ?? ''} maxLength={120} placeholder="Optional" onChange={(event) => set({ detail_en: event.target.value })} />
+              <Label htmlFor="link-detail-en">Subjudul (Inggris)</Label>
+              <Input id="link-detail-en" value={form.detail_en ?? ''} maxLength={120} placeholder="Opsional" onChange={(event) => set({ detail_en: event.target.value })} />
             </div>
           </div>
 
           <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 text-sm">
             <input type="checkbox" className="size-4 accent-primary" checked={form.is_active} onChange={(event) => set({ is_active: event.target.checked })} />
-            Show on the /links page
+            Tampilkan di halaman /links
           </label>
         </form>
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
-            Cancel
+            Batal
           </Button>
           <Button type="submit" form="link-form" disabled={saving}>
             {saving ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
-            {editing ? 'Save changes' : 'Add link'}
+            {editing ? 'Simpan perubahan' : 'Tambah link'}
           </Button>
         </DialogFooter>
       </DialogContent>
