@@ -5,14 +5,7 @@
 // causing createMotionComponent() SSR errors with Next.js 16.
 export {
   motion,
-  AnimatePresence,
-  useReducedMotion,
-  useMotionValue,
   useTransform,
   useScroll,
-  useSpring,
-  useInView,
-  useAnimation,
-  useMotionTemplate,
   type MotionValue,
 } from 'framer-motion';

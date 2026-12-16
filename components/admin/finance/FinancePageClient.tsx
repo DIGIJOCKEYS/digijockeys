@@ -15,7 +15,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  ENTRY_COLUMNS, FINANCE_INVOICE_COLUMNS, categoriesOf, expensesByCategory, inPeriod, monthLabel, monthPeriod, monthsOf, movementsOf, rangeLabel, shortMonth, totalsOf, unpaidOf, yearPeriod,
+  ENTRY_COLUMNS, FINANCE_INVOICE_COLUMNS, categoriesOf, expensesByCategory, inPeriod, monthLabel, monthPeriod, latestMonthsOf, movementsOf, rangeLabel, shortMonth, totalsOf, unpaidOf, yearPeriod,
   type CashEntry, type EntryKind, type FinanceData, type FinanceInvoice, type Period,
 } from '@/lib/finance';
 import { formatDate, formatRupiah, nowInput, toContact, type InvoiceContact } from '@/lib/invoices';
@@ -99,7 +99,7 @@ function FinanceReport({ data, contact, reload }: { data: FinanceData; contact: 
   const rows = label ? inPeriod(all, period) : [];
   const { income, expense, balance } = totalsOf(rows);
   const chartYear = mode === 'range' && rangeOk ? Number(range.to.slice(0, 4)) : year;
-  const months = monthsOf(all, chartYear);
+  const months = latestMonthsOf(all, chartYear, nowInput().slice(0, 10));
   const highest = Math.max(1, ...months.flatMap((row) => [row.income, row.expense]));
   const unpaid = unpaidOf(data.invoices);
   const listed = rows.filter((row) => kind === 'all' || row.kind === kind);
@@ -195,6 +195,7 @@ function FinanceReport({ data, contact, reload }: { data: FinanceData; contact: 
             <table className="w-full text-xs tabular-nums sm:text-sm">
               <thead>
                 <tr className="text-right text-muted-foreground">
+                  <th scope="col" className="w-8 pr-3 font-normal">No</th>
                   <th scope="col" className="py-1.5 text-left font-normal">Bulan</th>
                   <td aria-hidden="true" className="hidden w-1/4 sm:table-cell" />
                   <th scope="col" className="font-normal">Masuk</th>
@@ -203,8 +204,9 @@ function FinanceReport({ data, contact, reload }: { data: FinanceData; contact: 
                 </tr>
               </thead>
               <tbody>
-                {months.map((row) => (
+                {months.map((row, index) => (
                   <tr key={row.month} className="border-t border-border text-right">
+                    <td className="pr-3 text-muted-foreground">{index + 1}</td>
                     <th scope="row" className="py-2 text-left font-medium">{shortMonth(row.month)}</th>
                     <td aria-hidden="true" className="hidden px-3 sm:table-cell"><div className="space-y-0.5">{bar(row.income, INCOME.color)}{bar(row.expense, EXPENSE.color)}</div></td>
                     <td className="pl-2">{formatRupiah(row.income)}</td>
@@ -228,9 +230,10 @@ function FinanceReport({ data, contact, reload }: { data: FinanceData; contact: 
             <p className="border-t border-border px-6 py-12 text-center text-muted-foreground">Belum ada catatan pada periode ini.</p>
           ) : (
             <ul className="divide-y divide-border border-t border-border">
-              {listed.slice((shownPage - 1) * PAGE_SIZE, shownPage * PAGE_SIZE).map(({ id, kind: rowKind, amount, time, title, note, invoiceId, entry }) => (
+              {listed.slice((shownPage - 1) * PAGE_SIZE, shownPage * PAGE_SIZE).map(({ id, kind: rowKind, amount, time, title, note, invoiceId, entry }, index) => (
                 <li key={id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
-                  <div className="min-w-0 flex-1 basis-48">
+                  <span className="w-6 shrink-0 text-right text-muted-foreground tabular-nums">{(shownPage - 1) * PAGE_SIZE + index + 1}</span>
+                  <div className="min-w-0 flex-1 basis-40">
                     <p className="font-medium wrap-anywhere">{title}</p>
                     <p className="text-xs text-muted-foreground">{invoiceId ? <Link href={`/admin/invoices/${invoiceId}`} className="underline underline-offset-2 hover:text-foreground">{note}</Link> : note}, {formatDate(time)}</p>
                   </div>

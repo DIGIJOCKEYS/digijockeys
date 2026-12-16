@@ -21,7 +21,7 @@ export default function BankAccountsDialog({ onClose }: { onClose: () => void })
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
-    const { data, error: failure } = await createClient().from('bank_accounts').select(BANK_COLUMNS).order('created_at');
+    const { data, error: failure } = await createClient().from('bank_accounts').select(BANK_COLUMNS).order('created_at', { ascending: false });
     setFailed(Boolean(failure));
     if (!failure) setAccounts(data as BankAccount[]);
   }, []);
@@ -64,9 +64,10 @@ export default function BankAccountsDialog({ onClose }: { onClose: () => void })
         {accounts?.length === 0 && <p className="text-muted-foreground">Belum ada rekening. Tambahkan bank atau e-wallet yang dipakai klien untuk membayar.</p>}
         {Boolean(accounts?.length) && (
           <ul className="divide-y divide-border rounded-lg border border-border">
-            {accounts?.map((account) => (
+            {accounts?.map((account, index) => (
               <li key={account.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
                 <div className={`flex min-w-0 flex-1 items-center gap-3 ${account.is_active ? '' : 'opacity-60'}`}>
+                  <span className="w-6 shrink-0 text-right text-muted-foreground tabular-nums">{index + 1}</span>
                   {account.logo_path && <BankLogo path={account.logo_path} />}
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-2 text-muted-foreground">{account.bank_name}{!account.is_active && <Badge variant="secondary">Nonaktif</Badge>}</p>

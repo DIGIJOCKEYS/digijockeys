@@ -63,7 +63,8 @@ export default function RecentActivity({ range, links }: { range: number; links:
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="pl-6">Waktu</TableHead>
+                  <TableHead className="w-14 pl-6 text-right">No</TableHead>
+                  <TableHead>Waktu</TableHead>
                   <TableHead>Kejadian</TableHead>
                   <TableHead>Link</TableHead>
                   <TableHead>Perangkat</TableHead>
@@ -71,9 +72,10 @@ export default function RecentActivity({ range, links }: { range: number; links:
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {events.map((event) => (
+                {events.map((event, index) => (
                   <TableRow key={event.id}>
-                    <TableCell className="whitespace-nowrap pl-6 tabular-nums">
+                    <TableCell className="pl-6 text-right text-muted-foreground tabular-nums">{(page - 1) * PAGE_SIZE + index + 1}</TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">
                       {new Date(event.created_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                     </TableCell>
                     <TableCell>

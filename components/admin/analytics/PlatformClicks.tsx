@@ -64,6 +64,7 @@ export default function PlatformClicks({ rows, links, days, daily, devices, tota
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-12 text-right">No</TableHead>
                 <TableHead>Platform</TableHead>
                 <TableHead className="text-right">Klik</TableHead>
                 <TableHead className="text-right">Porsi</TableHead>
@@ -77,10 +78,11 @@ export default function PlatformClicks({ rows, links, days, daily, devices, tota
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((row) => {
+              {rows.map((row, index) => {
                 const link = links.get(row.key);
                 return (
                   <TableRow key={row.key} data-state={picked === row.key ? 'selected' : undefined}>
+                    <TableCell className="text-right text-muted-foreground tabular-nums">{index + 1}</TableCell>
                     <TableCell>
                       <button type="button" onClick={() => setPicked(row.key)} className="flex items-center gap-2 font-medium hover:underline" title="Tampilkan di grafik">
                         <LinkIcon icon={link?.icon ?? 'link'} className="size-5" />
@@ -104,6 +106,7 @@ export default function PlatformClicks({ rows, links, days, daily, devices, tota
                 );
               })}
               <TableRow className="bg-muted/40 font-semibold">
+                <TableCell />
                 <TableCell>Total</TableCell>
                 <TableCell className="text-right tabular-nums">{formatNumber(totalClicks)}</TableCell>
                 <TableCell className="text-right tabular-nums">{totalClicks ? '100%' : '–'}</TableCell>

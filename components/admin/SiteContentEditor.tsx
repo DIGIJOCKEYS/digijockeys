@@ -5,7 +5,7 @@ import { ExternalLink, LoaderCircle, Save } from 'lucide-react';
 import PageHeader from '@/components/shared/PageHeader';
 import { notify } from '@/components/shared/ActionToast';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { createClient } from '@/lib/supabase/client';
 
 type EditablePage<Value> = {
@@ -28,13 +28,22 @@ interface SiteContentEditorProps<Value, Page extends EditablePage<Value>> {
   parse: (value: unknown, defaults: Value) => Value | null;
   /** True blocks saving: the website would show the defaults again. */
   isEmpty: (value: Value) => boolean;
-  children: (page: Page, value: Value, onChange: (value: Value) => void) => ReactNode;
+  children: (editor: {
+    page: Page;
+    value: Value;
+    /** Keeps a change on this screen until the admin saves. */
+    change: (value: Value) => void;
+    /** Saves right away. False when that failed; the admin is told with `message` when it worked. */
+    save: (value: Value, message?: string) => Promise<boolean>;
+    saving: boolean;
+  }) => ReactNode;
 }
 
-/** Loads and saves rows of site_content: one button per page, then its fields. A page that was never saved starts from its defaults. */
+/** Loads and saves rows of site_content: one button per page, then its content, and a save bar while something is not saved. A page that was never saved starts from its defaults. */
 export default function SiteContentEditor<Value, Page extends EditablePage<Value>>({ title, description, pages, parse, isEmpty, children }: SiteContentEditorProps<Value, Page>) {
   const [content, setContent] = useState<Record<string, Value>>(() => Object.fromEntries(pages.map((item) => [item.key, item.defaults])));
-  const [dirty, setDirty] = useState<Record<string, boolean>>({});
+  // Changes that are not saved yet, per page.
+  const [drafts, setDrafts] = useState<Record<string, Value>>({});
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
   const [activeKey, setActiveKey] = useState(pages[0].key);
   const [saving, setSaving] = useState(false);
@@ -58,7 +67,7 @@ export default function SiteContentEditor<Value, Page extends EditablePage<Value
   }, [load]);
 
   // Closing or reloading the tab with unsaved text asks first.
-  const unsaved = Object.values(dirty).some(Boolean);
+  const unsaved = Object.keys(drafts).length > 0;
   useEffect(() => {
     if (!unsaved) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -66,30 +75,39 @@ export default function SiteContentEditor<Value, Page extends EditablePage<Value
     return () => window.removeEventListener('beforeunload', warn);
   }, [unsaved]);
 
-  const change = (value: Value) => {
-    setContent((current) => ({ ...current, [activeKey]: value }));
-    setDirty((current) => ({ ...current, [activeKey]: true }));
+  const draft = drafts[activeKey];
+  const discard = () => setDrafts((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== activeKey)));
+
+  const save = async (value: Value, message?: string) => {
+    const items = parse(value, page.defaults);
+    if (!items) return false;
+    setSaving(true);
+    const { error } = await createClient().from('site_content').upsert({ key: activeKey, items });
+    setSaving(false);
+    if (error) {
+      notify('Could not save the page.', 'error');
+      return false;
+    }
+    setContent((current) => ({ ...current, [activeKey]: items }));
+    discard();
+    if (message) notify(message);
+    return true;
   };
 
-  const save = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSaving(true);
-    const { error } = await createClient().from('site_content').upsert({ key: activeKey, items: parse(content[activeKey], page.defaults) });
-    setSaving(false);
-    if (error) return notify('Could not save the page.', 'error');
-    setDirty((current) => ({ ...current, [activeKey]: false }));
-    notify('Page saved.');
+    if (draft !== undefined) void save(draft, 'Tersimpan. Perubahannya tampil di website dalam beberapa detik.');
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         title={title}
         description={description}
         action={
           <Button variant="outline" render={<a href={page.href} target="_blank" rel="noopener noreferrer" />}>
             <ExternalLink className="size-4" />
-            Lihat halaman
+            Lihat di website
           </Button>
         }
       />
@@ -117,27 +135,26 @@ export default function SiteContentEditor<Value, Page extends EditablePage<Value
             {pages.map((item) => (
               <Button key={item.key} variant={item.key === activeKey ? 'default' : 'outline'} aria-pressed={item.key === activeKey} disabled={saving} onClick={() => setActiveKey(item.key)}>
                 {item.label}
+                {drafts[item.key] !== undefined && <span className="size-2 rounded-full bg-amber-500"><span className="sr-only">belum disimpan</span></span>}
               </Button>
             ))}
           </div>
-          <Card>
-            <CardHeader>
-              <CardTitle>{page.label}</CardTitle>
-              <CardDescription>{page.description}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={save} className="space-y-4">
-                <Fragment key={activeKey}>{children(page, content[activeKey], change)}</Fragment>
-                <div className="flex items-center justify-end gap-3">
-                  {dirty[activeKey] && <p className="text-sm text-muted-foreground">Belum disimpan</p>}
-                  <Button type="submit" disabled={saving || isEmpty(content[activeKey])}>
+          <form onSubmit={submit} className="space-y-4">
+            {page.description && <p className="text-sm text-muted-foreground">{page.description}</p>}
+            <Fragment key={activeKey}>{children({ page, value: draft ?? content[activeKey], change: (value) => setDrafts((current) => ({ ...current, [activeKey]: value })), save, saving })}</Fragment>
+            {draft !== undefined && (
+              <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-popover px-4 py-3 shadow-lg">
+                <p role="status" className="text-sm font-medium">{isEmpty(draft) ? 'Minimal harus ada satu paket.' : 'Ada perubahan yang belum disimpan.'}</p>
+                <div className="flex gap-2">
+                  <Button type="button" variant="outline" disabled={saving} onClick={discard}>Batalkan</Button>
+                  <Button type="submit" disabled={saving || isEmpty(draft)}>
                     {saving ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
-                    Simpan halaman
+                    Simpan
                   </Button>
                 </div>
-              </form>
-            </CardContent>
-          </Card>
+              </div>
+            )}
+          </form>
         </>
       )}
     </div>

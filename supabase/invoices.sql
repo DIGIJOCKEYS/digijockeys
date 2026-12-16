@@ -309,6 +309,22 @@ $$;
 revoke all on function public.shared_invoice(uuid) from public;
 grant execute on function public.shared_invoice(uuid) to anon, authenticated;
 
+-- Why a link shows nothing: 'cancelled' or 'paid'. Null for an open link or an unknown token. Gives away nothing else.
+create or replace function public.closed_invoice_reason(p_token uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case when i.work_status = 'cancelled' then 'cancelled' when public.shared_invoice(p_token) is null then 'paid' end
+  from public.invoices i
+  where i.share_token = p_token;
+$$;
+
+revoke all on function public.closed_invoice_reason(uuid) from public;
+grant execute on function public.closed_invoice_reason(uuid) to anon, authenticated;
+
 -- 6. Transfer proofs: a private bucket (site-media is public) ----
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

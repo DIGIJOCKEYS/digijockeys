@@ -268,6 +268,7 @@ export default function ReviewsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-12 text-right">No</TableHead>
                     <TableHead>Pelanggan</TableHead>
                     <TableHead>Layanan</TableHead>
                     <TableHead>Penilaian</TableHead>
@@ -279,8 +280,9 @@ export default function ReviewsPage() {
                 </TableHeader>
 
                 <TableBody>
-                  {filteredTestimonials.map((testimonial) => (
+                  {filteredTestimonials.map((testimonial, index) => (
                     <TableRow key={testimonial.id}>
+                      <TableCell className="text-right text-muted-foreground tabular-nums">{index + 1}</TableCell>
                       <TableCell>
                         <div className="flex min-w-[190px] items-center gap-3">
                           <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted text-xs font-semibold">

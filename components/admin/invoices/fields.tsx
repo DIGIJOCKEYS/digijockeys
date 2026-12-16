@@ -95,6 +95,7 @@ export async function prepareProof(file: File) {
 /** Opens a private proof in a new tab. False when that failed. */
 export async function openProof(path: string) {
   const tab = window.open('', '_blank'); // opened now, because browsers block it after waiting
+  if (tab) tab.opener = null; // the file gets no hold on the admin
   const { data } = await createClient().storage.from('payment-proofs').createSignedUrl(path, 60);
   if (data && tab) tab.location.href = data.signedUrl;
   else tab?.close();

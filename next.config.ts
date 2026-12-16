@@ -28,6 +28,11 @@ const nextConfig: NextConfig = {
     },
   ],
   cacheComponents: true,
+  cacheLife: {
+    // What the admin edits. Pages are ready right away; after 10 seconds the next visit fetches new content in the background.
+    // Not the built-in "seconds": anything that expires within 5 minutes is left out of the ready-made page, so every visitor waits for the database.
+    content: { stale: 30, revalidate: 10, expire: 86400 },
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

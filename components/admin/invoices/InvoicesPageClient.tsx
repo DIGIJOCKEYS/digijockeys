@@ -50,7 +50,7 @@ export default function InvoicesPageClient() {
   useEffect(() => {
     void (async () => {
       // shortcut: loads every invoice (the API stops at 1000 rows), move search and paging to the database before that.
-      const { data, error } = await createClient().from('invoices').select(INVOICE_ROW_COLUMNS).order('invoice_date', { ascending: false }).order('number', { ascending: false });
+      const { data, error } = await createClient().from('invoices').select(INVOICE_ROW_COLUMNS).order('created_at', { ascending: false });
       if (error) setFailed(true);
       else setInvoices(data as unknown as InvoiceRow[]);
     })();
@@ -93,21 +93,22 @@ export default function InvoicesPageClient() {
                 <p className="px-6 py-12 text-center text-muted-foreground">Tidak ada invoice yang cocok.</p>
               ) : (
                 <ul className="divide-y divide-border">
-                  {shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((invoice) => {
+                  {shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((invoice, index) => {
                     const { total, remaining, settled } = summarize(invoice);
                     return (
                       <li key={invoice.id}>
-                        <Link href={`/admin/invoices/${invoice.id}`} className="grid gap-x-6 gap-y-2 px-4 py-4 transition-colors hover:bg-muted/50 sm:grid-cols-[minmax(0,1fr)_auto_9rem] sm:items-center sm:px-6">
+                        <Link href={`/admin/invoices/${invoice.id}`} className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 px-4 py-4 transition-colors hover:bg-muted/50 sm:grid-cols-[1.5rem_minmax(0,1fr)_auto_9rem] sm:items-center sm:px-6">
+                          <span className="text-right text-muted-foreground tabular-nums">{(page - 1) * PAGE_SIZE + index + 1}</span>
                           <div className="min-w-0">
                             <p className="truncate font-semibold">{clientLabel(invoice.clients)}</p>
                             <p className="truncate text-muted-foreground">{invoice.invoice_items.map((item) => item.service_name).join(', ')}</p>
                             <p className="text-xs text-muted-foreground tabular-nums">{invoice.number}, jatuh tempo {formatDate(invoice.due_date)}</p>
                           </div>
-                          <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end sm:gap-1">
+                          <div className="col-start-2 flex flex-wrap items-center gap-2 sm:col-start-auto sm:flex-col sm:items-end sm:gap-1">
                             <PaymentBadge invoice={invoice} />
                             {invoice.work_status !== 'cancelled' && <span className="text-xs text-muted-foreground">{workStatusLabel(invoice.work_status)}</span>}
                           </div>
-                          <div className="tabular-nums sm:text-right">
+                          <div className="col-start-2 tabular-nums sm:col-start-auto sm:text-right">
                             <p className="font-semibold">{formatRupiah(total)}</p>
                             {!settled && invoice.work_status !== 'cancelled' && remaining !== total && <p className="text-xs text-muted-foreground">Sisa {formatRupiah(remaining)}</p>}
                           </div>

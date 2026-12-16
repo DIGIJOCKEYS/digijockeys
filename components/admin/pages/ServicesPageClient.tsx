@@ -193,6 +193,7 @@ export default function ServicesPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-12 text-right">No</TableHead>
                     <TableHead>Sampul</TableHead>
                     <TableHead>Nama Layanan</TableHead>
                     <TableHead>Kategori</TableHead>
@@ -203,8 +204,9 @@ export default function ServicesPage() {
                 </TableHeader>
 
                 <TableBody>
-                  {filteredServices.map((service) => (
+                  {filteredServices.map((service, index) => (
                     <TableRow key={service.id}>
+                      <TableCell className="text-right text-muted-foreground tabular-nums">{index + 1}</TableCell>
                       <TableCell>
                         <div className="relative size-14 overflow-hidden rounded-lg border border-border bg-muted">
                           {service.coverImage ? <Image src={service.coverImage} alt={`Sampul ${service.name}`} fill sizes="56px" unoptimized className="object-cover" /> : <BriefcaseBusiness className="m-auto size-5 text-muted-foreground" />}

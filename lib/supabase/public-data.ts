@@ -3,6 +3,7 @@ import { cacheLife } from 'next/cache';
 import { parseProjectDetails } from '@/lib/projects';
 import { defaultPrices, parsePrices, type PackageKey } from '@/lib/service-packages';
 import { defaultContent, defaultContentDate, parseItems, type ContentKey } from '@/lib/site-content';
+import type { ClosedReason } from '@/components/invoice/ClosedInvoice';
 import type { SharedInvoice } from '@/lib/invoices';
 import { fallbackLinks, isAllowedLinkUrl, type HubLink } from '@/lib/links';
 
@@ -44,7 +45,7 @@ function mediaUrl(path: string | null) {
 
 export async function getSiteSettings(): Promise<SiteSettings> {
   'use cache';
-  cacheLife('seconds');
+  cacheLife('content');
   if (!publicDb) return defaultSettings;
   const { data } = await publicDb.from('site_settings').select('business_name,tagline,description,logo_path,favicon_path,email,phone_number,whatsapp,instagram,meta_title,meta_description,keywords').eq('id', 1).maybeSingle();
   const settings = {
@@ -60,7 +61,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 
 export async function getServices() {
   'use cache';
-  cacheLife('seconds');
+  cacheLife('content');
   if (!publicDb) return [];
   const { data } = await publicDb.from('services').select('id,name,category,description,cover_image').eq('status', 'active').order('created_at', { ascending: false });
   return (data ?? []).map((service) => ({ ...service, cover_image: mediaUrl(service.cover_image) }));
@@ -68,7 +69,7 @@ export async function getServices() {
 
 export async function getProjects() {
   'use cache';
-  cacheLife('seconds');
+  cacheLife('content');
   if (!publicDb) return [];
   const { data } = await publicDb.from('portfolio_projects').select('id,project_name,category,description,cover_image,project_url,service_id,slug,details,portfolio_images(id,image_path,alt_text,sort_order)').eq('status', 'published').order('created_at', { ascending: false });
   return (data ?? []).map((project) => ({
@@ -85,7 +86,7 @@ export async function getProjects() {
 
 export async function getTestimonials() {
   'use cache';
-  cacheLife('seconds');
+  cacheLife('content');
   if (!publicDb) return [];
   const { data } = await publicDb.from('testimonials').select('id,customer_name,service_id,rating,description,created_at,services(name)').eq('status', 'published').order('created_at', { ascending: false });
   return data ?? [];
@@ -93,7 +94,7 @@ export async function getTestimonials() {
 
 export async function getProofs() {
   'use cache';
-  cacheLife('seconds');
+  cacheLife('content');
   if (!publicDb) return [];
   const { data } = await publicDb.from('customer_proofs').select('id,image_path,description,proof_date,services(name)').eq('status', 'published').order('proof_date', { ascending: false });
   return (data ?? []).map((proof) => ({ ...proof, image_path: mediaUrl(proof.image_path) ?? proof.image_path }));
@@ -102,7 +103,7 @@ export async function getProofs() {
 /** The FAQ, privacy or terms text saved in the admin, else the built-in one. */
 export async function getSiteContent(key: ContentKey) {
   'use cache';
-  cacheLife('seconds');
+  cacheLife('content');
   const { data } = publicDb ? await publicDb.from('site_content').select('items,updated_at').eq('key', key).maybeSingle() : { data: null };
   const items = parseItems(data?.items);
   return data && items.length ? { items, updatedAt: data.updated_at as string } : { items: defaultContent[key], updatedAt: defaultContentDate };
@@ -111,24 +112,34 @@ export async function getSiteContent(key: ContentKey) {
 /** A service's price cards and notes saved in the admin, else the built-in ones. */
 export async function getServicePrices(key: PackageKey) {
   'use cache';
-  cacheLife('seconds');
+  cacheLife('content');
   const { data } = publicDb ? await publicDb.from('site_content').select('items').eq('key', key).maybeSingle() : { data: null };
   const defaults = defaultPrices(key);
   return parsePrices(data?.items, defaults) ?? defaults;
 }
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 /** The invoice behind a client's link. Null when the link is wrong or has expired. Never cached. */
 export async function getSharedInvoice(token: string): Promise<(SharedInvoice & { expires_at: string | null }) | null> {
-  if (!publicDb || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(token)) return null;
+  if (!publicDb || !UUID.test(token)) return null;
   const { data, error } = await publicDb.rpc('shared_invoice', { p_token: token });
   if (error) throw new Error(`The invoice could not be read: ${error.message}`);
   return data;
 }
 
+/** Why a link shows no invoice. */
+export async function getClosedReason(token: string): Promise<ClosedReason> {
+  if (!publicDb || !UUID.test(token)) return 'not_found';
+  const { data, error } = await publicDb.rpc('closed_invoice_reason', { p_token: token });
+  if (error) console.error('The reason of a closed invoice link could not be read:', error.message);
+  return data ?? 'not_found';
+}
+
 /** Active links for /links, in the admin's order. Falls back to the built-in list if the table is missing or empty. */
 export async function getHubLinks(): Promise<HubLink[]> {
   'use cache';
-  cacheLife('seconds');
+  cacheLife('content');
   if (!publicDb) return fallbackLinks;
   const { data, error } = await publicDb
     .from('hub_links')

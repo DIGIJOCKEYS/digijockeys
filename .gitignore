@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local only: Claude settings and the video projects kept in this folder
+/.claude/
+/reels-perkenalan/
+/satu-ronde/
+/video-web/

@@ -53,8 +53,8 @@ export default function InvoiceDetail({ id }: { id: string }) {
   if (!invoice) return <LoadState loading failed={failed} />;
 
   const { total, paid, remaining, settled } = summarize(invoice);
-  const payments = [...invoice.payments].sort((a, b) => a.number - b.number);
-  const adjustments = sortAdjustments(invoice.invoice_adjustments);
+  const payments = [...invoice.payments].sort((a, b) => b.number - a.number);
+  const adjustments = sortAdjustments(invoice.invoice_adjustments).reverse();
   const cancelled = invoice.work_status === 'cancelled';
   const finished = invoice.work_status === 'done';
   const expiry = linkExpiry(invoice);
@@ -185,8 +185,9 @@ export default function InvoiceDetail({ id }: { id: string }) {
             <CardContent className="space-y-4">
               {adjustments.length > 0 && (
                 <ul className="divide-y divide-border">
-                  {adjustments.map((row) => (
+                  {adjustments.map((row, index) => (
                     <li key={row.id} className="flex items-center gap-3 py-2 first:pt-0">
+                      <span className="shrink-0 text-muted-foreground tabular-nums">{index + 1}</span>
                       <span className="min-w-0 flex-1 wrap-anywhere">{row.description}<span className="block text-xs text-muted-foreground">{row.amount > 0 ? 'Tambahan' : 'Potongan'}, {formatDate(row.adjusted_on)}</span></span>
                       <span className="font-medium tabular-nums">{row.amount > 0 ? '+' : ''}{formatRupiah(row.amount)}</span>
                       <Button variant="ghost" size="icon-sm" aria-label={`Hapus ${row.description}`} title="Hapus" className="text-destructive hover:text-destructive" onClick={() => setDeleting({ kind: 'adjustment', row })}><Trash2 /></Button>

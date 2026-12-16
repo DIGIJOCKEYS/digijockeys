@@ -156,6 +156,7 @@ export default function LinkManager() {
                   return (
                   <li key={link.id} className={`flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:px-6 ${link.is_active ? '' : 'opacity-60'}`}>
                     <div className="flex min-w-0 flex-1 items-center gap-4">
+                      <span className="w-6 shrink-0 text-right text-muted-foreground tabular-nums">{index + 1}</span>
                       <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted">
                         <LinkIcon icon={link.icon} />
                       </span>

@@ -23,12 +23,12 @@ export default function LoginForm() {
     setError('');
 
     if (!email.trim() || !password.trim()) {
-      setError('Please enter your email and password.');
+      setError('Isi email dan password dulu.');
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError('Please enter a valid email address.');
+      setError('Alamat email tidak lengkap.');
       return;
     }
 
@@ -36,16 +36,17 @@ export default function LoginForm() {
     try {
       const supabase = createClient();
       const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (error) throw error;
+      if (error) return setError(error.code === 'invalid_credentials' ? 'Email atau password salah.' : 'Belum bisa masuk. Periksa koneksi internet, lalu coba lagi.');
       const { data: profile, error: profileError } = await supabase.from('profiles').select('id').eq('id', data.user.id).maybeSingle();
-      if (profileError || !profile) {
+      if (profileError) throw profileError;
+      if (!profile) {
         await supabase.auth.signOut();
-        throw new Error('This account is not authorized as an administrator.');
+        return setError('Akun ini bukan akun administrator.');
       }
       router.replace('/admin');
       router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in. Please try again.');
+    } catch {
+      setError('Belum bisa masuk. Periksa koneksi internet, lalu coba lagi.');
     } finally {
       setLoading(false);
     }
@@ -56,7 +57,7 @@ export default function LoginForm() {
       {/* Email */}
       <div className="space-y-2">
         <Label htmlFor="email" className="text-sm font-medium text-foreground">
-          Email Address
+          Email
         </Label>
 
         <div className="relative">
@@ -90,7 +91,7 @@ export default function LoginForm() {
           <Input
             id="password"
             type={showPassword ? 'text' : 'password'}
-            placeholder="Enter your password"
+            placeholder="Password Anda"
             autoComplete="current-password"
             value={password}
             onChange={(e) => {
@@ -105,7 +106,7 @@ export default function LoginForm() {
             type="button"
             onClick={() => setShowPassword(!showPassword)}
             disabled={loading}
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
             className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -134,11 +135,11 @@ export default function LoginForm() {
         {loading ? (
           <>
             <Loader2 size={18} className="mr-2 animate-spin" />
-            Signing in...
+            Sedang masuk…
           </>
         ) : (
           <>
-            Sign In
+            Masuk
             <ArrowRight size={18} className="ml-2 transition-transform duration-300 group-hover:translate-x-1" />
           </>
         )}

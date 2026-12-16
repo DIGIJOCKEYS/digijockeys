@@ -300,6 +300,7 @@ export default function PortfolioPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-12 text-right">No</TableHead>
                     <TableHead>Proyek</TableHead>
                     <TableHead>Kategori</TableHead>
                     <TableHead>Status</TableHead>
@@ -310,8 +311,9 @@ export default function PortfolioPage() {
                 </TableHeader>
 
                 <TableBody>
-                  {filteredPortfolio.map((project) => (
+                  {filteredPortfolio.map((project, index) => (
                     <TableRow key={project.id}>
+                      <TableCell className="text-right text-muted-foreground tabular-nums">{index + 1}</TableCell>
                       {/* Project Information */}
                       <TableCell>
                         <div className="flex min-w-[230px] items-center gap-3">
@@ -337,7 +339,7 @@ export default function PortfolioPage() {
                       </TableCell>
 
                       {/* Updated Date */}
-                      <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{project.updatedAt}</TableCell>
+                      <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{new Date(project.updatedAt).toLocaleDateString('id-ID')}</TableCell>
 
                       {/* Preview */}
                       <TableCell>

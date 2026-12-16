@@ -38,8 +38,8 @@ export default function ContentItemsEditor({ id, items, onChange, titleLabel = '
             <details>
               <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">Versi Inggris (opsional)</summary>
               <div className="mt-3 space-y-3">
-                <Input aria-label={`${titleLabel} (English)`} placeholder={`${titleLabel} (English)`} value={item.title_en} maxLength={150} onChange={(event) => patch({ title_en: event.target.value })} />
-                <Textarea aria-label={`${textLabel} (English)`} placeholder={`${textLabel} (English)`} value={item.text_en} maxLength={3000} rows={3} onChange={(event) => patch({ text_en: event.target.value })} />
+                <Input aria-label={`${titleLabel} (Inggris)`} placeholder={`${titleLabel} (Inggris)`} value={item.title_en} maxLength={150} onChange={(event) => patch({ title_en: event.target.value })} />
+                <Textarea aria-label={`${textLabel} (Inggris)`} placeholder={`${textLabel} (Inggris)`} value={item.text_en} maxLength={3000} rows={3} onChange={(event) => patch({ text_en: event.target.value })} />
               </div>
             </details>
           </>

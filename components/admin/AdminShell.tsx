@@ -8,6 +8,7 @@ import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import ActionToast from '@/components/shared/ActionToast';
 
@@ -41,6 +42,7 @@ export default function AdminShell({ children }: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [authorized, setAuthorized] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [adminProfile, setAdminProfile] = useState<AdminProfile>({ fullName: 'Administrator', email: '', avatarUrl: '' });
   useEffect(() => {
     let active = true;
@@ -48,12 +50,16 @@ export default function AdminShell({ children }: AdminShellProps) {
     void (async () => {
       const {
         data: { user },
+        error: userError,
       } = await supabase.auth.getUser();
+      // A lost connection is not a sign-out.
+      if (userError && isAuthRetryableFetchError(userError)) return setFailed(true);
       if (!user) {
         router.replace('/login');
         return;
       }
-      const { data: profile } = await supabase.from('profiles').select('id,full_name,email,avatar_path').eq('id', user.id).maybeSingle();
+      const { data: profile, error: profileError } = await supabase.from('profiles').select('id,full_name,email,avatar_path').eq('id', user.id).maybeSingle();
+      if (profileError) return setFailed(true);
       if (!profile) {
         await supabase.auth.signOut();
         router.replace('/login');
@@ -82,10 +88,10 @@ export default function AdminShell({ children }: AdminShellProps) {
   if (!authorized)
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <div role="status" className="flex items-center gap-3 text-sm text-muted-foreground">
+        {failed ? <p role="alert" className="px-6 text-center text-sm">Admin gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.</p> : <div role="status" className="flex items-center gap-3 text-sm text-muted-foreground">
           <span className="size-5 animate-spin rounded-full border-2 border-muted border-t-primary" />
           Tunggu ya bro🥱…
-        </div>
+        </div>}
       </div>
     );
   return (

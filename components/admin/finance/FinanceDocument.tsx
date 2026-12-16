@@ -1,6 +1,6 @@
 import { Sheet } from '@/components/invoice/InvoiceDocument';
-import { expensesByCategory, monthsOf, shortMonth, totalsOf, type Movement } from '@/lib/finance';
-import { formatDate, formatRupiah, type InvoiceContact } from '@/lib/invoices';
+import { expensesByCategory, latestMonthsOf, shortMonth, totalsOf, type Movement } from '@/lib/finance';
+import { formatDate, formatRupiah, nowInput, type InvoiceContact } from '@/lib/invoices';
 
 interface FinanceDocumentProps {
   label: string;
@@ -29,8 +29,8 @@ export default function FinanceDocument({ label, rows, year, contact }: FinanceD
         <section className="inv-part">
           <p className="inv-heading">Uang keluar untuk apa</p>
           <table className="inv-table">
-            <thead><tr><th>Kategori</th><th className="inv-amount">Jumlah</th></tr></thead>
-            <tbody>{categories.map((row) => <tr key={row.category}><td>{row.category}</td><td className="inv-amount">{formatRupiah(row.amount)}</td></tr>)}</tbody>
+            <thead><tr><th className="inv-no">No</th><th>Kategori</th><th className="inv-amount">Jumlah</th></tr></thead>
+            <tbody>{categories.map((row, index) => <tr key={row.category}><td className="inv-no">{index + 1}</td><td>{row.category}</td><td className="inv-amount">{formatRupiah(row.amount)}</td></tr>)}</tbody>
           </table>
         </section>
       )}
@@ -39,10 +39,10 @@ export default function FinanceDocument({ label, rows, year, contact }: FinanceD
         <section className="inv-part">
           <p className="inv-heading">Per bulan</p>
           <table className="inv-table">
-            <thead><tr><th>Bulan</th><th className="inv-amount">Masuk</th><th className="inv-amount">Keluar</th><th className="inv-amount">Sisa</th></tr></thead>
+            <thead><tr><th className="inv-no">No</th><th>Bulan</th><th className="inv-amount">Masuk</th><th className="inv-amount">Keluar</th><th className="inv-amount">Sisa</th></tr></thead>
             <tbody>
-              {monthsOf(rows, year).map((row) => (
-                <tr key={row.month}><td>{shortMonth(row.month)}</td><td className="inv-amount">{formatRupiah(row.income)}</td><td className="inv-amount">{formatRupiah(row.expense)}</td><td className="inv-amount">{formatRupiah(row.balance)}</td></tr>
+              {latestMonthsOf(rows, year, nowInput().slice(0, 10)).map((row, index) => (
+                <tr key={row.month}><td className="inv-no">{index + 1}</td><td>{shortMonth(row.month)}</td><td className="inv-amount">{formatRupiah(row.income)}</td><td className="inv-amount">{formatRupiah(row.expense)}</td><td className="inv-amount">{formatRupiah(row.balance)}</td></tr>
               ))}
             </tbody>
           </table>
@@ -53,10 +53,11 @@ export default function FinanceDocument({ label, rows, year, contact }: FinanceD
         <p className="inv-heading">Rincian</p>
         {rows.length === 0 ? <p>Tidak ada uang masuk atau keluar pada periode ini.</p> : (
           <table className="inv-table">
-            <thead><tr><th>Waktu</th><th>Keterangan</th><th className="inv-amount">Masuk</th><th className="inv-amount">Keluar</th></tr></thead>
+            <thead><tr><th className="inv-no">No</th><th>Waktu</th><th>Keterangan</th><th className="inv-amount">Masuk</th><th className="inv-amount">Keluar</th></tr></thead>
             <tbody>
-              {rows.map((row) => (
+              {rows.map((row, index) => (
                 <tr key={row.id}>
+                  <td className="inv-no">{index + 1}</td>
                   <td className="inv-small">{formatDate(row.time)}</td>
                   <td>{row.title}<p className="inv-small inv-soft">{row.note}</p></td>
                   <td className="inv-amount">{row.kind === 'income' && formatRupiah(row.amount)}</td>

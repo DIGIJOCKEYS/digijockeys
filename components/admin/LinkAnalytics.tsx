@@ -217,6 +217,7 @@ export default function LinkAnalytics() {
                 <Table>
                   <TableHeader>
                     <TableRow>
+                      <TableHead className="w-12 text-right">No</TableHead>
                       <TableHead>Tanggal</TableHead>
                       <TableHead className="text-right">Kunjungan</TableHead>
                       <TableHead className="text-right">Klik</TableHead>
@@ -224,8 +225,9 @@ export default function LinkAnalytics() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {[...days].reverse().map((d) => (
+                    {[...days].reverse().map((d, index) => (
                       <TableRow key={d.day}>
+                        <TableCell className="text-right text-muted-foreground tabular-nums">{index + 1}</TableCell>
                         <TableCell>{shortDay(d.day)} {d.day.slice(0, 4)}</TableCell>
                         <TableCell className="text-right tabular-nums">{formatNumber(d.visits)}</TableCell>
                         <TableCell className="text-right tabular-nums">{formatNumber(d.clicks)}</TableCell>

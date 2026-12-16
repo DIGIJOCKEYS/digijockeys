@@ -70,7 +70,7 @@ export default function ProofsPage() {
   const [previewProof, setPreviewProof] = useState<CustomerProof | null>(null);
   const loadProofs = async () => {
     const db = createClient();
-    const [{ data, error }, { data: serviceRows }] = await Promise.all([db.from('customer_proofs').select('*, services(id,name,category)').order('proof_date', { ascending: false }), db.from('services').select('id,name,category').eq('status', 'active').order('category')]);
+    const [{ data, error }, { data: serviceRows }] = await Promise.all([db.from('customer_proofs').select('*, services(id,name,category)').order('proof_date', { ascending: false }).order('created_at', { ascending: false }), db.from('services').select('id,name,category').eq('status', 'active').order('category')]);
     setServices((serviceRows ?? []) as ProofService[]);
     if (error) setError(error.message); else { setProofs((data ?? []).map((p) => { const service = p.services as { id: string; name: string; category: string } | null; const image = p.image_path.startsWith('http') ? p.image_path : db.storage.from('site-media').getPublicUrl(p.image_path).data.publicUrl; return { id: p.id, customerName: '', projectName: p.description || 'Bukti pelanggan', category: service?.category ?? 'Tanpa kategori', serviceId: service?.id ?? '', description: p.description ?? '', image, proofDate: p.proof_date, status: p.status === 'published' ? 'Published' : 'Draft', createdAt: p.proof_date }; })); setError(''); }
   };
@@ -243,8 +243,9 @@ export default function ProofsPage() {
           {filteredProofs.length > 0 ? (
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader><TableRow><TableHead>Gambar</TableHead><TableHead>Bukti</TableHead><TableHead>Kategori</TableHead><TableHead>Tanggal</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Tindakan</TableHead></TableRow></TableHeader>
-                <TableBody>{filteredProofs.map((proof) => <TableRow key={proof.id}>
+                <TableHeader><TableRow><TableHead className="w-12 text-right">No</TableHead><TableHead>Gambar</TableHead><TableHead>Bukti</TableHead><TableHead>Kategori</TableHead><TableHead>Tanggal</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Tindakan</TableHead></TableRow></TableHeader>
+                <TableBody>{filteredProofs.map((proof, index) => <TableRow key={proof.id}>
+                  <TableCell className="text-right text-muted-foreground tabular-nums">{index + 1}</TableCell>
                   <TableCell><button type="button" onClick={() => setPreviewProof(proof)} aria-label={`Lihat ${proof.projectName}`} className="size-14 overflow-hidden rounded-md border bg-muted"><Image src={proof.image} alt={proof.projectName} width={56} height={56} unoptimized className="size-full object-cover" /></button></TableCell>
                   <TableCell><p className="max-w-64 truncate font-medium">{proof.projectName}</p><p className="max-w-64 truncate text-xs text-muted-foreground">{proof.description}</p></TableCell>
                   <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{proof.category}</TableCell>

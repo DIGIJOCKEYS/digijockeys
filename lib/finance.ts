@@ -76,6 +76,10 @@ export function expensesByCategory(rows: Movement[]) {
 export const monthsOf = (rows: Movement[], year: number) =>
   Array.from({ length: 12 }, (_, index) => ({ month: index + 1, ...totalsOf(inPeriod(rows, monthPeriod(year, index + 1))) }));
 
+/** The months of one year, newest first. Months after `today` ("2026-12-17") only show when they hold money. */
+export const latestMonthsOf = (rows: Movement[], year: number, today: string) =>
+  monthsOf(rows, year).filter((row) => monthPeriod(year, row.month).from <= today || row.income || row.expense).reverse();
+
 /** What clients still owe. Not money in yet, so it is never part of the totals. */
 export function unpaidOf(invoices: FinanceInvoice[]) {
   const open = invoices.filter((invoice) => invoice.work_status !== 'cancelled').map((invoice) => summarize(invoice).remaining).filter((remaining) => remaining > 0);
