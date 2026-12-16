@@ -7,15 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { createClient } from '@/lib/supabase/client';
 import { formatRupiah, paidPercent, fromInput, nowInput, summarize, type Invoice } from '@/lib/invoices';
-import { Field, MoneyInput, TimeInput, prepareImage, saveErrorText } from './fields';
-
-const MAX_PDF = 5 * 1024 * 1024; // the bucket's limit
-
-/** The file as it is stored: photos become a small WebP, a PDF stays as it is. */
-async function prepareProof(file: File) {
-  if (file.type === 'application/pdf') return file.size <= MAX_PDF ? { body: file as Blob, extension: 'pdf' } : null;
-  return prepareImage(file);
-}
+import { Field, MoneyInput, TimeInput, prepareProof, saveErrorText } from './fields';
 
 interface PaymentDialogProps {
   invoice: Invoice;

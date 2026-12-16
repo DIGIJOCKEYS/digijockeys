@@ -19,7 +19,7 @@ import AdjustmentDialog from './AdjustmentDialog';
 import InvoiceFormDialog from './InvoiceFormDialog';
 import PaymentBadge from './PaymentBadge';
 import PaymentDialog from './PaymentDialog';
-import { LoadState, saveErrorText, selectClass } from './fields';
+import { LoadState, openProof, saveErrorText, selectClass } from './fields';
 
 type Deleting = { kind: 'invoice' } | { kind: 'payment'; row: Payment } | { kind: 'adjustment'; row: Adjustment };
 
@@ -84,15 +84,9 @@ export default function InvoiceDetail({ id }: { id: string }) {
     setInvoice({ ...invoice, work_status });
   };
 
-  const openProof = async (path: string) => {
+  const showProof = async (path: string) => {
     setError('');
-    const tab = window.open('', '_blank'); // opened now, because browsers block it after waiting
-    const { data } = await createClient().storage.from('payment-proofs').createSignedUrl(path, 60);
-    if (data && tab) tab.location.href = data.signedUrl;
-    else {
-      tab?.close();
-      setError('Bukti transfer gagal dibuka. Coba lagi.');
-    }
+    if (!(await openProof(path))) setError('Bukti transfer gagal dibuka. Coba lagi.');
   };
 
   const remove = async () => {
@@ -171,7 +165,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
                       <div className="flex flex-wrap gap-1.5">
                         <Button variant="outline" size="sm" onClick={() => print(`Kwitansi ${invoice.number}-${payment.number}`, <ReceiptDocument invoice={invoice} number={payment.number} contact={contact} />)}><FileDown />Kwitansi</Button>
                         <Button variant="outline" size="sm" className="text-sm" render={<a href={whatsappUrl(receiptMessage(invoice, payment.number, link))} target="_blank" rel="noopener noreferrer" />}><MessageCircle />Kirim ke WA</Button>
-                        {payment.proof_path && <Button variant="outline" size="sm" onClick={() => openProof(payment.proof_path!)}>Lihat bukti</Button>}
+                        {payment.proof_path && <Button variant="outline" size="sm" onClick={() => showProof(payment.proof_path!)}>Lihat bukti</Button>}
                         {/* Only the latest, so the numbers of sent receipts stay in order. */}
                         {payment.number === payments.length && <Button variant="ghost" size="icon-sm" aria-label={`Hapus pembayaran ke-${payment.number}`} title="Hapus" className="text-destructive hover:text-destructive" onClick={() => setDeleting({ kind: 'payment', row: payment })}><Trash2 /></Button>}
                       </div>

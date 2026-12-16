@@ -10,11 +10,13 @@ interface SheetProps {
   updated?: string | null;
   note: string | null;
   contact: InvoiceContact;
+  /** False for a report that is not addressed to anyone. */
+  closing?: boolean;
   children: ReactNode;
 }
 
-/** Header, body and footer shared by both documents. The outer table only repeats the page margins when printing. */
-function Sheet({ title, number, updated, note, contact, children }: SheetProps) {
+/** Header, body and footer shared by every printed document. The outer table only repeats the page margins when printing. */
+export function Sheet({ title, number, updated, note, contact, closing = true, children }: SheetProps) {
   return (
     <table className="inv-sheet" role="presentation">
       <thead><tr><td className="inv-gap-top" /></tr></thead>
@@ -46,10 +48,12 @@ function Sheet({ title, number, updated, note, contact, children }: SheetProps) 
                       <p className="inv-small inv-note">{note}</p>
                     </div>
                   )}
-                  <div className="inv-closing">
-                    <p>Hormat kami,</p>
-                    <strong>DigiJockeys</strong>
-                  </div>
+                  {closing && (
+                    <div className="inv-closing">
+                      <p>Hormat kami,</p>
+                      <strong>DigiJockeys</strong>
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="inv-foot">

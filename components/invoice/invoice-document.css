@@ -1,4 +1,4 @@
-/* The invoice and receipt sheet (InvoiceDocument.tsx). Sizes are in --mm, so the preview is the printed page, scaled to its box.
+/* The invoice, receipt and finance report sheet (InvoiceDocument.tsx, FinanceDocument.tsx). Sizes are in --mm, so the preview is the printed page, scaled to its box.
    Colours are fixed: the sheet is white paper in dark mode too. */
 
 .inv-preview {
@@ -220,6 +220,16 @@
 
 .inv-table .inv-amount {
   text-align: right;
+  white-space: nowrap;
+}
+
+.inv-part {
+  margin-top: calc(7 * var(--mm));
+}
+
+/* A heading never stays behind at the bottom of a page. */
+.inv-part .inv-heading {
+  break-after: avoid;
 }
 
 .inv-table ul {

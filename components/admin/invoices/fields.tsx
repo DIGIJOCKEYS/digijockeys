@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { compressImage } from '@/lib/images/compressImage';
 import { formatRupiah, logoUrl, parseRupiah } from '@/lib/invoices';
+import { createClient } from '@/lib/supabase/client';
 
 export const selectClass =
   'h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30 [&>option]:bg-popover';
@@ -81,6 +82,23 @@ export function BankLogo({ path }: { path: string }) {
 export async function prepareImage(file: File, maxDimension?: number) {
   const body = await compressImage(file, maxDimension).catch(() => null);
   return body && { body, extension: body.type === 'image/webp' ? 'webp' : 'png' };
+}
+
+const MAX_PDF = 5 * 1024 * 1024; // the bucket's limit
+
+/** A proof as it is stored in payment-proofs: photos become a small WebP, a PDF stays as it is. */
+export async function prepareProof(file: File) {
+  if (file.type === 'application/pdf') return file.size <= MAX_PDF ? { body: file as Blob, extension: 'pdf' } : null;
+  return prepareImage(file);
+}
+
+/** Opens a private proof in a new tab. False when that failed. */
+export async function openProof(path: string) {
+  const tab = window.open('', '_blank'); // opened now, because browsers block it after waiting
+  const { data } = await createClient().storage.from('payment-proofs').createSignedUrl(path, 60);
+  if (data && tab) tab.location.href = data.signedUrl;
+  else tab?.close();
+  return Boolean(data && tab);
 }
 
 const revisionChoices = ['Gratis sampai ACC', 'Gratis 3 kali', 'Gratis selama 1 minggu', 'Tanpa revisi'];

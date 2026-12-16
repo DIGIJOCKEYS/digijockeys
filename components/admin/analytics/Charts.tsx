@@ -265,7 +265,7 @@ export function HourChart({ hours, height = 180 }: { hours: { hour: number; visi
 type BarRow = { id: string; label: ReactNode; value: number; note?: ReactNode; icon?: ReactNode };
 
 /** Ranked horizontal bars, one hue (magnitude); the value and share are always written out, never hover-only. */
-export function BarList({ rows, total, empty }: { rows: BarRow[]; total: number; empty: string }) {
+export function BarList({ rows, total, empty, color = SERIES.visits.color, format = formatNumber }: { rows: BarRow[]; total: number; empty: string; color?: string; format?: (value: number) => string }) {
   const max = Math.max(1, ...rows.map((row) => row.value));
   if (!rows.length || total === 0) return <p className="py-6 text-center text-sm text-muted-foreground">{empty}</p>;
   return (
@@ -278,12 +278,12 @@ export function BarList({ rows, total, empty }: { rows: BarRow[]; total: number;
               <span className="truncate">{row.label}</span>
             </span>
             <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
-              <strong>{formatNumber(row.value)}</strong>
+              <strong>{format(row.value)}</strong>
               <span className="w-10 text-right text-muted-foreground">{Math.round((row.value / total) * 100)}%</span>
             </span>
           </div>
           <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${(row.value / max) * 100}%`, background: SERIES.visits.color }} />
+            <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${(row.value / max) * 100}%`, background: color }} />
           </div>
           {row.note && <div className="mt-1 text-xs text-muted-foreground">{row.note}</div>}
         </li>
