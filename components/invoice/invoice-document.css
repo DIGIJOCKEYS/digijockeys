@@ -1,0 +1,433 @@
+/* The invoice and receipt sheet (InvoiceDocument.tsx). Sizes are in --mm, so the preview is the printed page, scaled to its box.
+   Colours are fixed: the sheet is white paper in dark mode too. */
+
+.inv-preview {
+  container-type: inline-size;
+}
+
+.inv-preview .inv-sheet {
+  --mm: calc(100cqw / 210);
+}
+
+.inv-print {
+  display: none;
+}
+
+.inv-sheet {
+  --mm: 1mm;
+  --navy: #0e1822;
+  --accent: #2c3e54;
+  --line: #d5d9dd;
+  --soft: #4f5a6a;
+  width: calc(210 * var(--mm));
+  border-collapse: collapse;
+  background: #fff;
+  color: #0f1a2a;
+  color-scheme: light;
+  font-size: calc(3.53 * var(--mm));
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.inv-sheet td,
+.inv-sheet th {
+  text-align: left;
+  vertical-align: top;
+}
+
+.inv-sheet > * > tr > td {
+  padding: 0;
+}
+
+/* Repeated on every printed page, so page 2 and later keep a margin. On page 1 the header covers the top one. */
+.inv-gap-top {
+  height: calc(12 * var(--mm));
+}
+
+.inv-gap-bottom {
+  height: calc(8 * var(--mm));
+}
+
+.inv-page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(276 * var(--mm));
+}
+
+.inv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: calc(-12 * var(--mm));
+  padding: calc(7 * var(--mm)) calc(18 * var(--mm));
+  background: var(--navy);
+  color: #fff;
+}
+
+.inv-brand {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--mm));
+}
+
+.inv-brand strong {
+  display: block;
+  font-size: calc(5.3 * var(--mm));
+  line-height: 1.3;
+}
+
+/* Only the dj mark of logo.png; its background is the same navy. */
+.inv-logo {
+  position: relative;
+  width: calc(14.5 * var(--mm));
+  height: calc(19 * var(--mm));
+  overflow: hidden;
+}
+
+.inv-logo img {
+  position: absolute;
+  top: calc(-3.1 * var(--mm));
+  left: calc(-6.6 * var(--mm));
+  width: calc(28 * var(--mm));
+  max-width: none;
+  height: auto;
+}
+
+.inv-small {
+  font-size: calc(3.18 * var(--mm));
+}
+
+.inv-soft {
+  color: var(--soft);
+}
+
+.inv-head .inv-small {
+  color: #c6ced8;
+}
+
+.inv-title {
+  text-align: right;
+}
+
+.inv-title p:first-child {
+  font-size: calc(8.8 * var(--mm));
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.inv-title strong {
+  font-size: calc(3.9 * var(--mm));
+}
+
+.inv-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: calc(8 * var(--mm)) calc(18 * var(--mm)) calc(6 * var(--mm));
+}
+
+.inv-key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(6 * var(--mm));
+  padding: calc(5 * var(--mm)) calc(7 * var(--mm));
+  border-radius: calc(3 * var(--mm));
+  background: #eef1f4;
+}
+
+.inv-key[data-tone='done'] {
+  border: calc(0.6 * var(--mm)) solid var(--navy);
+  background: #fff;
+}
+
+.inv-key > div:last-child {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.inv-key > div:last-child strong {
+  display: block;
+  font-size: calc(4.6 * var(--mm));
+}
+
+.inv-big {
+  font-size: calc(8.8 * var(--mm));
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.inv-info {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: calc(12 * var(--mm));
+  margin: calc(7 * var(--mm)) 0 calc(6 * var(--mm));
+}
+
+.inv-info strong {
+  display: block;
+  font-size: calc(3.9 * var(--mm));
+  overflow-wrap: anywhere;
+}
+
+.inv-info dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: calc(0.8 * var(--mm)) calc(6 * var(--mm));
+}
+
+.inv-info dt {
+  color: var(--soft);
+}
+
+.inv-info dd {
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.inv-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.inv-table tr {
+  break-inside: avoid;
+}
+
+.inv-table th {
+  padding: calc(2.3 * var(--mm)) calc(3.5 * var(--mm));
+  background: var(--navy);
+  color: #fff;
+  font-size: calc(3.18 * var(--mm));
+  font-weight: 600;
+}
+
+.inv-table td {
+  padding: calc(3 * var(--mm)) calc(3.5 * var(--mm));
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.inv-table .inv-no {
+  width: calc(11 * var(--mm));
+}
+
+.inv-table .inv-amount {
+  text-align: right;
+}
+
+.inv-table ul {
+  margin: calc(0.8 * var(--mm)) 0 0 calc(4 * var(--mm));
+  color: #36414f;
+  font-size: calc(3.35 * var(--mm));
+  list-style: disc;
+}
+
+.inv-tag {
+  margin-left: calc(2 * var(--mm));
+  color: var(--accent);
+  font-size: calc(3.18 * var(--mm));
+  font-weight: 600;
+}
+
+.inv-two {
+  display: grid;
+  grid-template-columns: 1fr calc(82 * var(--mm));
+  gap: calc(12 * var(--mm));
+  margin-top: calc(6 * var(--mm));
+  break-inside: avoid;
+}
+
+.inv-heading {
+  margin-bottom: calc(1 * var(--mm));
+  font-size: calc(3.9 * var(--mm));
+  font-weight: 700;
+}
+
+.inv-bank {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--mm));
+  margin-top: calc(3 * var(--mm));
+  padding-left: calc(3.5 * var(--mm));
+  border-left: calc(0.8 * var(--mm)) solid var(--navy);
+  line-height: 1.4;
+  break-inside: avoid;
+}
+
+.inv-bank strong {
+  display: block;
+  font-size: calc(4.2 * var(--mm));
+  overflow-wrap: anywhere;
+}
+
+.inv-bank-logo {
+  flex-shrink: 0;
+  width: calc(17 * var(--mm));
+  height: calc(9 * var(--mm));
+  object-fit: contain;
+}
+
+.inv-sums div {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(4 * var(--mm));
+  padding: calc(1.1 * var(--mm)) calc(3.5 * var(--mm));
+}
+
+.inv-sums dt .inv-small {
+  display: block;
+}
+
+.inv-sums dd {
+  flex-shrink: 0;
+}
+
+.inv-sums .inv-total {
+  font-weight: 700;
+}
+
+.inv-sums div + .inv-total {
+  margin-top: calc(1 * var(--mm));
+  padding-top: calc(2 * var(--mm));
+  border-top: 1px solid #aeb6be;
+}
+
+.inv-sums .inv-due {
+  margin-top: calc(2 * var(--mm));
+  padding-block: calc(2.6 * var(--mm));
+  border-radius: calc(2 * var(--mm));
+  background: var(--navy);
+  color: #fff;
+  font-size: calc(4.4 * var(--mm));
+  font-weight: 800;
+}
+
+.inv-sums .inv-due:first-child {
+  margin-top: 0;
+}
+
+.inv-end {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(12 * var(--mm));
+  margin-top: auto;
+  padding-top: calc(8 * var(--mm));
+  break-inside: avoid;
+}
+
+.inv-note {
+  max-width: calc(110 * var(--mm));
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.inv-closing {
+  flex-shrink: 0;
+  margin-left: auto;
+  text-align: right;
+}
+
+.inv-foot {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 calc(18 * var(--mm));
+  padding-top: calc(3.5 * var(--mm));
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: calc(3 * var(--mm));
+  break-inside: avoid;
+}
+
+/* The client's link on a phone: readable without zooming. Paper keeps the A4 layout. */
+@media screen and (max-width: 640px) {
+  .inv-fluid .inv-sheet {
+    --mm: 4.1px;
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .inv-fluid .inv-page {
+    min-height: 0;
+  }
+
+  .inv-fluid .inv-head,
+  .inv-fluid .inv-key {
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .inv-fluid .inv-title,
+  .inv-fluid .inv-key > div:last-child,
+  .inv-fluid .inv-closing {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .inv-fluid .inv-title p:first-child,
+  .inv-fluid .inv-big {
+    font-size: 28px;
+  }
+
+  .inv-fluid .inv-body {
+    padding: 16px;
+  }
+
+  .inv-fluid .inv-info,
+  .inv-fluid .inv-two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .inv-fluid .inv-table .inv-no {
+    width: 40px;
+  }
+
+  .inv-fluid .inv-tag {
+    display: block;
+    margin-left: 0;
+  }
+
+  .inv-fluid .inv-end,
+  .inv-fluid .inv-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .inv-fluid .inv-foot {
+    gap: 4px;
+    margin: 0 16px;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+/* While a sheet is ready to print, it is the only thing on paper. */
+@media print {
+  html:has(.inv-print),
+  html:has(.inv-print) body {
+    min-height: 0;
+    background: #fff !important;
+    color-scheme: light;
+  }
+
+  body:has(> .inv-print) > *:not(.inv-print) {
+    display: none !important;
+  }
+
+  .inv-print {
+    display: block;
+  }
+}

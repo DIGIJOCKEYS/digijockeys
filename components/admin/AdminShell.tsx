@@ -24,6 +24,7 @@ interface AdminProfile {
 
 const pageTitles: Record<string, string> = {
   '/admin': 'Dashboard',
+  '/admin/invoices': 'Invoice',
   '/admin/services': 'Services',
   '/admin/services/prices': 'Package Prices',
   '/admin/portfolio': 'Portfolio',

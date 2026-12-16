@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, BriefcaseBusiness, FolderKanban, MessageSquareQuote, Settings, Link2, ChartColumn, FileText, Tags } from 'lucide-react';
+import { LayoutDashboard, BriefcaseBusiness, FolderKanban, MessageSquareQuote, Settings, Link2, ChartColumn, FileText, ReceiptText, Tags } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/components/providers/LanguageProvider';
@@ -13,6 +13,11 @@ const navigation = [
     title: 'Dashboard',
     href: '/admin',
     icon: LayoutDashboard,
+  },
+  {
+    title: 'Invoice',
+    href: '/admin/invoices',
+    icon: ReceiptText,
   },
   {
     title: 'Services',

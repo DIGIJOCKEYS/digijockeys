@@ -3,6 +3,7 @@ import { cacheLife } from 'next/cache';
 import { parseProjectDetails } from '@/lib/projects';
 import { defaultPrices, parsePrices, type PackageKey } from '@/lib/service-packages';
 import { defaultContent, defaultContentDate, parseItems, type ContentKey } from '@/lib/site-content';
+import type { SharedInvoice } from '@/lib/invoices';
 import { fallbackLinks, isAllowedLinkUrl, type HubLink } from '@/lib/links';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -114,6 +115,14 @@ export async function getServicePrices(key: PackageKey) {
   const { data } = publicDb ? await publicDb.from('site_content').select('items').eq('key', key).maybeSingle() : { data: null };
   const defaults = defaultPrices(key);
   return parsePrices(data?.items, defaults) ?? defaults;
+}
+
+/** The invoice behind a client's link. Null when the link is wrong or has expired. Never cached. */
+export async function getSharedInvoice(token: string): Promise<(SharedInvoice & { expires_at: string | null }) | null> {
+  if (!publicDb || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(token)) return null;
+  const { data, error } = await publicDb.rpc('shared_invoice', { p_token: token });
+  if (error) throw new Error(`The invoice could not be read: ${error.message}`);
+  return data;
 }
 
 /** Active links for /links, in the admin's order. Falls back to the built-in list if the table is missing or empty. */
