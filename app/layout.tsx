@@ -39,7 +39,6 @@ const defaultMetadata: Metadata = {
     images: [shareImage],
   },
   twitter: { card: 'summary_large_image', title: siteTitle, description: siteDescription, images: [shareImage.url] },
-  icons: { icon: '/logo.png', shortcut: '/logo.png', apple: '/logo.png' },
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -66,7 +65,6 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [shareImage],
     },
     twitter: { card: 'summary_large_image', title, description, images: [shareImage.url] },
-    icons: { icon: settings.favicon_path || '/logo.png', shortcut: settings.favicon_path || '/logo.png', apple: settings.favicon_path || '/logo.png' },
   };
 }
 

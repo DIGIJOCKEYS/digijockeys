@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: PageProps<'/portfolio/[slug]'
     title: `${project.project_name}${type ? ` – ${type}` : ''} | DigiJockeys`,
     description: shorten(project.description || `Proyek ${project.project_name} yang dikerjakan DigiJockeys.`),
     path: `/portfolio/${slug}`,
+    index: false, // Google only needs the /portfolio list
     keywords: [project.project_name, project.category, type, ...technologies].filter(Boolean),
   });
 }

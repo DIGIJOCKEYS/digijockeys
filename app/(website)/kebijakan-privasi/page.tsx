@@ -7,6 +7,7 @@ export const metadata = pageMetadata({
   title: 'Kebijakan Privasi | DigiJockeys',
   description: 'Data apa yang dikumpulkan DigiJockeys, untuk apa dipakai, dan kapan data serta naskah klien dihapus.',
   path: '/kebijakan-privasi',
+  index: false,
 });
 
 export default function PrivacyPage() {

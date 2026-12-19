@@ -7,6 +7,7 @@ export const metadata = pageMetadata({
   title: 'Syarat Layanan | DigiJockeys',
   description: 'Ketentuan pemesanan, DP 50%, pembatalan, revisi, dan waktu pengerjaan layanan DigiJockeys.',
   path: '/syarat-layanan',
+  index: false,
 });
 
 export default function TermsPage() {

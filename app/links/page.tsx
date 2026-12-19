@@ -12,6 +12,7 @@ export const metadata = pageMetadata({
   title: 'Link DigiJockeys | WhatsApp, Instagram, YouTube',
   description: 'Semua kanal DigiJockeys di satu tempat: WhatsApp, Instagram, YouTube, email, dan website.',
   path: '/links',
+  index: false,
   keywords: ['DigiJockeys', 'link DigiJockeys', 'kontak DigiJockeys'],
 });
 

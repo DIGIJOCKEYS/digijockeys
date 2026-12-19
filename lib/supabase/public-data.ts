@@ -27,13 +27,12 @@ export type SiteSettings = {
   meta_title: string | null;
   meta_description: string | null;
   keywords: string[];
-  favicon_path: string | null;
 };
 
 const defaultSettings: SiteSettings = {
   business_name: 'DigiJockeys', tagline: null, description: null, logo_path: '/logo.png',
   email: 'digijockeys@gmail.com', phone_number: '082241826598', whatsapp: '6282241826598', instagram: 'https://www.instagram.com/digijockeys/',
-  meta_title: null, meta_description: null, keywords: [], favicon_path: '/logo.png',
+  meta_title: null, meta_description: null, keywords: [],
 };
 
 export { extractServiceName } from './client-utils';
@@ -48,7 +47,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   'use cache';
   cacheLife('content');
   if (!publicDb) return defaultSettings;
-  const { data } = await publicDb.from('site_settings').select('business_name,tagline,description,logo_path,favicon_path,email,phone_number,whatsapp,instagram,meta_title,meta_description,keywords').eq('id', 1).maybeSingle();
+  const { data } = await publicDb.from('site_settings').select('business_name,tagline,description,logo_path,email,phone_number,whatsapp,instagram,meta_title,meta_description,keywords').eq('id', 1).maybeSingle();
   const settings = {
     ...defaultSettings,
     ...(data ?? {}),
@@ -57,7 +56,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     whatsapp: data?.whatsapp || defaultSettings.whatsapp,
     instagram: data?.instagram || defaultSettings.instagram,
   };
-  return { ...settings, logo_path: mediaUrl(settings.logo_path), favicon_path: mediaUrl(settings.favicon_path) };
+  return { ...settings, logo_path: mediaUrl(settings.logo_path) };
 }
 
 export async function getServices() {

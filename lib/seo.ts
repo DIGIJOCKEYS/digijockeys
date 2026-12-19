@@ -22,11 +22,14 @@ export function pageMetadata({
   description,
   path,
   keywords = [],
+  index = true,
 }: {
   title: string;
   description: string;
   path: string;
   keywords?: string[];
+  /** False keeps the page out of search results. Leave such a page out of app/sitemap.ts too. */
+  index?: boolean;
 }): Metadata {
   // Titles that already name the brand skip the layout's "%s | DigiJockeys" template (no "| DigiJockeys" twice).
   const hasBrand = title.includes('DigiJockeys');
@@ -35,6 +38,7 @@ export function pageMetadata({
     title: hasBrand ? { absolute: title } : title,
     description,
     keywords,
+    ...(!index && { robots: { index: false, follow: true } }),
     alternates: { canonical: new URL(path, siteUrl).toString() },
     openGraph: {
       type: 'website',
