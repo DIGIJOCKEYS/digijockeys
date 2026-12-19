@@ -86,6 +86,7 @@ export function InvoiceDocument({ invoice, contact }: { invoice: SharedInvoice; 
   const cancelled = invoice.work_status === 'cancelled';
   const items = inOrder(invoice.invoice_items);
   const adjustments = sortAdjustments(invoice.invoice_adjustments);
+  const extras = adjustments.filter((row) => row.amount > 0);
   const payments = [...invoice.payments].sort((a, b) => a.number - b.number);
   const banks = inOrder(invoice.invoice_bank_accounts);
 
@@ -130,10 +131,10 @@ export function InvoiceDocument({ invoice, contact }: { invoice: SharedInvoice; 
               <td><strong>{item.service_name}</strong><ul>{item.points.map((point, position) => <li key={position}>{point}</li>)}</ul></td>
             </tr>
           ))}
-          {adjustments.filter((row) => row.amount > 0).map((row, index) => (
+          {extras.map((row, index) => (
             <tr key={`extra-${index}`}>
               <td>{items.length + index + 1}</td>
-              <td><strong>{row.description}</strong><span className="inv-tag">Tambahan {formatDate(row.adjusted_on)}</span></td>
+              <td><strong>{row.description}</strong><p className="inv-small inv-soft">Tambahan, {formatDate(row.adjusted_on)}</p></td>
             </tr>
           ))}
         </tbody>
@@ -145,23 +146,25 @@ export function InvoiceDocument({ invoice, contact }: { invoice: SharedInvoice; 
             <>
               <p className="inv-heading">Cara membayar</p>
               <p className="inv-small inv-soft">{banks.length > 1 ? 'Transfer ke salah satu rekening ini.' : 'Transfer ke rekening ini.'}</p>
-              {banks.map(({ bank_accounts: bank }, index) => (
-                <div key={index} className="inv-bank">
-                  {bank.logo_path && <Image className="inv-bank-logo" src={logoUrl(bank.logo_path)} alt="" width={160} height={64} unoptimized loading="eager" />}
-                  <div>
-                    <span className="inv-small">{bank.bank_name}</span>
-                    <strong>{bank.account_number}</strong>
-                    <span className="inv-small">a.n. {bank.account_holder}</span>
+              <div className="inv-banks">
+                {banks.map(({ bank_accounts: bank }, index) => (
+                  <div key={index} className="inv-bank">
+                    {bank.logo_path && <Image className="inv-bank-logo" src={logoUrl(bank.logo_path)} alt="" width={160} height={160} unoptimized loading="eager" />}
+                    <div>
+                      <p className="inv-small inv-soft">{bank.bank_name}</p>
+                      <strong>{bank.account_number}</strong>
+                      <p className="inv-small">a.n. {bank.account_holder}</p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </>
           )}
         </div>
         <dl className="inv-sums">
           {adjustments.length > 0 && <div><dt>Harga awal</dt><dd>{formatRupiah(invoice.price)}</dd></div>}
           {adjustments.map((row, index) => (
-            <div key={index}><dt>{row.amount > 0 ? 'Tambahan' : 'Potongan'}: {row.description}</dt><dd>{row.amount > 0 ? '+ ' : '− '}{formatRupiah(Math.abs(row.amount))}</dd></div>
+            <div key={index}><dt>{row.amount > 0 ? `Tambahan, pekerjaan no. ${items.length + extras.indexOf(row) + 1}` : `Potongan: ${row.description}`}</dt><dd>{row.amount > 0 ? '+ ' : '− '}{formatRupiah(Math.abs(row.amount))}</dd></div>
           ))}
           {(adjustments.length > 0 || payments.length > 0 || cancelled) && <div className="inv-total"><dt>Total harga</dt><dd>{formatRupiah(total)}</dd></div>}
           {payments.map((row) => <div key={row.number}><dt>Pembayaran {row.number}<span className="inv-small inv-soft">{formatDate(row.paid_on)}</span></dt><dd>− {formatRupiah(row.amount)}</dd></div>)}

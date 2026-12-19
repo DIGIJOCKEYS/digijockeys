@@ -1,7 +1,8 @@
 'use client';
 
-import { FileDown } from 'lucide-react';
+import { FileDown, Star } from 'lucide-react';
 import { formatDate, type InvoiceContact, type SharedInvoice } from '@/lib/invoices';
+import { reviewPath } from '@/lib/reviews';
 import { InvoiceDocument, ReceiptDocument } from './InvoiceDocument';
 import { useSheetPrint } from './useSheetPrint';
 
@@ -30,6 +31,7 @@ export default function SharedInvoiceView({ invoice, contact, expiresAt }: Share
             {payments.map(({ number }) => (
               <button key={number} type="button" className={`${buttonClass} border border-[#c3cad2] hover:bg-[#f1f3f5]`} onClick={() => print(`Kwitansi ${invoice.number}-${number}`, <ReceiptDocument invoice={invoice} number={number} contact={contact} />)}><FileDown />Download kwitansi {payments.length > 1 ? number : ''}</button>
             ))}
+            {expiresAt && <a href={reviewPath(invoice.invoice_items[0]?.service_name)} target="_blank" rel="noopener" className={`${buttonClass} border border-[#c3cad2] hover:bg-[#f1f3f5]`}><Star />Tulis ulasan</a>}
           </div>
           <p className="mt-3 text-sm text-[#4f5a6a]">
             Di jendela yang muncul, pilih Simpan sebagai PDF.

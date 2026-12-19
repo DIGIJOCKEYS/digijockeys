@@ -77,8 +77,8 @@ export default function ReviewMarquee({ reviews }: { reviews: Review[] }) {
       <ul ref={trackRef} className="flex w-max cursor-grab touch-pan-y select-none py-1 will-change-transform active:cursor-grabbing">
         {/* The copy of the list is hidden from screen readers. */}
         {[...pass, ...pass].map((review, index) => (
-          <li key={`${review.id}-${index}`} aria-hidden={index >= items.length || undefined} className="w-[min(23.25rem,85vw)] shrink-0 pr-5">
-            <ReviewCard review={review} />
+          <li key={`${review.id}-${index}`} aria-hidden={index >= items.length || undefined} className="w-56 shrink-0 pr-3 sm:w-76 sm:pr-4">
+            <ReviewCard review={review} compact />
           </li>
         ))}
       </ul>

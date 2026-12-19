@@ -1,4 +1,5 @@
 import { PageIntro } from '@/components/website/sections/ContentSections';
+import CTASection from '@/components/website/sections/CTASection';
 import ServicePackages from '@/components/website/sections/ServicePackages';
 import { T } from '@/components/website/i18n';
 import { getSiteSettings } from '@/lib/supabase/public-data';
@@ -17,6 +18,7 @@ export default async function ThesisServicePage() {
   return (
     <>
       <PageIntro
+        back={{ href: '/services', id: 'Semua layanan', en: 'All services' }}
         title={<T en="Thesis guidance and data analysis">Bimbingan skripsi dan olah data</T>}
         text={
           <T en="For students who are writing a proposal, processing research data or preparing for a defence.">
@@ -25,6 +27,7 @@ export default async function ThesisServicePage() {
         }
       />
       <ServicePackages page="packages-thesis" topic="skripsi" number={settings.whatsapp || settings.phone_number} />
+      <CTASection secondary="portfolio" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbs([{ name: 'Layanan', path: '/services' }, { name: 'Bimbingan skripsi dan olah data', path: '/services/bimbingan-skripsi-olah-data' }]) }} />
     </>
   );

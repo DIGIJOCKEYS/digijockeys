@@ -27,16 +27,16 @@ alter table public.portfolio_projects add constraint portfolio_projects_slug_for
 alter table public.portfolio_projects drop constraint if exists portfolio_projects_details_object;
 alter table public.portfolio_projects add constraint portfolio_projects_details_object check (jsonb_typeof(details) = 'object');
 
--- 2. The FAQ, privacy and terms pages, and the price packages of each service page.
--- Without a row the website shows its built-in version (lib/site-content.ts, lib/service-packages.ts).
+-- 2. The top of the home page, the FAQ, privacy and terms pages, and the price packages of each service page.
+-- Without a row the website shows its built-in version (lib/home-hero.ts, lib/site-content.ts, lib/service-packages.ts).
 create table if not exists public.site_content (
   key text primary key,
-  items jsonb not null, -- texts: [{title,title_en,text,text_en}], packages: {packages,notes}, see ServicePrices
+  items jsonb not null, -- texts: [{title,title_en,text,text_en}], packages: {packages,notes}, see ServicePrices, home: see HomeHero
   updated_at timestamptz not null default now()
 );
 
 alter table public.site_content drop constraint if exists site_content_key_check;
-alter table public.site_content add constraint site_content_key_check check (key in ('faq', 'privacy', 'terms', 'packages-website', 'packages-thesis', 'packages-cv', 'packages-ppt', 'packages-design'));
+alter table public.site_content add constraint site_content_key_check check (key in ('home', 'faq', 'privacy', 'terms', 'packages-website', 'packages-thesis', 'packages-cv', 'packages-ppt', 'packages-design'));
 
 alter table public.site_content drop constraint if exists site_content_items_check;
 alter table public.site_content add constraint site_content_items_check check (jsonb_typeof(items) in ('array', 'object'));

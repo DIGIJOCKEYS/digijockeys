@@ -8,6 +8,9 @@ import { formatPrice, type PackageKey } from '@/lib/service-packages';
 import { getWhatsAppUrl } from '@/lib/social';
 import { getServicePrices } from '@/lib/supabase/public-data';
 
+// One card per row on tablets: name, price and button on the left, what you get on the right.
+const splitOnTablet = 'md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:gap-x-12 md:max-lg:gap-y-6';
+
 /** Price cards with a WhatsApp button each, then short notes. Shared by the service detail pages; both are edited in /admin/services/prices. */
 export default async function ServicePackages({ page, topic, number }: {
   page: PackageKey;
@@ -16,11 +19,12 @@ export default async function ServicePackages({ page, topic, number }: {
   number: string | null;
 }) {
   const { packages, notes } = await getServicePrices(page);
+  const threeAcross = packages.length % 3 === 0 || packages.length > 4;
   return (
-    <section aria-labelledby="price-title" className="py-24 sm:py-32">
+    <section aria-labelledby="price-title" className="py-14 sm:py-20">
       <div className="container-site">
-        <SectionHeading id="price-title" title={<T en="Price and timeline">Gambaran harga dan waktu</T>} />
-        <div className={`mt-12 grid gap-5 ${packages.length % 3 === 0 || packages.length > 4 ? 'lg:grid-cols-3' : 'md:grid-cols-2'}`}>
+        <SectionHeading id="price-title" title={<T en="Price and timeline">Harga dan waktu pengerjaan</T>} />
+        <div className={`mt-8 grid gap-5 sm:mt-12 ${threeAcross ? 'lg:grid-cols-3' : 'md:grid-cols-2'}`}>
           {packages.map((item, index) => {
             const href = getWhatsAppUrl(number, `Halo Admin Digijockeys👋, saya ingin konsultasi ${topic}: ${item.name}.`);
             const price = formatPrice(item.price);
@@ -31,7 +35,8 @@ export default async function ServicePackages({ page, topic, number }: {
               </li>
             ));
             return (
-              <Reveal key={index} delay={index * 0.06} className="flex h-full flex-col rounded-3xl border border-border bg-card p-7">
+              <Reveal key={index} delay={index * 0.06} className={`flex h-full flex-col rounded-3xl border border-border bg-card p-6 sm:p-7 ${threeAcross ? splitOnTablet : ''}`}>
+                <div>
                 <h3 className="text-2xl font-bold tracking-tight text-foreground">
                   <T en={item.name_en || item.name}>{item.name}</T>
                 </h3>
@@ -47,7 +52,9 @@ export default async function ServicePackages({ page, topic, number }: {
                   </span>
                   {item.unit && <span className="text-[15px] text-muted-foreground"> <T en={item.unit_en || item.unit}>{item.unit}</T></span>}
                 </p>
-                {item.facts.length > 0 && <dl className="mt-6 grid gap-3 border-y border-border py-5 text-[15px]">
+                </div>
+                <div className={threeAcross ? 'md:max-lg:row-span-2' : ''}>
+                {item.facts.length > 0 && <dl className="mt-6 grid gap-3 border-y border-border py-5 text-[15px] md:max-lg:mt-0 md:max-lg:border-t-0 md:max-lg:pt-0">
                   {item.facts.map((fact, position) => (
                     <div key={position} className="flex justify-between gap-4">
                       <dt className="text-muted-foreground"><T en={fact.label_en || fact.label}>{fact.label}</T></dt>
@@ -55,9 +62,10 @@ export default async function ServicePackages({ page, topic, number }: {
                     </div>
                   ))}
                 </dl>}
-                <ul className="mb-8 mt-5 grid gap-2">
+                <ul className="mb-7 mt-5 grid gap-2 md:max-lg:mb-0">
                   <T en={examples(item.examples_en.length ? item.examples_en : item.examples)}>{examples(item.examples)}</T>
                 </ul>
+                </div>
                 <Button
                   render={href ? <a href={href} target="_blank" rel="noreferrer" /> : <Link href="/contact" />}
                   className="mt-auto h-12 w-full rounded-full text-[15px] font-semibold"
@@ -71,7 +79,7 @@ export default async function ServicePackages({ page, topic, number }: {
           })}
         </div>
 
-        {notes.length > 0 && <dl className="mt-16 grid gap-8 md:grid-cols-3 md:gap-10">
+        {notes.length > 0 && <dl className="mt-12 grid gap-6 sm:mt-16 md:grid-cols-3 md:gap-10">
           {notes.map((note, index) => (
             <div key={index} className="border-t border-border pt-5">
               <dt className="text-lg font-bold tracking-tight text-foreground"><T en={note.title_en || note.title}>{note.title}</T></dt>

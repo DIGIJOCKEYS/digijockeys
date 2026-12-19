@@ -1,3 +1,4 @@
+import { defaultHero, parseHero } from '@/lib/home-hero';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { cacheLife } from 'next/cache';
 import { parseProjectDetails } from '@/lib/projects';
@@ -107,6 +108,14 @@ export async function getSiteContent(key: ContentKey) {
   const { data } = publicDb ? await publicDb.from('site_content').select('items,updated_at').eq('key', key).maybeSingle() : { data: null };
   const items = parseItems(data?.items);
   return data && items.length ? { items, updatedAt: data.updated_at as string } : { items: defaultContent[key], updatedAt: defaultContentDate };
+}
+
+/** The first screen of the home page saved in the admin, else the built-in one. */
+export async function getHomeHero() {
+  'use cache';
+  cacheLife('content');
+  const { data } = publicDb ? await publicDb.from('site_content').select('items').eq('key', 'home').maybeSingle() : { data: null };
+  return parseHero(data?.items) ?? defaultHero;
 }
 
 /** A service's price cards and notes saved in the admin, else the built-in ones. */

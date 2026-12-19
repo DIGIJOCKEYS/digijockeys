@@ -36,7 +36,7 @@ export default function LinksPage() {
       <header className="mx-auto flex w-full max-w-md items-center justify-between px-5 pt-4">
         <Link href="/" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
           <ArrowLeft className="size-4" />
-          <T en="Website">Website</T>
+          <T en="Back to website">Ke website</T>
         </Link>
         <div className="flex items-center">
           <LanguageMenu />

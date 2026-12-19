@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { Menu, Bell, UserRound, Settings, LogOut, ChevronDown, MessageSquareQuote, Info, CheckCheck, Circle, CheckCircle2, TriangleAlert } from 'lucide-react';
+import { Menu, Bell, ExternalLink, UserRound, Settings, LogOut, ChevronDown, MessageSquareQuote, Info, CheckCheck, Circle, CheckCircle2, TriangleAlert } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import ThemeToggle from '@/components/shared/ThemeToggle';
@@ -174,7 +174,7 @@ export default function AdminHeader({ title = 'Dasbor', onMenuClick, profile }: 
   // ==========================================
 
   return (
-    <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-border bg-background px-4 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background px-4 sm:px-6">
       {/* ================================== */}
       {/* LEFT SECTION */}
       {/* ================================== */}
@@ -184,11 +184,12 @@ export default function AdminHeader({ title = 'Dasbor', onMenuClick, profile }: 
           <Menu className="size-5" />
         </Button>
 
-        <div>
-          <h1 className="text-sm font-semibold sm:text-base">{title}</h1>
-
-          <p className="hidden text-xs text-muted-foreground sm:block">Selamat datang kembali</p>
-        </div>
+        {/* Every page has its own h1; this only names it while the menu is folded away. */}
+        <p className="text-sm font-semibold lg:hidden">{title}</p>
+        <Button variant="ghost" size="sm" className="hidden lg:inline-flex" render={<a href="/" target="_blank" rel="noopener noreferrer" />}>
+          <ExternalLink />
+          Buka website
+        </Button>
       </div>
 
       {/* ================================== */}

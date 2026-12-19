@@ -16,7 +16,7 @@ export default function LinkHub({ links }: { links: HubLink[] }) {
   }, []);
 
   return (
-    <ul className="grid gap-3">
+    <ul className="grid grid-cols-1 gap-3">
       {links.map((link, index) => {
         const external = /^https?:/i.test(link.url);
         const detail = t(link.detail_id ?? '', link.detail_en || link.detail_id || '');

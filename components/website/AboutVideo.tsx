@@ -2,12 +2,12 @@ import type { ReactNode } from 'react';
 import { Reveal } from '@/components/website/Motion';
 import { T } from '@/components/website/i18n';
 
-/** The intro video beside its text: on the left from md up, below the text on phones. */
-export default function AboutVideo({ children }: { children: ReactNode }) {
+/** The intro video beside its text: on the left from md up, below the text on phones. `compact` keeps a small video on the left on phones too. */
+export default function AboutVideo({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
   return (
-    <div className="grid items-center gap-14 md:grid-cols-[16rem_1fr] md:gap-12 lg:grid-cols-[20rem_1fr] lg:gap-20">
+    <div className={`grid items-center md:grid-cols-[16rem_1fr] md:gap-12 lg:grid-cols-[20rem_1fr] lg:gap-20 ${compact ? 'grid-cols-[clamp(7rem,calc(60vw-5rem),10rem)_minmax(0,1fr)] gap-5' : 'gap-14'}`}>
       <div>{children}</div>
-      <Reveal className="mx-auto w-full max-w-80 md:order-first">
+      <Reveal className={`mx-auto w-full max-w-80 ${compact ? 'order-first' : 'md:order-first'}`}>
         <span id="about-video" className="sr-only">
           <T en="A 36-second introduction to DigiJockeys (in Indonesian)">Video perkenalan DigiJockeys, 36 detik</T>
         </span>

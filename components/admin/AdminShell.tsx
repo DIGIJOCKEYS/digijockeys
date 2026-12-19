@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import AdminSidebar from '@/components/admin/AdminSidebar';
+import AdminSidebar, { currentItem } from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
@@ -21,21 +21,6 @@ interface AdminProfile {
   email: string;
   avatarUrl: string;
 }
-
-const pageTitles: Record<string, string> = {
-  '/admin': 'Dasbor',
-  '/admin/invoices': 'Invoice',
-  '/admin/finance': 'Keuangan',
-  '/admin/services': 'Layanan',
-  '/admin/services/prices': 'Harga Paket',
-  '/admin/portfolio': 'Portofolio',
-  '/admin/testimonials': 'Testimoni',
-  '/admin/pages': 'Halaman',
-  '/admin/links': 'Analitik Link',
-  '/admin/links/manage': 'Kelola Link',
-  '/admin/settings': 'Pengaturan Website',
-  '/admin/profile': 'Profil',
-};
 
 export default function AdminShell({ children }: AdminShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -79,12 +64,6 @@ export default function AdminShell({ children }: AdminShellProps) {
     };
   }, [router]);
 
-  const currentPage = Object.keys(pageTitles)
-    .filter((path) => pathname === path || (path !== '/admin' && pathname.startsWith(`${path}/`)))
-    .sort((a, b) => b.length - a.length)[0];
-
-  const pageTitle = currentPage ? pageTitles[currentPage] : 'Dasbor';
-
   if (!authorized)
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
@@ -115,9 +94,9 @@ export default function AdminShell({ children }: AdminShellProps) {
 
         {/* Main Area */}
         <div className="flex min-h-screen flex-col lg:pl-64">
-          <AdminHeader profile={adminProfile} title={pageTitle} onMenuClick={() => setSidebarOpen(true)} />
+          <AdminHeader profile={adminProfile} title={currentItem(pathname)?.title ?? 'Admin'} onMenuClick={() => setSidebarOpen(true)} />
 
-          <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          <main className="flex-1 px-4 py-5 sm:p-6 lg:p-8">
             <div className="mx-auto w-full max-w-7xl">{children}</div>
           </main>
         </div>

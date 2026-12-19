@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import WhatsAppLink from '@/components/website/WhatsAppLink';
 import { useLang } from '@/components/website/i18n';
 import { LanguageMenu, ThemeSwitch } from '@/components/website/layout/SiteToggles';
 
@@ -18,7 +19,7 @@ const navLinks = [
   { id: 'Link', en: 'Links', href: '/links' },
 ];
 
-export default function Navbar() {
+export default function Navbar({ whatsapp }: { whatsapp: string | null }) {
   const pathname = usePathname();
   const { t } = useLang();
   const [open, setOpen] = useState(false);
@@ -54,7 +55,7 @@ export default function Navbar() {
           <span className="text-[15px] font-bold tracking-tight text-foreground">DigiJockeys</span>
         </Link>
 
-        <ul className="hidden items-center gap-1 lg:flex">
+        <ul className="hidden items-center lg:flex xl:gap-1">
           {navLinks.map((link) => {
             const active = isActive(link.href);
             return (
@@ -62,14 +63,14 @@ export default function Navbar() {
                 <Link
                   href={link.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`group relative inline-flex min-h-11 items-center px-3 text-sm transition-colors ${
+                  className={`group relative inline-flex min-h-11 items-center px-2 text-sm xl:px-3 transition-colors ${
                     active ? 'font-semibold text-foreground' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   {t(link.id, link.en)}
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-3 bottom-2 h-px origin-left bg-current transition-transform duration-300 ${
+                    className={`absolute inset-x-2 bottom-2 xl:inset-x-3 h-px origin-left bg-current transition-transform duration-300 ${
                       active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
                     }`}
                   />
@@ -82,8 +83,8 @@ export default function Navbar() {
         <div className="flex items-center gap-0.5 sm:gap-1">
           <LanguageMenu />
           <ThemeSwitch />
-          <Button render={<Link href="/contact" />} className="ml-2 hidden h-11 rounded-full px-5 text-sm font-semibold lg:inline-flex">
-            {t('Hubungi kami', 'Contact us')}
+          <Button render={<WhatsAppLink number={whatsapp} />} className="ml-2 hidden h-11 rounded-full px-5 text-sm font-semibold lg:inline-flex">
+            {t('Konsultasi via WhatsApp', 'Chat on WhatsApp')}
             <ArrowRight className="size-4" />
           </Button>
           <Button
@@ -121,8 +122,8 @@ export default function Navbar() {
             );
           })}
           <li className="pt-8">
-            <Button render={<Link href="/contact" onClick={close} />} className="h-12 w-full rounded-full text-base font-semibold">
-              {t('Hubungi kami', 'Contact us')}
+            <Button render={<WhatsAppLink number={whatsapp} onClick={close} />} className="h-12 w-full rounded-full text-base font-semibold">
+              {t('Konsultasi via WhatsApp', 'Chat on WhatsApp')}
               <ArrowRight className="size-4" />
             </Button>
           </li>

@@ -25,7 +25,7 @@ Built with Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, 
    5. `supabase/finance.sql` (other income and expenses; safe to run again)
    6. `supabase/google-calendar.sql` (connection to the admin's Google Calendar; safe to run again)
 
-   A database made before reviews were published automatically also needs `supabase/testimonials-auto-publish.sql` once.
+   A database made before reviews waited for approval also needs `supabase/testimonials-review-first.sql` once, after the new website is live.
 4. `npm run dev`, then open http://localhost:3000
 
 ## Scripts

@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
-import { Globe, Mail, Share2, Search, Save, RotateCcw, Building2, Phone, CheckCircle2, Camera, LoaderCircle } from 'lucide-react';
+import { Mail, Share2, Search, Save, RotateCcw, Building2, Phone, CheckCircle2, Camera, LoaderCircle } from 'lucide-react';
 
 import PageHeader from '@/components/shared/PageHeader';
 
@@ -10,11 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { Separator } from '@/components/ui/separator';
 import { createClient } from '@/lib/supabase/client';
 import { notify } from '@/components/shared/ActionToast';
 
@@ -87,6 +84,8 @@ export default function SettingsPage() {
     ...initialSettings,
   });
 
+  // What the database holds. Null until it is read: saving before that would write the example texts.
+  const [stored, setStored] = useState<SettingsData | null>(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
@@ -96,7 +95,9 @@ export default function SettingsPage() {
       const { data, error } = await createClient().from('site_settings').select('*').eq('id', 1).maybeSingle();
       if (error) { setSaveError(error.message); return; }
       if (!data) return;
-      setSettings((current) => ({ ...current, siteName: data.business_name, tagline: data.tagline ?? '', description: data.description ?? '', logoUrl: '/logo.png', faviconUrl: '/logo.png', email: data.email ?? '', phone: data.phone_number ?? '', whatsapp: data.whatsapp ?? '', instagram: data.instagram ?? '', metaTitle: data.meta_title ?? '', metaDescription: data.meta_description ?? '', keywords: data.keywords.join(', '), maintenanceMode: data.maintenance_mode, websitePublished: data.website_published }));
+      const loaded: SettingsData = { ...initialSettings, siteName: data.business_name, tagline: data.tagline ?? '', description: data.description ?? '', logoUrl: '/logo.png', faviconUrl: '/logo.png', email: data.email ?? '', phone: data.phone_number ?? '', whatsapp: data.whatsapp ?? '', instagram: data.instagram ?? '', metaTitle: data.meta_title ?? '', metaDescription: data.meta_description ?? '', keywords: data.keywords.join(', '), maintenanceMode: data.maintenance_mode, websitePublished: data.website_published };
+      setSettings(loaded);
+      setStored(loaded);
     })();
   }, []);
 
@@ -118,11 +119,11 @@ export default function SettingsPage() {
   // ==========================================
 
   const handleSave = async () => {
-    if (saving) return;
+    if (saving || !stored) return;
     setSaving(true);
     setSaveError('');
     const { error } = await createClient().from('site_settings').update({ business_name: settings.siteName, tagline: settings.tagline || null, description: settings.description || null, logo_path: '/logo.png', favicon_path: '/logo.png', email: settings.email || null, phone_number: settings.phone || null, whatsapp: settings.whatsapp || null, instagram: settings.instagram || null, meta_title: settings.metaTitle || null, meta_description: settings.metaDescription || null, keywords: settings.keywords.split(',').map((item) => item.trim()).filter(Boolean), maintenance_mode: settings.maintenanceMode, website_published: settings.websitePublished }).eq('id', 1);
-    if (error) { setSaveError(error.message); notify(error.message, 'error'); } else { setSaved(true); notify('Site settings saved successfully.'); }
+    if (error) { setSaveError(error.message); notify(error.message, 'error'); } else { setStored(settings); setSaved(true); notify('Site settings saved successfully.'); }
     setSaving(false);
   };
 
@@ -131,30 +132,13 @@ export default function SettingsPage() {
   // ==========================================
 
   const handleReset = () => {
-    setSettings({ ...initialSettings });
+    if (stored) setSettings(stored);
     setSaved(false);
   };
 
   return (
     <div className="space-y-6">
-      {/* PAGE HEADER */}
-      <PageHeader
-        title="Pengaturan"
-        description="Kelola konfigurasi situs dan informasi bisnis Anda."
-        action={
-          <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={handleReset}>
-              <RotateCcw className="size-4" />
-              Atur Ulang
-            </Button>
-
-            <Button onClick={handleSave} disabled={saving}>
-              {saving ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
-              {saving ? 'Menyimpan…' : 'Simpan Perubahan'}
-            </Button>
-          </div>
-        }
-      />
+      <PageHeader title="Kontak dan SEO" description="Identitas, kontak, dan tampilan website di Google." />
 
       {/* SAVE STATUS */}
       {saved && (
@@ -206,53 +190,6 @@ export default function SettingsPage() {
             <Textarea id="business-description" value={settings.description} onChange={(event) => updateSetting('description', event.target.value)} rows={4} placeholder="Jelaskan bisnis Anda..." />
           </div>
 
-          <Separator />
-
-          <div className="grid gap-5 md:grid-cols-2">
-            {/* LOGO */}
-            <div className="space-y-2">
-              <Label htmlFor="logo-url">URL Logo</Label>
-
-              <Input id="logo-url" value="/logo.png" readOnly />
-
-              <p className="text-xs text-muted-foreground">URL publik untuk logo bisnis Anda.</p>
-            </div>
-
-            {/* FAVICON */}
-            <div className="space-y-2">
-              <Label htmlFor="favicon-url">URL Favicon</Label>
-
-              <Input id="favicon-url" value="/logo.png" readOnly />
-            </div>
-          </div>
-
-          {/* LOGO PREVIEW */}
-          {settings.logoUrl && (
-            <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/30 p-3">
-              <div className="flex size-14 items-center justify-center overflow-hidden rounded-lg border border-border bg-background">
-                <Image
-                  src={settings.logoUrl}
-                  alt="Pratinjau logo"
-                  width={56}
-                  height={56}
-                  unoptimized
-                  className="size-full object-contain"
-                  onError={(event) => {
-                    event.currentTarget.style.display = 'none';
-                  }}
-                  onLoad={(event) => {
-                    event.currentTarget.style.display = 'block';
-                  }}
-                />
-      {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
-              </div>
-
-              <div>
-                <p className="text-sm font-medium">Pratinjau Logo</p>
-                <p className="text-xs text-muted-foreground">Logo bisnis Anda.</p>
-              </div>
-            </div>
-          )}
         </CardContent>
       </Card>
 
@@ -414,80 +351,10 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
-      {/* ====================================== */}
-      {/* WEBSITE CONFIGURATION */}
-      {/* ====================================== */}
-
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Globe className="size-5" />
-            </div>
-
-            <div>
-              <CardTitle>Konfigurasi Situs</CardTitle>
-              <CardDescription>Kelola ketersediaan situs dan pengaturan pemeliharaan.</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-
-        <CardContent className="space-y-5">
-          {/* WEBSITE PUBLISHED */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-1">
-              <p className="text-sm font-medium">Situs Dipublikasikan</p>
-
-              <p className="text-xs text-muted-foreground">Atur apakah situs Anda tersedia untuk publik.</p>
-            </div>
-
-            <input type="checkbox" checked={settings.websitePublished} onChange={(event) => updateSetting('websitePublished', event.target.checked)} className="size-4 cursor-pointer accent-primary" aria-label="Website dipublikasikan" />
-          </div>
-
-          <Separator />
-
-          {/* MAINTENANCE MODE */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <p className="text-sm font-medium">Mode Pemeliharaan</p>
-
-                {settings.maintenanceMode && <Badge variant="destructive">Aktif</Badge>}
-              </div>
-
-              <p className="text-xs text-muted-foreground">Tampilkan halaman pemeliharaan kepada pengunjung untuk sementara.</p>
-            </div>
-
-            <input type="checkbox" checked={settings.maintenanceMode} onChange={(event) => updateSetting('maintenanceMode', event.target.checked)} className="size-4 cursor-pointer accent-primary" aria-label="Mode pemeliharaan" />
-          </div>
-
-          {/* MAINTENANCE NOTICE */}
-          {settings.maintenanceMode && (
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-700 dark:text-amber-400">
-              Mode pemeliharaan sedang aktif di pengaturan yang tersimpan.
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* ====================================== */}
-      {/* BOTTOM ACTIONS */}
-      {/* ====================================== */}
-
-      <div className="flex flex-col-reverse justify-between gap-3 border-t border-border pt-5 sm:flex-row sm:items-center">
-        <p className="text-xs text-muted-foreground">Pengaturan website disimpan di Supabase.</p>
-
-        <div className="flex items-center justify-end gap-2">
-          <Button variant="outline" onClick={handleReset}>
-            <RotateCcw className="size-4" />
-            Atur Ulang
-          </Button>
-
-          <Button onClick={handleSave}>
-            <Save className="size-4" />
-            Simpan Perubahan
-          </Button>
-        </div>
+      <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-end gap-2 rounded-xl border border-border bg-popover px-4 py-3 shadow-lg">
+        {saveError && <p role="alert" className="mr-auto text-sm text-destructive">{saveError}</p>}
+        <Button variant="outline" onClick={handleReset} disabled={saving || !stored || settings === stored}><RotateCcw />Batalkan perubahan</Button>
+        <Button onClick={handleSave} disabled={saving || !stored}>{saving ? <LoaderCircle className="animate-spin" /> : <Save />}{saving ? 'Menyimpan…' : 'Simpan'}</Button>
       </div>
     </div>
   );

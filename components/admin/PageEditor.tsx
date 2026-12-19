@@ -24,12 +24,12 @@ const parse = (value: unknown) => {
   const items = parseItems(value);
   return items.length ? items : null;
 };
-const isEmpty = (items: ContentItem[]) => !items.length;
+const problem = (items: ContentItem[]) => (items.length ? null : 'Minimal harus ada satu.');
 
 /** The FAQ, privacy policy and terms as lists. Each change is saved right away. */
 export default function PageEditor() {
   return (
-    <SiteContentEditor title="Halaman" description="Pilih halamannya, lalu klik satu baris untuk mengubah isinya." pages={pages} parse={parse} isEmpty={isEmpty}>
+    <SiteContentEditor title="FAQ dan kebijakan" description="Pilih halamannya, lalu klik satu baris untuk mengubah isinya." pages={pages} parse={parse} problem={problem}>
       {({ page, value, save, saving }) => <ItemList items={value} words={page.words} save={save} saving={saving} />}
     </SiteContentEditor>
   );

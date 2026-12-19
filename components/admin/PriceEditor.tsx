@@ -29,7 +29,7 @@ const emptyPackage: ServicePackage = {
   examples: [], examples_en: [],
 };
 
-const isEmpty = (prices: ServicePrices) => !prices.packages.length;
+const problem = (prices: ServicePrices) => (prices.packages.length ? null : 'Minimal harus ada satu paket.');
 
 // Looks like the text on the website; the dashed edge says it can be typed in. Sizes need "!": globals.css gives every input `font: inherit`.
 const inline = 'h-auto min-h-0 border-dashed border-foreground/25 bg-transparent px-2 py-1 shadow-none dark:bg-transparent';
@@ -43,7 +43,7 @@ const swapped = <Item,>(items: Item[], index: number, target: number) => items.m
 /** The price cards of each service page as visitors see them (components/website/sections/ServicePackages.tsx), typed in directly. */
 export default function PriceEditor() {
   return (
-    <SiteContentEditor title="Harga Paket" description="Kartunya seperti di website. Klik tulisan atau harganya, ganti, lalu simpan." pages={pages} parse={parsePrices} isEmpty={isEmpty}>
+    <SiteContentEditor title="Harga paket" description="Kartunya seperti di website. Klik tulisan atau harganya, ganti, lalu simpan." pages={pages} parse={parsePrices} problem={problem}>
       {({ value: { packages, notes }, change }) => (
         <div className="space-y-10">
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">

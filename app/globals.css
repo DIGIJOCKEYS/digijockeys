@@ -264,6 +264,63 @@ button {
   color: var(--brand-accent);
 }
 
+/* Phones: stacked project cards (StackedCards.tsx) and the pinned steps (HowItWorks.tsx).
+   Not on short screens (a phone on its side), where a stuck card or step list would not fit. */
+@media (max-width: 767.98px) and (min-height: 600px) {
+  .stack-card {
+    position: sticky;
+    top: calc(5rem + var(--index) * 0.75rem);
+  }
+
+  .stack-card-inner {
+    transform: scale(var(--scale, 1));
+    transform-origin: top;
+  }
+
+  .pin-track {
+    height: 210svh;
+  }
+
+  .pin-view {
+    position: sticky;
+    top: 4rem;
+    min-height: calc(100svh - 4rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .pin-fill {
+    transform: scaleY(var(--fill, 0));
+  }
+
+  .pin-text {
+    opacity: var(--lit, 1);
+  }
+}
+
+/* A number counting up from 0 to --count. The number is drawn by CSS, so put the real one in sr-only text beside it. */
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.count-up {
+  counter-reset: count var(--count);
+  animation: count-up 2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
+}
+
+.count-up::before {
+  content: counter(count);
+}
+
+@keyframes count-up {
+  from {
+    --count: 0;
+  }
+}
+
 /* Light/dark switch: the page cross-fades (lib/switch-theme.ts). */
 ::view-transition-old(root),
 ::view-transition-new(root) {

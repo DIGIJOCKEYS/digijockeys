@@ -3,7 +3,8 @@ import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import { T } from '@/components/website/i18n';
 import { getSiteSettings } from '@/lib/supabase/public-data';
-import { getInstagramUrl, getWhatsAppUrl } from '@/lib/social';
+import WhatsAppLink from '@/components/website/WhatsAppLink';
+import { getInstagramUrl } from '@/lib/social';
 
 const serviceLinks = [
   { id: 'Pembuatan website', en: 'Website development', href: '/services/pembuatan-website' },
@@ -25,13 +26,13 @@ const footerLinks = [
 export default async function Footer() {
   const settings = await getSiteSettings();
   const instagram = getInstagramUrl(settings.instagram);
-  const whatsapp = getWhatsAppUrl(settings.whatsapp || settings.phone_number);
+  const whatsapp = settings.whatsapp || settings.phone_number;
 
   return (
-    <footer className="border-t border-border pb-10 pt-16 sm:pt-20">
+    <footer className="border-t border-border pb-20 pt-10 sm:pb-10 sm:pt-20">
       <div className="container-site">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.3fr_0.8fr_1fr]">
-          <div className="max-w-sm">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-12 lg:grid-cols-[1.4fr_1.3fr_0.8fr_1fr]">
+          <div className="col-span-2 max-w-sm sm:col-span-1">
             <Link href="/" className="inline-flex min-h-11 items-center gap-2.5">
               <Image src="/logo.png" alt="" width={32} height={32} className="rounded-lg" />
               <span className="text-[15px] font-bold tracking-tight text-foreground">DigiJockeys</span>
@@ -44,13 +45,13 @@ export default async function Footer() {
           </div>
 
           <nav aria-labelledby="footer-services">
-            <h2 id="footer-services" className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <h2 id="footer-services" className="text-sm font-semibold text-foreground">
               <T en="Services">Layanan</T>
             </h2>
-            <ul className="mt-4 grid gap-1">
+            <ul className="mt-2 grid gap-1 sm:mt-4">
               {serviceLinks.map(({ id, en, href }) => (
                 <li key={href}>
-                  <Link href={href} className="inline-flex min-h-11 items-center text-[15px] text-foreground/80 transition-colors hover:text-foreground">
+                  <Link href={href} className="inline-flex min-h-11 items-center text-[15px] leading-snug text-muted-foreground transition-colors hover:text-foreground">
                     <span className="link-draw">
                       <T en={en}>{id}</T>
                     </span>
@@ -61,13 +62,13 @@ export default async function Footer() {
           </nav>
 
           <nav aria-label="Footer">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <h2 className="text-sm font-semibold text-foreground">
               <T en="Pages">Halaman</T>
             </h2>
-            <ul className="mt-4 grid gap-1">
+            <ul className="mt-2 grid gap-1 sm:mt-4">
               {footerLinks.map(({ id, en, href }) => (
                 <li key={href}>
-                  <Link href={href} className="inline-flex min-h-11 items-center text-[15px] text-foreground/80 transition-colors hover:text-foreground">
+                  <Link href={href} className="inline-flex min-h-11 items-center text-[15px] leading-snug text-muted-foreground transition-colors hover:text-foreground">
                     <span className="link-draw">
                       <T en={en}>{id}</T>
                     </span>
@@ -77,29 +78,29 @@ export default async function Footer() {
             </ul>
           </nav>
 
-          <div>
-            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          <div className="col-span-2 sm:col-span-1">
+            <h2 className="text-sm font-semibold text-foreground">
               <T en="Get in touch">Hubungi</T>
             </h2>
-            <ul className="mt-4 grid gap-1">
+            <ul className="mt-2 flex flex-wrap gap-x-6 sm:mt-4 sm:grid sm:gap-1">
               {whatsapp && (
                 <li>
-                  <a href={whatsapp} target="_blank" rel="noreferrer" className="group inline-flex min-h-11 items-center gap-1.5 text-[15px] text-foreground/80 hover:text-foreground">
+                  <WhatsAppLink number={whatsapp} className="group inline-flex min-h-11 items-center gap-1.5 text-[15px] leading-snug text-muted-foreground hover:text-foreground">
                     <span className="link-draw">WhatsApp</span>
                     <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                  </a>
+                  </WhatsAppLink>
                 </li>
               )}
               {settings.email && (
                 <li>
-                  <a href={`mailto:${settings.email}`} className="inline-flex min-h-11 items-center text-[15px] text-foreground/80 hover:text-foreground">
+                  <a href={`mailto:${settings.email}`} className="inline-flex min-h-11 items-center text-[15px] leading-snug text-muted-foreground hover:text-foreground">
                     <span className="link-draw">{settings.email}</span>
                   </a>
                 </li>
               )}
               {instagram && (
                 <li>
-                  <a href={instagram} target="_blank" rel="noreferrer" className="group inline-flex min-h-11 items-center gap-1.5 text-[15px] text-foreground/80 hover:text-foreground">
+                  <a href={instagram} target="_blank" rel="noreferrer" className="group inline-flex min-h-11 items-center gap-1.5 text-[15px] leading-snug text-muted-foreground hover:text-foreground">
                     <span className="link-draw">Instagram</span>
                     <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </a>
@@ -109,7 +110,7 @@ export default async function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-2 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-1 sm:mt-14 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             &copy; <CopyrightYear /> DigiJockeys. <T en="All rights reserved.">Hak cipta dilindungi.</T>
           </p>

@@ -1,4 +1,5 @@
 import { PageIntro } from '@/components/website/sections/ContentSections';
+import CTASection from '@/components/website/sections/CTASection';
 import ServicePackages from '@/components/website/sections/ServicePackages';
 import { T } from '@/components/website/i18n';
 import { startingPrice } from '@/lib/service-packages';
@@ -22,6 +23,7 @@ export default async function DesignServicePage() {
   return (
     <>
       <PageIntro
+        back={{ href: '/services', id: 'Semua layanan', en: 'All services' }}
         title={<T en="Graphic design and Instagram feed">Jasa desain grafis dan feed Instagram</T>}
         text={
           <T en="For businesses, communities and events that need banners, logos or social media content.">
@@ -30,6 +32,7 @@ export default async function DesignServicePage() {
         }
       />
       <ServicePackages page="packages-design" topic="desain" number={settings.whatsapp || settings.phone_number} />
+      <CTASection secondary="portfolio" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbs([{ name: 'Layanan', path: '/services' }, { name: 'Jasa desain grafis dan feed Instagram', path: '/services/desain-grafis-feed-instagram' }]) }} />
     </>
   );

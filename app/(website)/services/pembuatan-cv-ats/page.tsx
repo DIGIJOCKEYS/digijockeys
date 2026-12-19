@@ -1,4 +1,5 @@
 import { PageIntro } from '@/components/website/sections/ContentSections';
+import CTASection from '@/components/website/sections/CTASection';
 import ServicePackages from '@/components/website/sections/ServicePackages';
 import ServiceGuide from '@/components/website/sections/ServiceGuide';
 import { T } from '@/components/website/i18n';
@@ -50,6 +51,7 @@ export default async function CvServicePage() {
   return (
     <>
       <PageIntro
+        back={{ href: '/services', id: 'Semua layanan', en: 'All services' }}
         title={<T en="ATS CV and cover letter">Jasa pembuatan CV ATS</T>}
         text={
           <T en="For fresh graduates and professionals who want a clear, tidy job application.">
@@ -64,6 +66,7 @@ export default async function CvServicePage() {
         text={{ id: 'Pakai urutan ini kalau Anda ingin membuatnya sendiri. Hindari tabel, kolom ganda, dan ikon supaya isinya mudah dibaca sistem.', en: 'Use this order if you want to write your own. Avoid tables, double columns and icons so the system can read it easily.' }}
         items={outline}
       />
+      <CTASection secondary="portfolio" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbs([{ name: 'Layanan', path: '/services' }, { name: 'Jasa pembuatan CV ATS', path: '/services/pembuatan-cv-ats' }]) }} />
     </>
   );

@@ -1,69 +1,44 @@
 'use client';
 
-import { useLang } from '@/components/website/i18n';
-import Image from 'next/image';
-import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, BriefcaseBusiness, Images, Search } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import LoadMoreGrid from '@/components/website/LoadMoreGrid';
-import type { getProjects } from '@/lib/supabase/public-data';
-
-type Project = Awaited<ReturnType<typeof getProjects>>[number];
+import { EmptyNote, ProjectCards, type Project } from '@/components/website/sections/ContentSections';
+import { useLang } from '@/components/website/i18n';
 
 const ALL = '__all__';
+// Up to this many projects fit on the page at once, so a filter would only be in the way.
+const FILTER_FROM = 7;
 
-export default function PortfolioGallery({ projects = [] }: { projects?: Project[] }) {
+export default function PortfolioGallery({ projects }: { projects: Project[] }) {
   const { t } = useLang();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(ALL);
-  // ONLY real data from database. No sample data!
-  const categories = useMemo(
-    () => [ALL, ...Array.from(new Set(projects.map((p) => p.category).filter(Boolean)))],
-    [projects]
-  );
-
+  const categories = useMemo(() => [ALL, ...new Set(projects.map((project) => project.category).filter(Boolean))], [projects]);
   const visible = useMemo(
     () =>
       projects.filter(
-        (p) =>
-          (category === ALL || p.category === category) &&
-          `${p.project_name} ${p.category} ${p.description ?? ''}`
-            .toLocaleLowerCase()
-            .includes(query.toLocaleLowerCase())
+        (project) =>
+          (category === ALL || project.category === category) &&
+          `${project.project_name} ${project.category} ${project.description ?? ''}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
       ),
     [projects, query, category]
   );
 
-  if (!projects || projects.length === 0) {
-    return (
-      <div className="rounded-3xl border border-dashed border-border/80 bg-card/60 p-16 text-center text-muted-foreground">
-        <BriefcaseBusiness className="mx-auto size-12 text-muted-foreground/60" />
-        <p className="mt-4 text-lg font-bold text-foreground">{t('Belum ada portofolio yang dipublikasikan.', 'No portfolio projects published yet.')}</p>
-        <p className="mt-1 text-sm">{t('Proyek-proyek terbaru kami sedang dipersiapkan untuk ditampilkan di sini.', 'Our latest projects are being prepared for this page.')}</p>
-      </div>
-    );
-  }
+  if (projects.length < FILTER_FROM) return <ProjectCards projects={projects} />;
 
   return (
     <>
-      {/* Filters and Search Bar */}
-      <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div role="group" aria-label={t('Jenis proyek', 'Project type')} className="flex flex-wrap gap-2">
           {categories.map((item) => (
             <Button
               key={item}
               type="button"
-              size="sm"
               variant={category === item ? 'default' : 'outline'}
-              className={`h-11 rounded-full px-5 text-sm font-semibold ${
-                category === item
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'border-border/80 hover:border-primary/40'
-              }`}
+              aria-pressed={category === item}
+              className="h-11 rounded-full px-5 text-sm font-semibold"
               onClick={() => setCategory(item)}
             >
               {item === ALL ? t('Semua', 'All') : item}
@@ -71,97 +46,22 @@ export default function PortfolioGallery({ projects = [] }: { projects?: Project
           ))}
         </div>
         <div className="relative w-full sm:max-w-xs">
-          <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
+            type="search"
             aria-label={t('Cari proyek', 'Search projects')}
-            placeholder={t('Cari nama atau jenis karya...', 'Search by name or type...')}
+            placeholder={t('Cari nama atau jenis proyek', 'Search by name or type')}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="h-11 rounded-full bg-card pl-10 text-sm"
+            onChange={(event) => setQuery(event.target.value)}
+            className="h-11 rounded-full bg-card pl-10 text-base sm:text-sm"
           />
         </div>
       </div>
-
-      {/* Projects Grid from Database */}
       {visible.length ? (
-        <LoadMoreGrid key={`${category}|${query}`} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((project) => (
-              <Card
-                key={project.id}
-                className="card-hover-border group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card"
-              >
-                {project.cover_image ? (
-                  <div className="relative aspect-[16/10] overflow-hidden bg-muted">
-                    <Image
-                      src={project.cover_image}
-                      alt={`${project.project_name}, ${project.category}`}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                    />
-                    <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                    <Badge variant="secondary" className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-background/85 px-3 py-1 text-xs font-semibold">
-                      {project.category}
-                    </Badge>
-                  </div>
-                ) : (
-                  <div className="flex aspect-[16/10] items-center justify-center bg-gradient-to-br from-primary/10 via-muted to-emerald-500/10">
-                    <BriefcaseBusiness className="size-10 text-primary/70" />
-                  </div>
-                )}
-
-                <CardHeader className="flex-1 content-start p-6 sm:p-7">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-accent">
-                      {project.category}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                      <Images className="size-3.5" />
-                      {(project.portfolio_images?.length ?? 0) + (project.cover_image ? 1 : 0)}
-                    </span>
-                  </div>
-                  <CardTitle className="pt-2 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                    {project.project_name}
-                  </CardTitle>
-                  {project.description && (
-                    <CardDescription className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                      {project.description}
-                    </CardDescription>
-                  )}
-                </CardHeader>
-
-                <CardContent className="flex-row items-center justify-between gap-3 border-t border-border/60 p-6 pt-4">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-11 rounded-full px-5 text-sm font-semibold"
-                    render={<Link href={`/portfolio/${project.slug}`} />}
-                  >
-                    {t('Lihat proyek', 'View project')}
-                    <span className="sr-only">: {project.project_name}</span>
-                    <ArrowUpRight className="size-3.5" />
-                  </Button>
-                  {project.project_url && (
-                    <a
-                      href={project.project_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="link-draw inline-flex min-h-11 items-center text-sm font-semibold text-foreground"
-                    >
-                      {t('Buka tautan', 'Open link')}
-                    </a>
-                  )}
-                </CardContent>
-              </Card>
-          ))}
-        </LoadMoreGrid>
+        <ProjectCards key={`${category}|${query}`} projects={visible} />
       ) : (
-        <div className="rounded-3xl border border-dashed border-border/80 bg-card/60 px-6 py-20 text-center">
-          <p className="text-lg font-bold text-foreground">{t('Belum ada proyek yang cocok', 'No matching projects')}</p>
-          <p className="mt-2 text-sm text-muted-foreground">{t('Coba gunakan kata kunci pencarian atau kategori lainnya.', 'Try another keyword or category.')}</p>
-        </div>
+        <EmptyNote title={t('Belum ada proyek yang cocok', 'No matching projects')} text={t('Coba kata kunci atau jenis proyek lain.', 'Try another keyword or type.')} />
       )}
-
     </>
   );
 }

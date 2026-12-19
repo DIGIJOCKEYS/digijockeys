@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Image from 'next/image';
-import { Search, Plus, BriefcaseBusiness, Pencil, Trash2 } from 'lucide-react';
+import { Plus, BriefcaseBusiness, Pencil, Trash2 } from 'lucide-react';
 
 import PageHeader from '@/components/shared/PageHeader';
 import EmptyState from '@/components/shared/EmptyState';
@@ -10,11 +9,7 @@ import ConfirmDialog from '@/components/shared/ConfirmDialog';
 import ServiceFormDialog, { type ServiceFormData } from '@/components/admin/ServiceFormDialog';
 
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { List, ListFilters, ListRow } from '@/components/admin/DataList';
 import { createClient } from '@/lib/supabase/client';
 import { statusLabels } from '@/components/admin/status';
 import { notify } from '@/components/shared/ActionToast';
@@ -29,6 +24,7 @@ export default function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('Semua');
 
   const [formOpen, setFormOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<Service | null>(null);
@@ -150,14 +146,14 @@ export default function ServicesPage() {
   const filteredServices = useMemo(() => {
     const keyword = search.toLowerCase().trim();
 
-    return services.filter((service) => [service.name, service.category, service.description, statusLabels[service.status]].join(' ').toLowerCase().includes(keyword));
-  }, [services, search]);
+    return services.filter((service) => (status === 'Semua' || service.status === status) && [service.name, service.category, service.description, statusLabels[service.status]].join(' ').toLowerCase().includes(keyword));
+  }, [services, search, status]);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Layanan"
-        description="Kelola layanan yang ditampilkan di situs DigiJockeys Anda."
+        description="Layanan yang tampil di website."
         action={
           <Button
             onClick={() => {
@@ -166,96 +162,26 @@ export default function ServicesPage() {
             }}
           >
             <Plus className="size-4" />
-            Tambah Layanan
+            Tambah layanan
           </Button>
         }
       />
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1">
-              <CardTitle>Semua Layanan</CardTitle>
-              <CardDescription>Kelola dan pantau layanan bisnis Anda.</CardDescription>
-            </div>
+      <ListFilters statuses={['Semua', 'Active', 'Inactive']} items={services} status={status} onStatus={setStatus} search={search} onSearch={setSearch} placeholder="Cari layanan" />
 
-            <div className="relative w-full sm:max-w-xs">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari layanan..." className="pl-9" />
-            </div>
-          </div>
-        </CardHeader>
-
-        <CardContent>
-          {filteredServices.length > 0 ? (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-12 text-right">No</TableHead>
-                    <TableHead>Sampul</TableHead>
-                    <TableHead>Nama Layanan</TableHead>
-                    <TableHead>Kategori</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Terakhir Diperbarui</TableHead>
-                    <TableHead className="text-right">Tindakan</TableHead>
-                  </TableRow>
-                </TableHeader>
-
-                <TableBody>
-                  {filteredServices.map((service, index) => (
-                    <TableRow key={service.id}>
-                      <TableCell className="text-right text-muted-foreground tabular-nums">{index + 1}</TableCell>
-                      <TableCell>
-                        <div className="relative size-14 overflow-hidden rounded-lg border border-border bg-muted">
-                          {service.coverImage ? <Image src={service.coverImage} alt={`Sampul ${service.name}`} fill sizes="56px" unoptimized className="object-cover" /> : <BriefcaseBusiness className="m-auto size-5 text-muted-foreground" />}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="space-y-1">
-                          <p className="font-medium">{service.name}</p>
-                          <p className="max-w-xs truncate text-xs text-muted-foreground">{service.description}</p>
-                        </div>
-                      </TableCell>
-
-                      <TableCell>
-                        <span className="text-sm text-muted-foreground">{service.category}</span>
-                      </TableCell>
-
-                      <TableCell>
-                        <Badge variant={service.status === 'Active' ? 'default' : 'secondary'}>{statusLabels[service.status]}</Badge>
-                      </TableCell>
-
-                      <TableCell className="text-sm text-muted-foreground">{new Date(service.updated_at).toLocaleDateString('id-ID')}</TableCell>
-
-                      <TableCell>
-                        <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" aria-label={`Ubah ${service.name}`} onClick={() => handleEditClick(service)}>
-                            <Pencil className="size-4" />
-                          </Button>
-
-                          <Button variant="ghost" size="icon" aria-label={`Hapus ${service.name}`} className="text-destructive hover:text-destructive" onClick={() => handleDeleteClick(service)}>
-                            <Trash2 className="size-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          ) : (
-            <EmptyState icon={<BriefcaseBusiness className="size-6" />} title="Layanan tidak ditemukan" description={search ? 'Coba kata kunci lain.' : 'Anda belum menambahkan layanan.'} />
-          )}
-
-          <div className="mt-4 border-t border-border pt-4">
-            <p className="text-xs text-muted-foreground">
-              Menampilkan {filteredServices.length} dari {services.length} layanan
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      {filteredServices.length > 0 ? (
+        <List>
+          {filteredServices.map((service, index) => (
+            <ListRow key={service.id} number={index + 1} image={service.coverImage || null} title={service.name} status={service.status} text={service.description} meta={[service.category, `Diperbarui ${new Date(service.updated_at).toLocaleDateString('id-ID')}`]}>
+              <Button variant="ghost" size="icon" title="Ubah" aria-label={`Ubah ${service.name}`} onClick={() => handleEditClick(service)}><Pencil /></Button>
+              <Button variant="ghost" size="icon" title="Hapus" aria-label={`Hapus ${service.name}`} className="text-destructive hover:text-destructive" onClick={() => handleDeleteClick(service)}><Trash2 /></Button>
+            </ListRow>
+          ))}
+        </List>
+      ) : (
+        <EmptyState icon={<BriefcaseBusiness className="size-6" />} title="Layanan tidak ditemukan" description={services.length ? 'Coba ubah pencarian atau filter Anda.' : 'Anda belum menambahkan layanan.'} />
+      )}
 
       {/* Add / Edit Dialog */}
       <ServiceFormDialog

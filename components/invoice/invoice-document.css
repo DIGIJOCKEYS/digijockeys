@@ -200,6 +200,11 @@
   break-inside: avoid;
 }
 
+/* On the row too: cells alone leave a light seam between them. */
+.inv-table thead tr {
+  background: var(--navy);
+}
+
 .inv-table th {
   padding: calc(2.3 * var(--mm)) calc(3.5 * var(--mm));
   background: var(--navy);
@@ -260,15 +265,28 @@
   font-weight: 700;
 }
 
+/* One box with a row per account. */
+.inv-banks {
+  margin-top: calc(3 * var(--mm));
+  border: 1px solid var(--line);
+  border-radius: calc(2 * var(--mm));
+}
+
 .inv-bank {
   display: flex;
   align-items: center;
   gap: calc(4 * var(--mm));
-  margin-top: calc(3 * var(--mm));
-  padding-left: calc(3.5 * var(--mm));
-  border-left: calc(0.8 * var(--mm)) solid var(--navy);
+  padding: calc(2.6 * var(--mm)) calc(3.5 * var(--mm));
   line-height: 1.4;
   break-inside: avoid;
+}
+
+.inv-bank + .inv-bank {
+  border-top: 1px solid var(--line);
+}
+
+.inv-bank > div {
+  min-width: 0;
 }
 
 .inv-bank strong {
@@ -279,8 +297,11 @@
 
 .inv-bank-logo {
   flex-shrink: 0;
-  width: calc(17 * var(--mm));
-  height: calc(9 * var(--mm));
+  width: calc(14 * var(--mm));
+  height: calc(14 * var(--mm));
+  border: 1px solid var(--line);
+  border-radius: calc(2 * var(--mm));
+  background: #fff;
   object-fit: contain;
 }
 

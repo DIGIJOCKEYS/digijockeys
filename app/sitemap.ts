@@ -1,8 +1,11 @@
 import type { MetadataRoute } from 'next';
+import { connection } from 'next/server';
 import { siteUrl } from '@/lib/seo';
 import { getProjects } from '@/lib/supabase/public-data';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Built per request: a ready-made sitemap kept listing deleted projects until the next deploy.
+  await connection();
   const projects = await getProjects();
   const pages: Array<{ path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'] }> = [
     { path: '/', priority: 1, changeFrequency: 'weekly' },

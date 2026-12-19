@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import { ArrowDown, Check, Star } from 'lucide-react';
+import { PencilLine } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { PageIntro, ReviewCards, SectionHeading } from '@/components/website/sections/ContentSections';
+import CTASection from '@/components/website/sections/CTASection';
 import ProofGallery from '@/components/website/sections/ProofGallery';
-import TestimonialForm from '@/components/website/sections/TestimonialForm';
 import { Reveal } from '@/components/website/Motion';
 import { T } from '@/components/website/i18n';
-import { getProofs, getServices, getTestimonials } from '@/lib/supabase/public-data';
+import { getProofs, getTestimonials } from '@/lib/supabase/public-data';
+import { reviewPath } from '@/lib/reviews';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
@@ -16,81 +18,52 @@ export const metadata = pageMetadata({
 });
 
 export default async function TestimonialsPage() {
-  const [reviews, services, proofs] = await Promise.all([getTestimonials(), getServices(), getProofs()]);
+  const [reviews, proofs] = await Promise.all([getTestimonials(), getProofs()]);
 
   return (
     <>
       <PageIntro
-        title={<T en="Customer experiences and proof of work">Pengalaman pelanggan dan bukti kerja</T>}
+        title={<T en="Customer reviews">Ulasan pelanggan</T>}
         text={
-          <T en="Read customer reviews or share your own experience. Project documentation is on this page too.">
-            Baca ulasan pelanggan atau kirimkan pengalaman Anda. Dokumentasi pekerjaan tersedia di halaman ini.
+          <T en="What people say after using our services.">
+            Pengalaman mereka setelah memakai layanan kami.
           </T>
         }
       />
 
-      <section id="hasil-testimoni" aria-labelledby="reviews-title" className="scroll-mt-20 py-24 sm:py-32">
+      <section id="hasil-testimoni" aria-label="Ulasan" className="scroll-mt-20 py-10 sm:py-16">
         <div className="container-site">
-          <SectionHeading id="reviews-title" title={<T en="What customers say.">Kata pelanggan.</T>} />
-          <Reveal className="mt-12">
+          <Reveal>
             <ReviewCards reviews={reviews} />
           </Reveal>
         </div>
       </section>
 
-      <section id="bagikan-ulasan" aria-labelledby="share-title" className="scroll-mt-20 border-t border-border py-24 sm:py-32">
-        <div className="container-site grid items-start gap-12 lg:grid-cols-2 lg:gap-20">
-          <Reveal className="lg:sticky lg:top-32">
-            <h2 id="share-title" className="max-w-[16ch] text-balance text-[clamp(1.85rem,3.6vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] text-foreground">
-              <T en="Share your experience.">Bagikan pengalaman Anda.</T>
-            </h2>
-            <p className="mt-4 max-w-[40ch] text-base leading-relaxed text-muted-foreground">
-              <T en="Your review appears on the website as soon as you send it.">Ulasan Anda langsung tampil di website setelah dikirim.</T>
-            </p>
-            <ul className="mt-6 flex flex-wrap gap-2 text-sm text-muted-foreground">
-              <li className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5">
-                <Check className="size-4 text-brand-accent" aria-hidden="true" /> <T en="Published right away">Langsung tayang</T>
-              </li>
-              <li className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5">
-                <Star className="size-4 fill-amber-500 text-amber-500" aria-hidden="true" /> <T en="1–5 star rating">Rating 1–5 bintang</T>
-              </li>
-            </ul>
-            <Link href="#bukti-pengerjaan" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground">
-              <span className="link-draw">
-                <T en="See proof of work">Lihat bukti pengerjaan</T>
-              </span>
-              <ArrowDown className="size-4" />
-            </Link>
-          </Reveal>
-
-          <Reveal delay={0.08} className="rounded-3xl border border-border bg-card p-6 sm:p-8">
-            <h3 className="text-xl font-bold tracking-tight text-foreground">
-              <T en="Send a review">Kirim ulasan</T>
-            </h3>
-            <p className="mt-1 text-[15px] text-muted-foreground">
-              <T en="Tell us about your experience with DigiJockeys.">Ceritakan pengalaman Anda menggunakan layanan DigiJockeys.</T>
-            </p>
-            <div className="mt-6 border-t border-border pt-6">
-              <TestimonialForm services={services.map(({ id, name }) => ({ id, name }))} />
-            </div>
-            <p className="mt-4 flex items-start gap-1.5 text-sm text-muted-foreground">
-              <Check className="mt-0.5 size-4 shrink-0 text-brand-accent" aria-hidden="true" />
-              <T en="By sending a review, you allow DigiJockeys to show it with your name on this website.">
-                Dengan mengirim ulasan, Anda mengizinkan DigiJockeys menampilkannya beserta nama Anda di website ini.
-              </T>
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      <section id="bukti-pengerjaan" aria-labelledby="proofs-title" className="scroll-mt-20 border-t border-border py-24 sm:py-32">
-        <div className="container-site">
-          <SectionHeading id="proofs-title" title={<T en="Proof of work">Bukti pengerjaan</T>} />
-          <div className="mt-12">
-            <ProofGallery proofs={proofs} />
+      <section id="bagikan-ulasan" aria-labelledby="share-title" className="scroll-mt-20 border-t border-border py-10 sm:py-16">
+        <div className="container-site flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 id="share-title" className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"><T en="Ordered from us before?">Pernah pesan di sini?</T></h2>
+            <p className="mt-2 text-base text-muted-foreground"><T en="Your experience helps the next client.">Pengalaman Anda membantu calon klien berikutnya.</T></p>
           </div>
+          <Button render={<Link href={reviewPath()} />} className="h-12 rounded-full px-6 text-[15px] font-semibold">
+            <PencilLine className="size-4" aria-hidden="true" />
+            <T en="Write a review">Tulis ulasan</T>
+          </Button>
         </div>
       </section>
+
+      {proofs.length > 0 && (
+        <section id="bukti-pengerjaan" aria-labelledby="proofs-title" className="scroll-mt-20 border-t border-border py-14 sm:py-20">
+          <div className="container-site">
+            <SectionHeading id="proofs-title" title={<T en="Proof of work">Bukti pengerjaan</T>} />
+            <div className="mt-8 sm:mt-12">
+              <ProofGallery proofs={proofs} />
+            </div>
+          </div>
+        </section>
+      )}
+
+      <CTASection />
     </>
   );
 }

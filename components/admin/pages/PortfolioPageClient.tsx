@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Image from 'next/image';
-import { Search, FolderKanban, ExternalLink, Filter, Plus, Pencil, Trash2 } from 'lucide-react';
+import { FolderKanban, ExternalLink, Plus, Pencil, Trash2 } from 'lucide-react';
 
 import PageHeader from '@/components/shared/PageHeader';
 import EmptyState from '@/components/shared/EmptyState';
@@ -11,14 +10,10 @@ import ConfirmDialog from '@/components/shared/ConfirmDialog';
 import PortfolioFormDialog, { type PortfolioFormData } from '@/components/admin/PortfolioFormDialog';
 
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { List, ListFilters, ListRow } from '@/components/admin/DataList';
 import { createClient } from '@/lib/supabase/client';
-import { statusLabels } from '@/components/admin/status';
 import { notify } from '@/components/shared/ActionToast';
 import { compressImage } from '@/lib/images/compressImage';
 import { parseProjectDetails, toProjectSlug } from '@/lib/projects';
@@ -45,7 +40,6 @@ export default function PortfolioPage() {
   const [deleting, setDeleting] = useState(false);
 
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('Semua Kategori');
   const [status, setStatus] = useState('Semua Status');
 
   // Form Dialog State
@@ -177,216 +171,43 @@ export default function PortfolioPage() {
     return portfolio.filter((project) => {
       const matchesSearch = [project.name, project.category, project.description].join(' ').toLowerCase().includes(keyword);
 
-      const matchesCategory = category === 'Semua Kategori' || project.category === category;
-
       const matchesStatus = status === 'Semua Status' || project.status === status;
 
-      return matchesSearch && matchesCategory && matchesStatus;
+      return matchesSearch && matchesStatus;
     });
-  }, [portfolio, search, category, status]);
-
-  // Summary Statistics
-  const publishedCount = portfolio.filter((project) => project.status === 'Published').length;
-
-  const draftCount = portfolio.filter((project) => project.status === 'Draft').length;
+  }, [portfolio, search, status]);
 
   return (
     <div className="space-y-6">
       {/* Page Header */}
       <PageHeader
         title="Portofolio"
-        description="Kelola dan tampilkan proyek yang telah selesai."
+        description="Proyek yang tampil di website."
         action={
           <Button onClick={handleAddClick}>
             <Plus className="size-4" />
-            Tambah Proyek
+            Tambah proyek
           </Button>
         }
       />
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {notice && <p role="status" className="text-sm text-emerald-600">{notice}</p>}
 
-      {/* Summary Cards */}
-      <section className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription>Total Proyek</CardDescription>
-            <FolderKanban className="size-4 text-muted-foreground" />
-          </CardHeader>
+      <ListFilters statuses={statuses} items={portfolio} status={status} onStatus={setStatus} search={search} onSearch={setSearch} placeholder="Cari proyek" />
 
-          <CardContent>
-            <CardTitle className="text-2xl">{portfolio.length}</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">Semua proyek portofolio</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription>Dipublikasikan</CardDescription>
-            <ExternalLink className="size-4 text-muted-foreground" />
-          </CardHeader>
-
-          <CardContent>
-            <CardTitle className="text-2xl">{publishedCount}</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">Tampil di situs publik</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription>Draf</CardDescription>
-            <FolderKanban className="size-4 text-muted-foreground" />
-          </CardHeader>
-
-          <CardContent>
-            <CardTitle className="text-2xl">{draftCount}</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">Proyek yang belum dipublikasikan</p>
-          </CardContent>
-        </Card>
-      </section>
-
-      {/* Portfolio Listing */}
-      <Card>
-        <CardHeader>
-          <div className="space-y-1">
-            <CardTitle>Semua Proyek</CardTitle>
-            <CardDescription>Kelola proyek portofolio dan status publikasinya.</CardDescription>
-          </div>
-
-          {/* Search and Filters */}
-          <div className="flex flex-col gap-3 pt-3 lg:flex-row">
-            {/* Search */}
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-
-              <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari proyek..." className="pl-9" />
-            </div>
-
-            {/* Category Filter */}
-            <div className="relative flex-1 sm:flex-none">
-              <Filter className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-
-              <select
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-                className="h-10 w-full appearance-none rounded-md border border-input bg-background pl-9 pr-8 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 sm:w-48"
-              >
-                {['Semua Kategori', ...serviceCategories].map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Status Filter */}
-            <select
-              value={status}
-              onChange={(event) => setStatus(event.target.value)}
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 sm:w-36"
-            >
-              {statuses.map((item) => (
-                <option key={item} value={item}>
-                  {statusLabels[item] ?? item}
-                </option>
-              ))}
-            </select>
-          </div>
-        </CardHeader>
-
-        <CardContent>
-          {filteredPortfolio.length > 0 ? (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-12 text-right">No</TableHead>
-                    <TableHead>Proyek</TableHead>
-                    <TableHead>Kategori</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Terakhir Diperbarui</TableHead>
-                    <TableHead>Pratinjau</TableHead>
-                    <TableHead className="text-right">Tindakan</TableHead>
-                  </TableRow>
-                </TableHeader>
-
-                <TableBody>
-                  {filteredPortfolio.map((project, index) => (
-                    <TableRow key={project.id}>
-                      <TableCell className="text-right text-muted-foreground tabular-nums">{index + 1}</TableCell>
-                      {/* Project Information */}
-                      <TableCell>
-                        <div className="flex min-w-[230px] items-center gap-3">
-                          <div className="size-14 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
-                            <Image src={project.thumbnail} alt={project.name} width={56} height={56} unoptimized className="size-full object-cover" loading="lazy" />
-                          </div>
-
-                          <div className="min-w-0 space-y-1">
-                            <p className="truncate font-medium">{project.name}</p>
-                            <p className="text-xs text-muted-foreground">{project.projectUrl}</p>
-                          </div>
-                        </div>
-                      </TableCell>
-
-                      {/* Category */}
-                      <TableCell>
-                        <span className="text-sm text-muted-foreground">{project.category}</span>
-                      </TableCell>
-
-                      {/* Status */}
-                      <TableCell>
-                        <Badge variant={project.status === 'Published' ? 'default' : 'secondary'}>{statusLabels[project.status]}</Badge>
-                      </TableCell>
-
-                      {/* Updated Date */}
-                      <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{new Date(project.updatedAt).toLocaleDateString('id-ID')}</TableCell>
-
-                      {/* Preview */}
-                      <TableCell>
-                        <a
-                          href={project.projectUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Lihat ${project.name}`}
-                          className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                        >
-                          <ExternalLink className="size-4" />
-                        </a>
-                      </TableCell>
-
-                      {/* Actions */}
-                      <TableCell>
-                        <div className="flex items-center justify-end gap-1">
-                          <Button variant="ghost" size="icon" onClick={() => handleEditPortfolio(project)} aria-label={`Ubah ${project.name}`}>
-                            <Pencil className="size-4" />
-                          </Button>
-
-                          <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => handleDeleteClick(project)} aria-label={`Hapus ${project.name}`}>
-                            <Trash2 className="size-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          ) : (
-            <EmptyState
-              icon={<FolderKanban className="size-6" />}
-              title="Proyek tidak ditemukan"
-              description={search || category !== 'Semua Kategori' || status !== 'Semua Status' ? 'Coba ubah pencarian atau filter Anda.' : 'Anda belum menambahkan proyek portofolio.'}
-            />
-          )}
-
-          {/* Table Footer */}
-          <div className="mt-4 border-t border-border pt-4">
-            <p className="text-xs text-muted-foreground">
-              Menampilkan {filteredPortfolio.length} dari {portfolio.length} proyek
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      {filteredPortfolio.length > 0 ? (
+        <List>
+          {filteredPortfolio.map((project, index) => (
+            <ListRow key={project.id} number={index + 1} image={project.thumbnail || null} title={project.name} status={project.status} text={project.description} meta={[project.category, `Diperbarui ${new Date(project.updatedAt).toLocaleDateString('id-ID')}`]}>
+              {project.status === 'Published' && <Button variant="ghost" size="icon" title="Lihat di website" aria-label={`Lihat ${project.name} di website`} render={<a href={`/portfolio/${project.slug ?? project.id}`} target="_blank" rel="noopener noreferrer" />}><ExternalLink /></Button>}
+              <Button variant="ghost" size="icon" title="Ubah" aria-label={`Ubah ${project.name}`} onClick={() => handleEditPortfolio(project)}><Pencil /></Button>
+              <Button variant="ghost" size="icon" title="Hapus" aria-label={`Hapus ${project.name}`} className="text-destructive hover:text-destructive" onClick={() => handleDeleteClick(project)}><Trash2 /></Button>
+            </ListRow>
+          ))}
+        </List>
+      ) : (
+        <EmptyState icon={<FolderKanban className="size-6" />} title="Proyek tidak ditemukan" description={portfolio.length ? 'Coba ubah pencarian atau filter Anda.' : 'Anda belum menambahkan proyek portofolio.'} />
+      )}
 
       {/* Add / Edit Portfolio Dialog */}
       <PortfolioFormDialog

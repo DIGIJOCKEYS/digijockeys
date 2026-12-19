@@ -5,9 +5,11 @@ import AboutSection from '@/components/website/sections/AboutSection';
 import ServicesSection from '@/components/website/sections/ServicesSection';
 import PortfolioSection from '@/components/website/sections/PortfolioSection';
 import TestimonialsSection from '@/components/website/sections/TestimonialsSection';
+import HowItWorks from '@/components/website/sections/HowItWorks';
 import Faq from '@/components/website/sections/Faq';
 import CTASection from '@/components/website/sections/CTASection';
-import { getProjects, getSiteSettings, getTestimonials } from '@/lib/supabase/public-data';
+import { getHomeHero, getProjects, getSiteSettings, getTestimonials } from '@/lib/supabase/public-data';
+import { pickHomeProjects, toHeroProjects } from '@/lib/home-projects';
 import { pageMetadata } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,15 +34,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [projects, reviews] = await Promise.all([getProjects(), getTestimonials()]);
+  const [projects, reviews, settings, hero] = await Promise.all([getProjects(), getTestimonials(), getSiteSettings(), getHomeHero()]);
+  const picked = pickHomeProjects(projects, hero.projects);
 
   return (
     <>
-      <HeroSection />
-      <AboutSection />
+      <HeroSection hero={hero} projects={toHeroProjects(picked)} whatsapp={settings.whatsapp || settings.phone_number} />
+      <PortfolioSection projects={picked} />
       <ServicesSection />
-      <PortfolioSection projects={projects} />
+      <HowItWorks />
       <TestimonialsSection reviews={reviews} />
+      <AboutSection />
       <Faq />
       <CTASection />
     </>

@@ -56,6 +56,14 @@ export function formatPrice(price: number) {
   return { id: `Rp${id}`, en: `Rp${format(price, 'en-US')}` };
 }
 
+/** "Mulai Rp10 ribu per slide" for lists of services. Null without packages. */
+export function fromPrice(packages: ServicePackage[]) {
+  if (!packages.length) return null;
+  const { price, unit, unit_en } = packages.reduce((low, item) => (item.price < low.price ? item : low));
+  const amount = formatPrice(price);
+  return { id: ['Mulai', amount.id, unit].filter(Boolean).join(' '), en: ['From', amount.en, unit_en || unit].filter(Boolean).join(' ') };
+}
+
 /** The cheapest package for titles and descriptions: "Rp10 ribu per slide". */
 export function startingPrice(packages: ServicePackage[]) {
   const cheapest = packages.reduce((low, item) => (item.price < low.price ? item : low));

@@ -47,7 +47,7 @@ async function WebsiteChrome({
     <>
       <SmoothScroll />
       <SkipLink />
-      <Navbar />
+      <Navbar whatsapp={settings.whatsapp || settings.phone_number} />
       <main id="main-content" tabIndex={-1} className="min-h-screen outline-none">{children}</main>
 
       <Footer />

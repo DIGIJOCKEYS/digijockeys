@@ -18,7 +18,7 @@ export function parseItems(value: unknown): ContentItem[] {
 export const paragraphs = (text: string) => text.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
 
 /** When the built-in texts below last changed; shown until the page is saved in the admin. */
-export const defaultContentDate = '2026-12-13T00:00:00Z';
+export const defaultContentDate = '2026-12-20T00:00:00Z';
 
 // Shown until the page is saved in /admin/pages. Keep the privacy text in step with the code: TestimonialForm.tsx (reviews) and lib/analytics.ts (link page statistics).
 export const defaultContent: Record<ContentKey, ContentItem[]> = {
@@ -82,8 +82,8 @@ export const defaultContent: Record<ContentKey, ContentItem[]> = {
     {
       title: 'Ulasan',
       title_en: 'Reviews',
-      text: 'Saat Anda mengirim ulasan, kami menyimpan nama, layanan yang dipilih, penilaian, dan isi ulasannya. Ulasan langsung tampil di website. Anda bisa meminta ulasan Anda dihapus.',
-      text_en: 'When you send a review, we store the name, the chosen service, the rating and the text. The review appears on the website right away. You can ask us to remove it.',
+      text: 'Saat Anda mengirim ulasan, kami menyimpan nama, layanan yang dipilih, penilaian, dan isi ulasannya. Ulasan tampil di website setelah kami baca. Anda bisa meminta ulasan Anda dihapus.',
+      text_en: 'When you send a review, we store the name, the chosen service, the rating and the text. The review appears on the website after we read it. You can ask us to remove it.',
     },
     {
       title: 'Statistik halaman Link',

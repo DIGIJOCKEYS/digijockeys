@@ -26,8 +26,8 @@ interface SiteContentEditorProps<Value, Page extends EditablePage<Value>> {
   pages: Page[];
   /** Cleans a saved or typed value. Null when there is nothing to show, then the defaults are used. */
   parse: (value: unknown, defaults: Value) => Value | null;
-  /** True blocks saving: the website would show the defaults again. */
-  isEmpty: (value: Value) => boolean;
+  /** Why a value cannot be saved, shown in the save bar: the website would show the defaults again. Null when it can. */
+  problem: (value: Value) => string | null;
   children: (editor: {
     page: Page;
     value: Value;
@@ -40,7 +40,7 @@ interface SiteContentEditorProps<Value, Page extends EditablePage<Value>> {
 }
 
 /** Loads and saves rows of site_content: one button per page, then its content, and a save bar while something is not saved. A page that was never saved starts from its defaults. */
-export default function SiteContentEditor<Value, Page extends EditablePage<Value>>({ title, description, pages, parse, isEmpty, children }: SiteContentEditorProps<Value, Page>) {
+export default function SiteContentEditor<Value, Page extends EditablePage<Value>>({ title, description, pages, parse, problem, children }: SiteContentEditorProps<Value, Page>) {
   const [content, setContent] = useState<Record<string, Value>>(() => Object.fromEntries(pages.map((item) => [item.key, item.defaults])));
   // Changes that are not saved yet, per page.
   const [drafts, setDrafts] = useState<Record<string, Value>>({});
@@ -85,7 +85,8 @@ export default function SiteContentEditor<Value, Page extends EditablePage<Value
     const { error } = await createClient().from('site_content').upsert({ key: activeKey, items });
     setSaving(false);
     if (error) {
-      notify('Could not save the page.', 'error');
+      // 23514: the database does not know this page yet.
+      notify(error.code === '23514' ? 'Belum bisa disimpan. Jalankan supabase/site-content.sql sekali di Supabase, lalu coba lagi.' : 'Could not save the page.', 'error');
       return false;
     }
     setContent((current) => ({ ...current, [activeKey]: items }));
@@ -131,23 +132,23 @@ export default function SiteContentEditor<Value, Page extends EditablePage<Value
 
       {status === 'ready' && (
         <>
-          <div role="group" aria-label="Pilih halaman" className="flex flex-wrap gap-2">
+          {pages.length > 1 && <div role="group" aria-label="Pilih halaman" className="flex flex-wrap gap-2">
             {pages.map((item) => (
               <Button key={item.key} variant={item.key === activeKey ? 'default' : 'outline'} aria-pressed={item.key === activeKey} disabled={saving} onClick={() => setActiveKey(item.key)}>
                 {item.label}
                 {drafts[item.key] !== undefined && <span className="size-2 rounded-full bg-amber-500"><span className="sr-only">belum disimpan</span></span>}
               </Button>
             ))}
-          </div>
+          </div>}
           <form onSubmit={submit} className="space-y-4">
             {page.description && <p className="text-sm text-muted-foreground">{page.description}</p>}
             <Fragment key={activeKey}>{children({ page, value: draft ?? content[activeKey], change: (value) => setDrafts((current) => ({ ...current, [activeKey]: value })), save, saving })}</Fragment>
             {draft !== undefined && (
               <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-popover px-4 py-3 shadow-lg">
-                <p role="status" className="text-sm font-medium">{isEmpty(draft) ? 'Minimal harus ada satu paket.' : 'Ada perubahan yang belum disimpan.'}</p>
+                <p role="status" className="text-sm font-medium">{problem(draft) ?? 'Ada perubahan yang belum disimpan.'}</p>
                 <div className="flex gap-2">
                   <Button type="button" variant="outline" disabled={saving} onClick={discard}>Batalkan</Button>
-                  <Button type="submit" disabled={saving || isEmpty(draft)}>
+                  <Button type="submit" disabled={saving || problem(draft) !== null}>
                     {saving ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
                     Simpan
                   </Button>

@@ -7,11 +7,11 @@ import { T } from '@/components/website/i18n';
 
 export default function TestimonialsSection({ reviews }: { reviews: Review[] }) {
   return (
-    <section id="testimonials" aria-labelledby="testimonials-title" className="border-t border-border py-24 sm:py-32">
+    <section id="testimonials" aria-labelledby="testimonials-title" className="border-t border-border py-14 sm:py-20">
       <div className="container-site">
         <SectionHeading
           id="testimonials-title"
-          title={<T en="What our customers say.">Kata pelanggan kami.</T>}
+          title={<T en="What our customers say">Kata pelanggan kami</T>}
           action={
             <Button render={<Link href="/testimonials" />} variant="outline" className="h-12 rounded-full bg-transparent px-6 text-[15px] font-semibold">
               <T en="Read all reviews">Baca semua ulasan</T>
@@ -19,7 +19,7 @@ export default function TestimonialsSection({ reviews }: { reviews: Review[] }) 
             </Button>
           }
         />
-        <div className="mt-12">
+        <div className="mt-8 sm:mt-12">
           {reviews.length ? (
             <ReviewMarquee reviews={reviews} />
           ) : (

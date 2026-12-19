@@ -6,6 +6,7 @@ import CTASection from '@/components/website/sections/CTASection';
 import { PageIntro, SectionHeading } from '@/components/website/sections/ContentSections';
 import ProjectScreens from '@/components/website/sections/ProjectScreens';
 import { T } from '@/components/website/i18n';
+import { projectStory } from '@/lib/project-story';
 import { breadcrumbs, pageMetadata, shorten } from '@/lib/seo';
 import { getProjects } from '@/lib/supabase/public-data';
 
@@ -44,15 +45,33 @@ export default async function ProjectPage({ params }: PageProps<'/portfolio/[slu
     { icon: AppWindow, label: { id: 'Jenis', en: 'Type' }, id: details.type, en: details.type_en },
     { icon: Users, label: { id: 'Pengguna', en: 'Users' }, id: details.users, en: details.users_en },
   ].filter((fact) => fact.id);
+  const story = projectStory(description);
+  const english = projectStory(details.description_en || description);
   const hasFacts = facts.length > 0 || technologies.length > 0;
 
   return (
     <>
-      <PageIntro title={<T en={details.title_en || name}>{name}</T>} text={description && <T en={details.description_en || description}>{description}</T>} />
+      <PageIntro
+        back={{ href: '/portfolio', id: 'Semua portofolio', en: 'All projects' }}
+        title={<T en={details.title_en || name}>{name}</T>}
+        text={story.lead && <T en={english.lead}>{story.lead}</T>}
+      />
 
-      {(hasFacts || features.length > 0) && (
-        <section aria-label={name} className="py-16 sm:py-24">
-          <div className="container-site grid items-start gap-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] md:gap-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-20">
+      {images.length > 0 && (
+        <section aria-labelledby="screens-title" className="py-10 sm:py-16">
+          <div className="container-site">
+            <SectionHeading id="screens-title" title={<T en="A look at the result">Tampilan aplikasi</T>} />
+            <div className="mt-6 sm:mt-10">
+              <ProjectScreens name={name} images={images} />
+            </div>
+            {story.note && <p className="mt-6 max-w-[54ch] text-sm leading-relaxed text-muted-foreground"><T en={english.note || story.note}>{story.note}</T></p>}
+          </div>
+        </section>
+      )}
+
+      {(hasFacts || features.length > 0 || story.rest) && (
+        <section aria-label={name} className="border-t border-border py-14 sm:py-20">
+          <div className="container-site grid items-start gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] md:gap-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-20">
             {hasFacts && (
               <dl className="grid divide-y divide-border rounded-3xl border border-border bg-card px-6 md:sticky md:top-24">
                 {facts.map(({ icon: Icon, label, id, en }) => (
@@ -93,10 +112,11 @@ export default async function ProjectPage({ params }: PageProps<'/portfolio/[slu
               </dl>
             )}
 
-            {features.length > 0 && (
+            {(features.length > 0 || story.rest) && (
               <div>
                 <SectionHeading title={<T en="What we built">Yang kami kerjakan</T>} />
-                <ul className="mt-10 grid gap-x-10 gap-y-8 lg:grid-cols-2">
+                {story.rest && <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-muted-foreground"><T en={english.rest || story.rest}>{story.rest}</T></p>}
+                <ul className="mt-8 grid gap-x-10 gap-y-6 lg:grid-cols-2 lg:gap-y-8">
                   {features.map((feature) => (
                     <li key={feature.title} className="border-t border-border pt-5">
                       <h3 className="text-lg font-bold tracking-tight text-foreground"><T en={feature.title_en || feature.title}>{feature.title}</T></h3>
@@ -106,17 +126,6 @@ export default async function ProjectPage({ params }: PageProps<'/portfolio/[slu
                 </ul>
               </div>
             )}
-          </div>
-        </section>
-      )}
-
-      {images.length > 0 && (
-        <section aria-labelledby="screens-title" className="border-t border-border py-24 sm:py-32">
-          <div className="container-site">
-            <SectionHeading id="screens-title" title={<T en="A look at the result">Tampilan aplikasi</T>} />
-            <div className="mt-12">
-              <ProjectScreens name={name} images={images} />
-            </div>
           </div>
         </section>
       )}

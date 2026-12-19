@@ -1,4 +1,5 @@
 import { PageIntro, ProjectCards, SectionHeading } from '@/components/website/sections/ContentSections';
+import CTASection from '@/components/website/sections/CTASection';
 import ServicePackages from '@/components/website/sections/ServicePackages';
 import ServiceGuide from '@/components/website/sections/ServiceGuide';
 import { T } from '@/components/website/i18n';
@@ -38,15 +39,16 @@ const uses = [
 
 export default async function WebsiteServicePage() {
   const [settings, projects] = await Promise.all([getSiteSettings(), getProjects()]);
-  const websites = projects.filter((project) => project.category === 'Website');
+  const websites = projects.filter((project) => /web/i.test(project.category));
 
   return (
     <>
       <PageIntro
+        back={{ href: '/services', id: 'Semua layanan', en: 'All services' }}
         title={<T en="Website development">Jasa pembuatan website</T>}
         text={
-          <T en="For small businesses, companies, travel, schools and web-based systems. See a starting price, then talk through the details on WhatsApp.">
-            Untuk UMKM, company profile, travel, sekolah, dan sistem berbasis web. Lihat gambaran harganya, lalu bahas detailnya lewat WhatsApp.
+          <T en="For small businesses, companies, travel, schools and web-based systems. Domain and hosting are covered in the consultation.">
+            Untuk UMKM, company profile, travel, sekolah, dan sistem berbasis web. Domain dan hosting dibahas saat konsultasi.
           </T>
         }
       />
@@ -55,21 +57,22 @@ export default async function WebsiteServicePage() {
 
       <ServiceGuide
         id="uses-title"
-        title={{ id: 'Website sesuai kebutuhan Anda', en: 'A website that fits what you need' }}
-        text={{ id: 'Contoh isi yang biasanya dibutuhkan. Susunan akhirnya kita bahas bersama.', en: 'Examples of what is usually needed. We settle the final structure together.' }}
+        title={{ id: 'Isi website yang biasa dibutuhkan', en: 'What a website usually needs' }}
+        text={{ id: 'Sebagai gambaran awal. Susunan akhirnya kita bahas bersama.', en: 'A starting point. We settle the final structure together.' }}
         items={uses}
       />
 
       {websites.length > 0 && (
-        <section aria-labelledby="work-title" className="border-t border-border py-24 sm:py-32">
+        <section aria-labelledby="work-title" className="border-t border-border py-14 sm:py-20">
           <div className="container-site">
             <SectionHeading id="work-title" title={<T en="Websites we have built">Website yang pernah kami buat</T>} />
-            <div className="mt-12">
+            <div className="mt-8 sm:mt-12">
               <ProjectCards projects={websites} />
             </div>
           </div>
         </section>
       )}
+      <CTASection secondary="portfolio" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbs([{ name: 'Layanan', path: '/services' }, { name: 'Jasa pembuatan website', path: '/services/pembuatan-website' }]) }} />
     </>
   );
