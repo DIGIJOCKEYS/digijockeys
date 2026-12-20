@@ -3,20 +3,20 @@
 import { useLang } from '@/components/website/i18n';
 import { useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { ArrowUpRight, Calendar, CheckCircle2, Eye, Images, ShieldCheck, ZoomIn } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import LoadMoreGrid from '@/components/website/LoadMoreGrid';
+import WhatsAppLink from '@/components/website/WhatsAppLink';
 import ImageLightboxModal from '@/components/website/sections/ImageLightboxModal';
 import { extractServiceName } from '@/lib/supabase/client-utils';
 import type { getProofs } from '@/lib/supabase/public-data';
 
 type Proof = Awaited<ReturnType<typeof getProofs>>[number];
 
-export default function ProofGallery({ proofs = [] }: { proofs?: Proof[] }) {
+export default function ProofGallery({ proofs = [], number }: { proofs?: Proof[]; number: string | null }) {
   const { t, lang } = useLang();
   const [selectedProof, setSelectedProof] = useState<Proof | null>(null);
   const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
@@ -159,7 +159,7 @@ export default function ProofGallery({ proofs = [] }: { proofs?: Proof[] }) {
 
               {/* Details & verification */}
               <div className="mt-6 rounded-2xl border border-border/70 bg-muted/30 p-5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-primary">{t('Keterangan Pengerjaan', 'Work notes')}</h4>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-primary">{t('Keterangan Pengerjaan', 'Work notes')}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-foreground/90 sm:text-base">
                   {selectedProof.description || t(`Pekerjaan layanan ${extractServiceName(selectedProof.services)} telah diperiksa, diselesaikan, dan disetujui sesuai dengan kesepakatan bersama klien.`, `The ${extractServiceName(selectedProof.services)} work was checked, completed and approved as agreed with the client.`)}
                 </p>
@@ -178,8 +178,8 @@ export default function ProofGallery({ proofs = [] }: { proofs?: Proof[] }) {
                 <Button variant="outline" className="rounded-xl text-xs" onClick={() => setSelectedProof(null)}>
                   {t('Tutup', 'Close')}
                 </Button>
-                <Button render={<Link href="/contact" />} className="rounded-xl bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary/95" onClick={() => setSelectedProof(null)}>
-                  {t('Konsultasikan proyek serupa', 'Discuss a similar project')}
+                <Button render={<WhatsAppLink number={number} />} className="rounded-xl bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary/95" onClick={() => setSelectedProof(null)}>
+                  {t('Konsultasi via WhatsApp', 'Chat on WhatsApp')}
                   <ArrowUpRight className="size-4" />
                 </Button>
               </div>

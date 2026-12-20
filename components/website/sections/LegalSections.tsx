@@ -17,7 +17,7 @@ export default async function LegalSections({ page }: { page: 'privacy' | 'terms
   const linkClass = 'font-semibold text-foreground underline underline-offset-4';
 
   return (
-    <div className="container-site py-10 sm:py-16">
+    <div className="container-site py-8 sm:py-11">
       <div className="grid gap-y-8 sm:gap-y-10">
         {items.map((item, index) => {
           const english = paragraphs(item.text_en || item.text);

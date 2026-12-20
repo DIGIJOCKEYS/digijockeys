@@ -6,7 +6,7 @@ import { T } from '@/components/website/i18n';
 
 export default function AboutSection() {
   return (
-    <section id="about" aria-labelledby="about-title" className="scroll-mt-16 border-t border-border py-14 sm:py-20">
+    <section id="about" aria-labelledby="about-title" className="scroll-mt-16 border-t border-border py-10 sm:py-14">
       <div className="container-site">
         <AboutVideo compact>
           <h2 id="about-title" className="max-w-[14ch] text-balance text-[clamp(1.45rem,4vw,3rem)] font-bold leading-[1.15] tracking-[-0.03em] text-foreground">

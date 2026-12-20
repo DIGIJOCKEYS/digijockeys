@@ -11,9 +11,9 @@ import { splitFact, type HomeHero } from '@/lib/home-hero';
 
 const enter = (delay: number) => ({ '--enter-delay': `${delay}s` }) as CSSProperties;
 
-export type HeroProject = { slug: string; name: string; name_en: string; label: { id: string; en: string } | null; screen: string };
+export type HeroProject = { slug: string; name: string; name_en: string; type: string; type_en: string; label: { id: string; en: string } | null; screen: string };
 
-/** One real project on a laptop; the buttons below switch to another. */
+/** One real project on a laptop, what it is, and buttons that switch to another. */
 // shortcut: laptop only, add tablet and phone frames once real screenshots of those sizes exist.
 function ProjectPreview({ projects }: { projects: HeroProject[] }) {
   const { t } = useLang();
@@ -42,21 +42,25 @@ function ProjectPreview({ projects }: { projects: HeroProject[] }) {
           <span className="absolute inset-x-0 top-0 mx-auto h-1.5 w-20 rounded-b-lg bg-black/15" />
         </div>
       </Link>
-      <div role="group" aria-label={t('Pilih proyek', 'Choose a project')} className="mt-6 flex flex-wrap justify-center gap-2">
+      {current.type && <p aria-live="polite" className="mt-4 text-center text-[15px] font-medium text-foreground">{t(current.type, current.type_en)}</p>}
+      <div role="group" aria-label={t('Pilih proyek yang ditampilkan', 'Choose the project shown')} className="mx-auto mt-3 flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-[1.75rem] bg-muted p-1">
         {projects.map((project, index) => (
           <button
             key={project.slug}
             type="button"
             aria-pressed={index === selected}
             onClick={() => setSelected(index)}
-            className={`min-h-11 rounded-full border px-4 text-sm transition-colors ${
-              index === selected ? 'border-foreground font-semibold text-foreground' : 'border-border text-muted-foreground hover:text-foreground'
+            className={`min-h-11 rounded-full px-3.5 text-sm font-semibold transition-colors active:scale-[0.98] sm:px-5 ${
+              index === selected ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-background hover:text-foreground'
             }`}
           >
             {t(project.label?.id ?? project.name, project.label?.en ?? project.name_en)}
           </button>
         ))}
       </div>
+      <p className="mx-auto mt-3 max-w-[52ch] text-center text-[13px] leading-relaxed text-muted-foreground">
+        {t('Preview menggunakan data simulasi atau data yang telah disamarkan untuk menjaga privasi klien.', 'The preview uses simulated or masked data to protect client privacy.')}
+      </p>
     </div>
   );
 }
@@ -66,10 +70,10 @@ export default function HeroSection({ hero, projects, whatsapp }: { hero: HomeHe
   const { t } = useLang();
 
   return (
-    <section id="home" className="pb-14 pt-24 sm:pb-20 sm:pt-32">
-      <div className={`container-site grid items-center gap-12 ${projects.length ? 'lg:grid-cols-[1fr_1.1fr] lg:gap-14' : ''}`}>
+    <section id="home" className="pb-10 pt-20 sm:pb-12 sm:pt-28">
+      <div className={`container-site grid items-center gap-9 ${projects.length ? 'lg:grid-cols-[1fr_1.05fr] lg:gap-12' : ''}`}>
         <div>
-          <h1 className="enter max-w-[17ch] text-balance text-[clamp(2.1rem,4.4vw,3.4rem)] font-bold leading-[1.06] tracking-[-0.035em] text-foreground">
+          <h1 className="enter max-w-[22ch] text-balance text-[clamp(2rem,3.7vw,2.7rem)] font-bold leading-[1.1] tracking-[-0.035em] text-foreground">
             {t(hero.title, hero.title_en || hero.title)}
           </h1>
           <p className="enter mt-5 max-w-[46ch] text-base leading-relaxed text-muted-foreground sm:text-lg" style={enter(0.08)}>
@@ -85,7 +89,7 @@ export default function HeroSection({ hero, projects, whatsapp }: { hero: HomeHe
             </Button>
           </div>
           {hero.note && <p className="enter mt-4 text-sm text-muted-foreground" style={enter(0.2)}>{t(hero.note, hero.note_en || hero.note)}</p>}
-          <ul className="enter mt-8 grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card py-5" style={enter(0.24)}>
+          <ul className="enter mt-7 grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card py-5" style={enter(0.24)}>
             {hero.facts.map((fact, index) => {
               const { number, suffix } = splitFact(fact.value) ?? { number: 0, suffix: '' };
               return (

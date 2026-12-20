@@ -31,7 +31,7 @@ export default async function SlidesServicePage() {
           </T>
         }
       />
-      <ServicePackages page="packages-ppt" topic="PPT" number={settings.whatsapp || settings.phone_number} />
+      <ServicePackages page="packages-ppt" path="/services/pembuatan-ppt" name="Jasa pembuatan PPT" number={settings.whatsapp || settings.phone_number} />
       <CTASection secondary="portfolio" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbs([{ name: 'Layanan', path: '/services' }, { name: 'Jasa pembuatan PPT', path: '/services/pembuatan-ppt' }]) }} />
     </>

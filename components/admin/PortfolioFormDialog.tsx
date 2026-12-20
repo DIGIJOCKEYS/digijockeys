@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { notify } from '@/components/shared/ActionToast';
 import ContentItemsEditor from '@/components/admin/ContentItemsEditor';
 import TechIcon from '@/components/shared/TechIcon';
-import { parseProjectDetails, type ProjectDetails } from '@/lib/projects';
+import { PROJECT_CATEGORIES, parseProjectDetails, type ProjectDetails } from '@/lib/projects';
 import { TECHNOLOGIES } from '@/lib/tech';
 import { useObjectUrls } from '@/lib/use-object-urls';
 
@@ -21,7 +21,6 @@ type PortfolioStatus = 'Published' | 'Draft';
 
 export interface PortfolioFormData {
   name: string;
-  category: string;
   thumbnail: string;
   description: string;
   projectUrl: string;
@@ -37,13 +36,11 @@ interface PortfolioFormDialogProps {
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: PortfolioFormData) => Promise<boolean>;
   initialData?: PortfolioFormData | null;
-  categories: string[];
   saving: boolean;
 }
 
 const emptyForm: PortfolioFormData = {
   name: '',
-  category: 'Web Development',
   thumbnail: '',
   description: '',
   projectUrl: '',
@@ -51,9 +48,18 @@ const emptyForm: PortfolioFormData = {
   details: parseProjectDetails(null),
 };
 
+const chipClass = (selected: boolean) => `inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${selected ? 'border-primary bg-primary/10 font-semibold text-foreground' : 'border-border text-muted-foreground hover:text-foreground'}`;
+
+/** The story in three short texts: on the cards and on the project's own page. */
+const storyFields = [
+  { key: 'problem', label: 'Masalah klien', placeholder: 'mis. Stok dan penjualan dicatat di tempat berbeda.' },
+  { key: 'solution', label: 'Solusi', placeholder: 'mis. Satu sistem untuk stok, penjualan, dan laporan.' },
+  { key: 'result', label: 'Hasil', placeholder: 'mis. Laporan bisa diunduh kapan saja.' },
+] as const;
+
 const isListed = (name: string) => TECHNOLOGIES.some((tech) => tech.name === name);
 
-export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, initialData, categories, saving }: PortfolioFormDialogProps) {
+export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, initialData, saving }: PortfolioFormDialogProps) {
   const [form, setForm] = useState<PortfolioFormData>(emptyForm);
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
@@ -83,7 +89,6 @@ export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, init
     const saved = await onSubmit({
       ...form,
       name: form.name.trim(),
-      category: form.category.trim(),
       thumbnail: form.thumbnail.trim(),
       description: form.description.trim(),
       projectUrl: form.projectUrl.trim(),
@@ -112,29 +117,21 @@ export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, init
             <Input id="portfolio-name" placeholder="mis. Situs Perusahaan" value={form.name} onChange={(event) => handleNameChange(event.target.value)} required />
           </div>
 
-          {/* Category */}
-          <div className="space-y-2">
-            <Label htmlFor="portfolio-category">Kategori</Label>
-            <select
-              id="portfolio-category"
-              value={form.category}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  category: event.target.value,
-                }))
-              }
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
-              required
-            >
-              {[...new Set([...categories, ...(form.category ? [form.category] : [])])].map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
-              ))}
-            </select>
-            {categories.length === 0 && <p className="text-xs text-muted-foreground">Tambahkan layanan aktif dulu agar ada pilihan kategori.</p>}
-          </div>
+          {/* Categories: the filter on the portfolio page */}
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">Kategori</legend>
+            <div className="flex flex-wrap gap-1.5">
+              {PROJECT_CATEGORIES.map(({ id }) => {
+                const selected = details.categories.includes(id);
+                return (
+                  <button key={id} type="button" aria-pressed={selected} className={chipClass(selected)} onClick={() => setDetails({ categories: selected ? details.categories.filter((item) => item !== id) : [...details.categories, id] })}>
+                    {id}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-muted-foreground">Boleh lebih dari satu. Dipakai untuk filter di halaman portofolio. Kosongkan untuk proyek desain.</p>
+          </fieldset>
 
           {/* Description */}
           <div className="space-y-2">
@@ -166,7 +163,21 @@ export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, init
                 <Label htmlFor="portfolio-users">Pengguna</Label>
                 <Input id="portfolio-users" value={details.users} maxLength={150} placeholder="mis. Admin, kasir" onChange={(event) => setDetails({ users: event.target.value })} />
               </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="portfolio-role">Peran DigiJockeys</Label>
+                <Input id="portfolio-role" value={details.role} maxLength={150} placeholder="mis. Desain, pembuatan, pemasangan" onChange={(event) => setDetails({ role: event.target.value })} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="portfolio-duration">Durasi pengerjaan</Label>
+                <Input id="portfolio-duration" value={details.duration} maxLength={80} placeholder="mis. 1 bulan" onChange={(event) => setDetails({ duration: event.target.value })} />
+              </div>
             </div>
+            {storyFields.map(({ key, label, placeholder }) => (
+              <div key={key} className="space-y-1.5">
+                <Label htmlFor={`portfolio-${key}`}>{label}</Label>
+                <Textarea id={`portfolio-${key}`} value={details[key]} maxLength={400} rows={2} placeholder={placeholder} onChange={(event) => setDetails({ [key]: event.target.value })} />
+              </div>
+            ))}
 
             <div className="space-y-2">
               <p id="portfolio-tech" className="text-sm font-medium">Teknologi</p>
@@ -179,7 +190,7 @@ export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, init
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setDetails({ technologies: selected ? details.technologies.filter((item) => item !== name) : [...details.technologies, name] })}
-                      className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${selected ? 'border-primary bg-primary/10 font-semibold text-foreground' : 'border-border text-muted-foreground hover:text-foreground'}`}
+                      className={chipClass(selected)}
                     >
                       <TechIcon name={name} className="size-3.5" />
                       {name}
@@ -196,6 +207,17 @@ export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, init
               <ContentItemsEditor id="portfolio-feature" items={details.features} onChange={(features) => setDetails({ features })} addLabel="Tambah poin" />
             </div>
 
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Data singkat</p>
+              <p className="text-xs text-muted-foreground">Data yang aman ditampilkan, mis. Hak akses: 3 peran, Format laporan: Excel. Jangan isi data asli klien.</p>
+              <ContentItemsEditor id="portfolio-fact" items={details.facts} onChange={(facts) => setDetails({ facts })} titleLabel="Nama data" textLabel="Isi" addLabel="Tambah data" />
+            </div>
+
+            <label className="flex min-h-11 items-center gap-3 text-sm">
+              <input type="checkbox" checked={details.confidential} onChange={(event) => setDetails({ confidential: event.target.checked })} className="size-4 accent-primary" />
+              Proyek rahasia: tampilkan label bahwa detail teknis hanya dibahas secara privat
+            </label>
+
             <details>
               <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">Versi Inggris (opsional)</summary>
               <div className="mt-3 space-y-3">
@@ -203,6 +225,11 @@ export default function PortfolioFormDialog({ open, onOpenChange, onSubmit, init
                 <Textarea aria-label="Deskripsi (Inggris)" placeholder="Deskripsi (Inggris)" value={details.description_en} maxLength={3000} rows={3} onChange={(event) => setDetails({ description_en: event.target.value })} />
                 <Input aria-label="Jenis (Inggris)" placeholder="Jenis (Inggris)" value={details.type_en} maxLength={80} onChange={(event) => setDetails({ type_en: event.target.value })} />
                 <Input aria-label="Pengguna (Inggris)" placeholder="Pengguna (Inggris)" value={details.users_en} maxLength={150} onChange={(event) => setDetails({ users_en: event.target.value })} />
+                <Input aria-label="Peran DigiJockeys (Inggris)" placeholder="Peran DigiJockeys (Inggris)" value={details.role_en} maxLength={150} onChange={(event) => setDetails({ role_en: event.target.value })} />
+                <Input aria-label="Durasi pengerjaan (Inggris)" placeholder="Durasi pengerjaan (Inggris)" value={details.duration_en} maxLength={80} onChange={(event) => setDetails({ duration_en: event.target.value })} />
+                {storyFields.map(({ key, label }) => (
+                  <Textarea key={key} aria-label={`${label} (Inggris)`} placeholder={`${label} (Inggris)`} value={details[`${key}_en`]} maxLength={400} rows={2} onChange={(event) => setDetails({ [`${key}_en`]: event.target.value })} />
+                ))}
               </div>
             </details>
           </fieldset>

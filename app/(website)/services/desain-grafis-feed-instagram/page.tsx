@@ -31,7 +31,7 @@ export default async function DesignServicePage() {
           </T>
         }
       />
-      <ServicePackages page="packages-design" topic="desain" number={settings.whatsapp || settings.phone_number} />
+      <ServicePackages page="packages-design" path="/services/desain-grafis-feed-instagram" name="Jasa desain grafis dan feed Instagram" number={settings.whatsapp || settings.phone_number} />
       <CTASection secondary="portfolio" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbs([{ name: 'Layanan', path: '/services' }, { name: 'Jasa desain grafis dan feed Instagram', path: '/services/desain-grafis-feed-instagram' }]) }} />
     </>

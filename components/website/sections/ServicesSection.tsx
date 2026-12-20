@@ -1,52 +1,58 @@
 import Link from 'next/link';
-import { ArrowRight, ChartColumn, Code2, FileText, Palette, Presentation, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, Code2, Palette, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Reveal } from '@/components/website/Motion';
 import { SectionHeading } from '@/components/website/sections/ContentSections';
 import { T } from '@/components/website/i18n';
-import { fromPrice, type PackageKey } from '@/lib/service-packages';
-import { getServicePrices } from '@/lib/supabase/public-data';
+import { getServiceGroups } from '@/lib/supabase/public-data';
 
-const needs: Array<{ prices: PackageKey; href: string; icon: LucideIcon; id: string; en: string }> = [
-  { prices: 'packages-website', href: '/services/pembuatan-website', icon: Code2, id: 'Buat website', en: 'A website' },
-  { prices: 'packages-thesis', href: '/services/bimbingan-skripsi-olah-data', icon: ChartColumn, id: 'Skripsi dan olah data', en: 'Thesis and data analysis' },
-  { prices: 'packages-cv', href: '/services/pembuatan-cv-ats', icon: FileText, id: 'CV ATS', en: 'An ATS CV' },
-  { prices: 'packages-ppt', href: '/services/pembuatan-ppt', icon: Presentation, id: 'PPT', en: 'Presentation slides' },
-  { prices: 'packages-design', href: '/services/desain-grafis-feed-instagram', icon: Palette, id: 'Desain dan feed Instagram', en: 'Design and Instagram feed' },
-];
+const icons: Record<string, LucideIcon> = { 'Digital & teknologi': Code2, 'Visual & konten': Palette, 'Riset & penulisan': BookOpen };
 
-/** What visitors come for, one line each, with the lowest price from the admin. */
+/** Every service in its category, one line each, with the lowest price from the admin. The same list as /services and the footer. */
 export default async function ServicesSection() {
-  const rows = await Promise.all(
-    needs.map(async (need) => ({ ...need, from: fromPrice((await getServicePrices(need.prices)).packages) }))
-  );
+  const groups = await getServiceGroups();
 
   return (
-    <section id="services" aria-labelledby="services-title" className="scroll-mt-16 border-t border-border py-14 sm:py-20">
-      <div className="container-site grid items-start gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
-        <SectionHeading id="services-title" title={<T en="What do you need help with?">Butuh bantuan apa?</T>} />
-        <Reveal>
-          <ul className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card">
-            {rows.map(({ href, icon: Icon, id, en, from }) => (
-              <li key={href}>
-                <Link href={href} className="group flex min-h-18 items-center gap-4 px-4 py-3.5 transition-colors hover:bg-muted/60 focus-visible:outline-offset-[-3px] sm:px-6">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-accent/12 text-brand-accent">
+    <section id="services" aria-labelledby="services-title" className="scroll-mt-16 border-t border-border py-10 sm:py-14">
+      <div className="container-site">
+        <SectionHeading
+          id="services-title"
+          title={<T en="What do you need help with?">Butuh bantuan apa?</T>}
+          action={
+            <Button render={<Link href="/services" />} variant="outline" className="h-12 rounded-full bg-transparent px-6 text-[15px] font-semibold">
+              <T en="Compare all services">Bandingkan semua layanan</T>
+              <ArrowRight className="size-4" />
+            </Button>
+          }
+        />
+        <div className="mt-6 grid items-start gap-4 sm:mt-8 lg:grid-cols-3 lg:gap-5">
+          {groups.map((group, index) => {
+            const Icon = icons[group.name] ?? Code2;
+            return (
+              <Reveal key={group.name} delay={index * 0.06} className="overflow-hidden rounded-3xl border border-border bg-card">
+                <div className="flex items-center gap-3 px-5 pb-3 pt-5">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-accent/12 text-brand-accent">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
-                  <span className="min-w-0 flex-1 sm:flex sm:items-center sm:justify-between sm:gap-4">
-                    <span className="block text-base font-bold tracking-tight text-foreground sm:text-lg"><T en={en}>{id}</T></span>
-                    {from && <span className="block text-sm text-muted-foreground"><T en={from.en}>{from.id}</T></span>}
-                  </span>
-                  <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:translate-x-1 group-hover:text-foreground" aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Button render={<Link href="/services" />} variant="outline" className="mt-5 h-12 w-full rounded-full bg-transparent px-6 text-[15px] font-semibold sm:w-auto">
-            <T en="See all services">Lihat semua layanan</T>
-            <ArrowRight className="size-4" />
-          </Button>
-        </Reveal>
+                  <h3 className="text-lg font-bold tracking-tight text-foreground"><T en={group.en}>{group.name}</T></h3>
+                </div>
+                <ul className="divide-y divide-border border-t border-border">
+                  {group.services.map(({ id, label, href, from }) => (
+                    <li key={id}>
+                      <Link href={href} className="group flex min-h-14 items-center gap-3 px-5 py-2.5 transition-colors hover:bg-muted/60 focus-visible:outline-offset-[-3px]">
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[15px] font-semibold leading-snug text-foreground">{label}</span>
+                          {from && <span className="block text-sm text-muted-foreground"><T en={from.en}>{from.id}</T></span>}
+                        </span>
+                        <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:translate-x-1 group-hover:text-foreground" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

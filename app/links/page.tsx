@@ -9,8 +9,8 @@ import { pageMetadata } from '@/lib/seo';
 import { getHubLinks } from '@/lib/supabase/public-data';
 
 export const metadata = pageMetadata({
-  title: 'Link DigiJockeys | WhatsApp, Instagram, YouTube',
-  description: 'Semua kanal DigiJockeys di satu tempat: WhatsApp, Instagram, YouTube, email, dan website.',
+  title: 'Link DigiJockeys | WhatsApp, Email, Instagram',
+  description: 'Semua kanal DigiJockeys di satu tempat: WhatsApp, email, Instagram, dan website.',
   path: '/links',
   index: false,
   keywords: ['DigiJockeys', 'link DigiJockeys', 'kontak DigiJockeys'],
@@ -24,7 +24,7 @@ async function HubLinks() {
 function HubLinksPlaceholder() {
   return (
     <ul className="grid gap-3" aria-hidden="true">
-      {Array.from({ length: 5 }, (_, index) => (
+      {Array.from({ length: 4 }, (_, index) => (
         <li key={index} className="h-[4.5rem] animate-pulse rounded-2xl border border-border bg-card" />
       ))}
     </ul>
@@ -54,6 +54,7 @@ export default function LinksPage() {
               Website, desain, dan pendampingan akademik. Pilih tempat Anda ingin menghubungi kami.
             </T>
           </p>
+          <p className="mt-2 text-sm text-muted-foreground"><T en="We reply every day.">Balasan admin setiap hari.</T></p>
         </div>
         <div className="mt-10">
           <Suspense fallback={<HubLinksPlaceholder />}>

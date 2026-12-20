@@ -11,11 +11,22 @@ import { Label } from '@/components/ui/label';
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { notify } from '@/components/shared/ActionToast';
+import { selectClass } from '@/components/admin/invoices/fields';
+import { SERVICE_CATEGORIES, parseServiceDetails, type ServiceDetails } from '@/lib/services';
+
+/** The short answers on the service's card. */
+const detailFields: Array<{ key: keyof ServiceDetails; label: string; placeholder: string }> = [
+  { key: 'audience', label: 'Cocok untuk', placeholder: 'mis. UMKM, sekolah, travel' },
+  { key: 'problem', label: 'Membantu saat', placeholder: 'mis. calon pembeli sulit menemukan usaha Anda' },
+  { key: 'output', label: 'Yang diterima', placeholder: 'mis. website yang sudah online' },
+  { key: 'duration', label: 'Estimasi waktu', placeholder: 'mis. 1–3 hari' },
+];
 
 export interface ServiceFormData {
   name: string;
   category: string;
   description: string;
+  details: ServiceDetails;
   status: 'Active' | 'Inactive';
   coverImage: string;
   coverImagePath: string | null;
@@ -35,6 +46,7 @@ const emptyForm: ServiceFormData = {
   name: '',
   category: '',
   description: '',
+  details: parseServiceDetails(null),
   status: 'Active',
   coverImage: '',
   coverImagePath: null,
@@ -105,18 +117,16 @@ export default function ServiceFormDialog({ open, onOpenChange, onSubmit, initia
 
           <div className="space-y-2">
             <Label htmlFor="service-category">Kategori</Label>
-            <Input
+            <select
               id="service-category"
-              placeholder="mis. Pengembangan"
               value={form.category}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  category: event.target.value,
-                }))
-              }
+              onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))}
+              className={selectClass}
               required
-            />
+            >
+              <option value="" disabled>Pilih kategori</option>
+              {[...new Set([...SERVICE_CATEGORIES.map(({ name }) => name as string), ...(form.category ? [form.category] : [])])].map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
           </div>
 
           <div className="space-y-2">
@@ -135,6 +145,17 @@ export default function ServiceFormDialog({ open, onOpenChange, onSubmit, initia
               required
             />
           </div>
+
+          <fieldset className="space-y-4 rounded-lg border border-border p-4">
+            <legend className="px-1 text-sm font-semibold">Isi kartu di halaman Layanan</legend>
+            <p className="text-xs text-muted-foreground">Isi yang kosong tidak ditampilkan. Kalau semuanya kosong, kartu memakai deskripsi di atas.</p>
+            {detailFields.map(({ key, label, placeholder }) => (
+              <div key={key} className="space-y-1.5">
+                <Label htmlFor={`service-${key}`}>{label}</Label>
+                <Input id={`service-${key}`} value={form.details[key]} maxLength={160} placeholder={placeholder} onChange={(event) => setForm((current) => ({ ...current, details: { ...current.details, [key]: event.target.value } }))} />
+              </div>
+            ))}
+          </fieldset>
 
           <div className="space-y-2">
             <Label htmlFor="service-cover">Sampul / Thumbnail</Label>

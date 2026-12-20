@@ -33,7 +33,6 @@ const statuses = ['Semua Status', 'Published', 'Draft'];
 
 export default function PortfolioPage() {
   const [portfolio, setPortfolio] = useState<Portfolio[]>([]);
-  const [serviceCategories, setServiceCategories] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
@@ -51,12 +50,9 @@ export default function PortfolioPage() {
   const [portfolioToDelete, setPortfolioToDelete] = useState<Portfolio | null>(null);
   const loadPortfolio = async () => {
     const db = createClient();
-    const [{ data, error }, { data: services }] = await Promise.all([
-      db.from('portfolio_projects').select('*, portfolio_images(image_path,sort_order)').order('updated_at', { ascending: false }),
-      db.from('services').select('category').eq('status', 'active').order('category'),
-    ]);
+    const { data, error } = await db.from('portfolio_projects').select('*, portfolio_images(image_path,sort_order)').order('updated_at', { ascending: false });
     if (error) setError(error.message);
-    else { setPortfolio((data ?? []).map((p) => { const images = (p.portfolio_images ?? []).sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order).map((image: { image_path: string }) => image.image_path.startsWith('http') ? image.image_path : db.storage.from('site-media').getPublicUrl(image.image_path).data.publicUrl); return { id: p.id, slug: p.slug, details: parseProjectDetails(p.details), name: p.project_name, category: p.category, thumbnail: p.cover_image ? (p.cover_image.startsWith('http') ? p.cover_image : db.storage.from('site-media').getPublicUrl(p.cover_image).data.publicUrl) : '', galleryPaths: images, description: p.description ?? '', projectUrl: p.project_url ?? '', status: p.status === 'published' ? 'Published' : 'Draft', updatedAt: p.updated_at }; })); setServiceCategories([...new Set((services ?? []).map((item) => item.category))]); setError(''); }
+    else { setPortfolio((data ?? []).map((p) => { const images = (p.portfolio_images ?? []).sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order).map((image: { image_path: string }) => image.image_path.startsWith('http') ? image.image_path : db.storage.from('site-media').getPublicUrl(image.image_path).data.publicUrl); return { id: p.id, slug: p.slug, details: parseProjectDetails(p.details), name: p.project_name, thumbnail: p.cover_image ? (p.cover_image.startsWith('http') ? p.cover_image : db.storage.from('site-media').getPublicUrl(p.cover_image).data.publicUrl) : '', galleryPaths: images, description: p.description ?? '', projectUrl: p.project_url ?? '', status: p.status === 'published' ? 'Published' : 'Draft', updatedAt: p.updated_at }; })); setError(''); }
   };
   useEffect(() => { const timer = window.setTimeout(() => { void loadPortfolio(); }, 0); return () => window.clearTimeout(timer); }, []);
 
@@ -106,8 +102,8 @@ export default function PortfolioPage() {
         setNotice(`Mengunggah foto galeri ${index + 1}–${Math.min(index + 3, galleryFiles.length)} dari ${galleryFiles.length}…`);
         newGallery.push(...await Promise.all(galleryFiles.slice(index, index + 3).map((file) => upload(file, 'portfolio/gallery'))));
       }
-      const { data: service } = await db.from('services').select('id').eq('category', data.category).eq('status', 'active').limit(1).maybeSingle();
-      const payload = { project_name: data.name, category: data.category, service_id: service?.id ?? null, cover_image: thumbnailPath, description: data.description || null, project_url: data.projectUrl || null, status: data.status.toLowerCase(), details: parseProjectDetails(data.details) };
+      const details = parseProjectDetails(data.details);
+      const payload = { project_name: data.name, category: details.categories[0] ?? 'Lainnya', cover_image: thumbnailPath, description: data.description || null, project_url: data.projectUrl || null, status: data.status.toLowerCase(), details };
       // The address stays the same when a project is renamed, so links and Google keep working.
       const slug = toProjectSlug(data.name);
       const address = id && selectedPortfolio?.slug ? {} : { slug: portfolio.some((project) => project.slug === slug) ? `${slug}-${crypto.randomUUID().slice(0, 6)}` : slug };
@@ -169,7 +165,7 @@ export default function PortfolioPage() {
     const keyword = search.toLowerCase().trim();
 
     return portfolio.filter((project) => {
-      const matchesSearch = [project.name, project.category, project.description].join(' ').toLowerCase().includes(keyword);
+      const matchesSearch = [project.name, ...project.details.categories, project.description].join(' ').toLowerCase().includes(keyword);
 
       const matchesStatus = status === 'Semua Status' || project.status === status;
 
@@ -198,7 +194,7 @@ export default function PortfolioPage() {
       {filteredPortfolio.length > 0 ? (
         <List>
           {filteredPortfolio.map((project, index) => (
-            <ListRow key={project.id} number={index + 1} image={project.thumbnail || null} title={project.name} status={project.status} text={project.description} meta={[project.category, `Diperbarui ${new Date(project.updatedAt).toLocaleDateString('id-ID')}`]}>
+            <ListRow key={project.id} number={index + 1} image={project.thumbnail || null} title={project.name} status={project.status} text={project.description} meta={[project.details.categories.join(', ') || null, `Diperbarui ${new Date(project.updatedAt).toLocaleDateString('id-ID')}`]}>
               {project.status === 'Published' && <Button variant="ghost" size="icon" title="Lihat di website" aria-label={`Lihat ${project.name} di website`} render={<a href={`/portfolio/${project.slug ?? project.id}`} target="_blank" rel="noopener noreferrer" />}><ExternalLink /></Button>}
               <Button variant="ghost" size="icon" title="Ubah" aria-label={`Ubah ${project.name}`} onClick={() => handleEditPortfolio(project)}><Pencil /></Button>
               <Button variant="ghost" size="icon" title="Hapus" aria-label={`Hapus ${project.name}`} className="text-destructive hover:text-destructive" onClick={() => handleDeleteClick(project)}><Trash2 /></Button>
@@ -212,7 +208,6 @@ export default function PortfolioPage() {
       {/* Add / Edit Portfolio Dialog */}
       <PortfolioFormDialog
         key={selectedPortfolio?.id ?? 'new-project'}
-        categories={serviceCategories}
         saving={saving}
         open={formOpen}
         onOpenChange={(open) => {

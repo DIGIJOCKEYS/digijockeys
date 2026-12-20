@@ -6,8 +6,8 @@ import { getSiteSettings } from '@/lib/supabase/public-data';
 import { breadcrumbs, pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Bimbingan Skripsi & Jasa Olah Data SPSS, SmartPLS | DigiJockeys',
-  description: 'Bimbingan skripsi per sesi dan jasa olah data SPSS, Excel, serta SmartPLS. Lihat gambaran harga dan waktu pengerjaan, lalu konsultasi lewat WhatsApp.',
+  title: 'Jasa Olah Data SPSS, Excel & SmartPLS | DigiJockeys',
+  description: 'Jasa olah data SPSS, Excel, dan SmartPLS beserta penjelasan hasilnya, dan bimbingan skripsi per sesi. Lihat isi paket, harga, dan waktunya.',
   path: '/services/bimbingan-skripsi-olah-data',
   keywords: ['bimbingan skripsi', 'jasa olah data', 'jasa olah data SPSS', 'jasa olah data SmartPLS', 'konsultasi skripsi'],
 });
@@ -26,7 +26,7 @@ export default async function ThesisServicePage() {
           </T>
         }
       />
-      <ServicePackages page="packages-thesis" topic="skripsi" number={settings.whatsapp || settings.phone_number} />
+      <ServicePackages page="packages-thesis" path="/services/bimbingan-skripsi-olah-data" name="Bimbingan skripsi dan olah data" number={settings.whatsapp || settings.phone_number} />
       <CTASection secondary="portfolio" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbs([{ name: 'Layanan', path: '/services' }, { name: 'Bimbingan skripsi dan olah data', path: '/services/bimbingan-skripsi-olah-data' }]) }} />
     </>

@@ -11,8 +11,8 @@ import { breadcrumbs, pageMetadata } from '@/lib/seo';
 export async function generateMetadata() {
   const { packages } = await getServicePrices('packages-website');
   return pageMetadata({
-    title: `Jasa Pembuatan Website UMKM & Sekolah Mulai ${startingPrice(packages)} | DigiJockeys`,
-    description: 'Jasa pembuatan website untuk UMKM, company profile, travel, sekolah, dan sistem berbasis web. Lihat gambaran harga, waktu pengerjaan, dan garansi revisi.',
+    title: 'Jasa Pembuatan Website UMKM & Sistem Internal | DigiJockeys',
+    description: `Jasa pembuatan website UMKM, company profile, sekolah, dan sistem internal mulai ${startingPrice(packages)}. Lihat isi paket, waktu pengerjaan, revisi, dan garansinya.`,
     path: '/services/pembuatan-website',
     keywords: ['jasa pembuatan website', 'jasa website UMKM', 'jasa website company profile', 'jasa website sekolah', 'jasa website travel', 'harga pembuatan website'],
   });
@@ -39,7 +39,8 @@ const uses = [
 
 export default async function WebsiteServicePage() {
   const [settings, projects] = await Promise.all([getSiteSettings(), getProjects()]);
-  const websites = projects.filter((project) => /web/i.test(project.category));
+  // Every project category is a kind of website or app; a design project has none.
+  const websites = projects.filter((project) => project.details.categories.length);
 
   return (
     <>
@@ -47,13 +48,13 @@ export default async function WebsiteServicePage() {
         back={{ href: '/services', id: 'Semua layanan', en: 'All services' }}
         title={<T en="Website development">Jasa pembuatan website</T>}
         text={
-          <T en="For small businesses, companies, travel, schools and web-based systems. Domain and hosting are covered in the consultation.">
-            Untuk UMKM, company profile, travel, sekolah, dan sistem berbasis web. Domain dan hosting dibahas saat konsultasi.
+          <T en="For small businesses, companies, travel, schools and web-based systems.">
+            Untuk UMKM, company profile, travel, sekolah, dan sistem berbasis web.
           </T>
         }
       />
 
-      <ServicePackages page="packages-website" topic="pembuatan website" number={settings.whatsapp || settings.phone_number} />
+      <ServicePackages page="packages-website" path="/services/pembuatan-website" name="Jasa pembuatan website" number={settings.whatsapp || settings.phone_number} />
 
       <ServiceGuide
         id="uses-title"
@@ -63,10 +64,10 @@ export default async function WebsiteServicePage() {
       />
 
       {websites.length > 0 && (
-        <section aria-labelledby="work-title" className="border-t border-border py-14 sm:py-20">
+        <section aria-labelledby="work-title" className="border-t border-border py-10 sm:py-14">
           <div className="container-site">
             <SectionHeading id="work-title" title={<T en="Websites we have built">Website yang pernah kami buat</T>} />
-            <div className="mt-8 sm:mt-12">
+            <div className="mt-6 sm:mt-8">
               <ProjectCards projects={websites} />
             </div>
           </div>

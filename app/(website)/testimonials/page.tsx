@@ -6,9 +6,9 @@ import CTASection from '@/components/website/sections/CTASection';
 import ProofGallery from '@/components/website/sections/ProofGallery';
 import { Reveal } from '@/components/website/Motion';
 import { T } from '@/components/website/i18n';
-import { getProofs, getTestimonials } from '@/lib/supabase/public-data';
+import { getProofs, getSiteSettings, getTestimonials } from '@/lib/supabase/public-data';
 import { reviewPath } from '@/lib/reviews';
-import { pageMetadata } from '@/lib/seo';
+import { pageMetadata, reviewData } from '@/lib/seo';
 
 export const metadata = pageMetadata({
   title: 'Testimoni Jasa Website, Desain & Skripsi | DigiJockeys',
@@ -18,7 +18,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function TestimonialsPage() {
-  const [reviews, proofs] = await Promise.all([getTestimonials(), getProofs()]);
+  const [reviews, proofs, settings] = await Promise.all([getTestimonials(), getProofs(), getSiteSettings()]);
 
   return (
     <>
@@ -31,7 +31,7 @@ export default async function TestimonialsPage() {
         }
       />
 
-      <section id="hasil-testimoni" aria-label="Ulasan" className="scroll-mt-20 py-10 sm:py-16">
+      <section id="hasil-testimoni" aria-label="Ulasan" className="scroll-mt-20 py-8 sm:py-11">
         <div className="container-site">
           <Reveal>
             <ReviewCards reviews={reviews} />
@@ -39,7 +39,7 @@ export default async function TestimonialsPage() {
         </div>
       </section>
 
-      <section id="bagikan-ulasan" aria-labelledby="share-title" className="scroll-mt-20 border-t border-border py-10 sm:py-16">
+      <section id="bagikan-ulasan" aria-labelledby="share-title" className="scroll-mt-20 border-t border-border py-8 sm:py-11">
         <div className="container-site flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 id="share-title" className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"><T en="Ordered from us before?">Pernah pesan di sini?</T></h2>
@@ -53,17 +53,18 @@ export default async function TestimonialsPage() {
       </section>
 
       {proofs.length > 0 && (
-        <section id="bukti-pengerjaan" aria-labelledby="proofs-title" className="scroll-mt-20 border-t border-border py-14 sm:py-20">
+        <section id="bukti-pengerjaan" aria-labelledby="proofs-title" className="scroll-mt-20 border-t border-border py-10 sm:py-14">
           <div className="container-site">
             <SectionHeading id="proofs-title" title={<T en="Proof of work">Bukti pengerjaan</T>} />
-            <div className="mt-8 sm:mt-12">
-              <ProofGallery proofs={proofs} />
+            <div className="mt-6 sm:mt-8">
+              <ProofGallery proofs={proofs} number={settings.whatsapp || settings.phone_number} />
             </div>
           </div>
         </section>
       )}
 
       <CTASection />
+      {reviews.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: reviewData(reviews) }} />}
     </>
   );
 }

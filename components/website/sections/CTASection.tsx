@@ -16,15 +16,18 @@ export default async function CTASection({ secondary = 'services' }: { secondary
   const settings = await getSiteSettings();
   const link = links[secondary];
   return (
-    <section aria-labelledby="cta-title" className="py-14 sm:py-20">
+    <section aria-labelledby="cta-title" className="py-10 sm:py-14">
       <div className="container-site">
-        <Reveal className="relative overflow-hidden rounded-[2rem] bg-primary px-6 py-10 text-primary-foreground sm:px-14 sm:py-16">
+        <Reveal className="relative overflow-hidden rounded-[2rem] bg-primary px-6 py-9 text-primary-foreground sm:px-12 sm:py-12">
           <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <h2 id="cta-title" className="max-w-[16ch] text-balance text-[clamp(2rem,4.6vw,3.5rem)] font-bold leading-[1.06] tracking-[-0.03em]">
+              <h2 id="cta-title" className="max-w-[18ch] text-balance text-[clamp(1.9rem,4vw,3rem)] font-bold leading-[1.06] tracking-[-0.03em]">
                 <T en="Have a plan you'd like to talk through?">Ada rencana yang ingin dibahas?</T>
               </h2>
-              <p className="mt-4 max-w-[40ch] text-base leading-relaxed opacity-80 sm:text-lg">
+              <p className="mt-4 max-w-[46ch] text-base leading-relaxed opacity-85 sm:text-lg">
+                <T en="Tell us what you need, your deadline and any references. We help you choose the service that fits best.">Ceritakan kebutuhan, deadline, dan referensi Anda. Kami bantu menentukan layanan yang paling sesuai.</T>
+              </p>
+              <p className="mt-2 text-[15px] opacity-85">
                 <T en="Free consultation. We reply within 24 hours, every day.">Konsultasi gratis. Dibalas di bawah 24 jam, setiap hari.</T>
               </p>
             </div>

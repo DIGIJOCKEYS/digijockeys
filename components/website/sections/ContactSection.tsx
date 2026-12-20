@@ -7,7 +7,7 @@ import { ArrowUpRight, Copy, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Reveal } from '@/components/website/Motion';
 import type { SiteSettings } from '@/lib/supabase/public-data';
-import { formatLocalNumber, getInstagramHandle, getInstagramUrl, getWhatsAppUrl } from '@/lib/social';
+import { formatLocalNumber, getInstagramHandle, getInstagramUrl, getWhatsAppUrl, pageMessage } from '@/lib/social';
 
 const buttonClass = 'h-12 flex-1 rounded-full px-6 text-[15px] font-semibold sm:flex-none';
 
@@ -38,13 +38,13 @@ export default function ContactSection({ settings }: { settings: SiteSettings })
       .writeText(email)
       .then(() => {
         setCopiedEmail(true);
-        setTimeout(() => setCopiedEmail(false), 2000);
+        setTimeout(() => setCopiedEmail(false), 3000);
       })
       .catch(() => window.open(`mailto:${email}`));
   };
 
   const whatsappNumber = settings.whatsapp || settings.phone_number;
-  const whatsappUrl = getWhatsAppUrl(whatsappNumber);
+  const whatsappUrl = getWhatsAppUrl(whatsappNumber, pageMessage('/contact'));
   const instagramHref = getInstagramUrl(settings.instagram);
 
   return (
@@ -67,11 +67,11 @@ export default function ContactSection({ settings }: { settings: SiteSettings })
             size="icon"
             onClick={() => handleCopyEmail(settings.email!)}
             className="size-12 rounded-full bg-transparent"
-            aria-label={copiedEmail ? t('Email tersalin', 'Email copied') : t('Salin email', 'Copy email')}
+            aria-label={t('Salin email', 'Copy email')}
+            title={t('Salin email', 'Copy email')}
           >
             {copiedEmail ? <Check className="size-4 text-brand-accent" /> : <Copy className="size-4" />}
           </Button>
-          <span role="status" className="sr-only">{copiedEmail ? t('Email tersalin', 'Email copied') : ''}</span>
         </Channel>
       )}
       {instagramHref && (
@@ -82,6 +82,10 @@ export default function ContactSection({ settings }: { settings: SiteSettings })
           </Button>
         </Channel>
       )}
+      {/* Always in the page, so screen readers announce the text once it appears. */}
+      <p role="status" className={copiedEmail ? 'fixed inset-x-0 bottom-6 z-50 mx-auto flex w-fit items-center gap-2 rounded-full bg-foreground px-5 py-3 text-[15px] font-semibold text-background shadow-xl' : 'sr-only'}>
+        {copiedEmail && <><Check className="size-4" aria-hidden="true" />{t('Email berhasil disalin.', 'Email copied.')}</>}
+      </p>
     </div>
   );
 }

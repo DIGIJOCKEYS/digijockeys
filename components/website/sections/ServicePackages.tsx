@@ -5,32 +5,35 @@ import { SectionHeading } from '@/components/website/sections/ContentSections';
 import { Reveal } from '@/components/website/Motion';
 import { T } from '@/components/website/i18n';
 import { formatPrice, type PackageKey } from '@/lib/service-packages';
-import { getWhatsAppUrl } from '@/lib/social';
+import { getWhatsAppUrl, pageMessage } from '@/lib/social';
+import { serviceData } from '@/lib/seo';
 import { getServicePrices } from '@/lib/supabase/public-data';
 
 // One card per row on tablets: name, price and button on the left, what you get on the right.
 const splitOnTablet = 'md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:gap-x-12 md:max-lg:gap-y-6';
 
 /** Price cards with a WhatsApp button each, then short notes. Shared by the service detail pages; both are edited in /admin/services/prices. */
-export default async function ServicePackages({ page, topic, number }: {
+export default async function ServicePackages({ page, path, name, number }: {
   page: PackageKey;
-  /** Fills the WhatsApp message: "saya ingin konsultasi {topic}: {package}." */
-  topic: string;
+  /** This page's address: picks the WhatsApp message. */
+  path: string;
+  /** The service's name for search engines. */
+  name: string;
   number: string | null;
 }) {
   const { packages, notes } = await getServicePrices(page);
   const threeAcross = packages.length % 3 === 0 || packages.length > 4;
   return (
-    <section aria-labelledby="price-title" className="py-14 sm:py-20">
+    <section aria-labelledby="price-title" className="py-10 sm:py-14">
       <div className="container-site">
         <SectionHeading id="price-title" title={<T en="Price and timeline">Harga dan waktu pengerjaan</T>} />
-        <div className={`mt-8 grid gap-5 sm:mt-12 ${threeAcross ? 'lg:grid-cols-3' : 'md:grid-cols-2'}`}>
+        <div className={`mt-6 grid gap-5 sm:mt-8 ${threeAcross ? 'lg:grid-cols-3' : 'md:grid-cols-2'}`}>
           {packages.map((item, index) => {
-            const href = getWhatsAppUrl(number, `Halo Admin Digijockeys👋, saya ingin konsultasi ${topic}: ${item.name}.`);
+            const href = getWhatsAppUrl(number, pageMessage(path, item.name));
             const price = formatPrice(item.price);
             const examples = (list: string[]) => list.map((example, position) => (
-              <li key={position} className="flex items-center gap-2.5 text-[15px] text-foreground/85">
-                <Check className="size-4 shrink-0 text-brand-accent" aria-hidden="true" />
+              <li key={position} className="flex items-start gap-2.5 text-[15px] leading-snug text-foreground/85">
+                <Check className="mt-0.5 size-4 shrink-0 text-brand-accent" aria-hidden="true" />
                 {example}
               </li>
             ));
@@ -40,7 +43,7 @@ export default async function ServicePackages({ page, topic, number }: {
                 <h3 className="text-2xl font-bold tracking-tight text-foreground">
                   <T en={item.name_en || item.name}>{item.name}</T>
                 </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground lg:min-h-[4.5em]">
+                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground lg:min-h-[3.25em]">
                   <T en={item.text_en || item.text}>{item.text}</T>
                 </p>
                 <p className="mt-6">
@@ -62,15 +65,18 @@ export default async function ServicePackages({ page, topic, number }: {
                     </div>
                   ))}
                 </dl>}
-                <ul className="mb-7 mt-5 grid gap-2 md:max-lg:mb-0">
-                  <T en={examples(item.examples_en.length ? item.examples_en : item.examples)}>{examples(item.examples)}</T>
-                </ul>
+                {item.examples.length > 0 && <div className="mb-7 mt-5 md:max-lg:mb-0">
+                  <p className="text-[15px] font-semibold text-foreground"><T en="What you get">Yang Anda dapat</T></p>
+                  <ul className="mt-3 grid gap-2">
+                    <T en={examples(item.examples_en.length ? item.examples_en : item.examples)}>{examples(item.examples)}</T>
+                  </ul>
+                </div>}
                 </div>
                 <Button
                   render={href ? <a href={href} target="_blank" rel="noreferrer" /> : <Link href="/contact" />}
                   className="mt-auto h-12 w-full rounded-full text-[15px] font-semibold"
                 >
-                  <T en="Discuss on WhatsApp">Konsultasi via WhatsApp</T>
+                  <T en="Chat on WhatsApp">Konsultasi via WhatsApp</T>
                   <span className="sr-only">: <T en={item.name_en || item.name}>{item.name}</T></span>
                   <ArrowRight className="size-4" />
                 </Button>
@@ -79,7 +85,7 @@ export default async function ServicePackages({ page, topic, number }: {
           })}
         </div>
 
-        {notes.length > 0 && <dl className="mt-12 grid gap-6 sm:mt-16 md:grid-cols-3 md:gap-10">
+        {notes.length > 0 && <dl className="mt-10 grid gap-6 sm:mt-12 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3 lg:gap-x-10">
           {notes.map((note, index) => (
             <div key={index} className="border-t border-border pt-5">
               <dt className="text-lg font-bold tracking-tight text-foreground"><T en={note.title_en || note.title}>{note.title}</T></dt>
@@ -88,6 +94,7 @@ export default async function ServicePackages({ page, topic, number }: {
           ))}
         </dl>}
       </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serviceData({ name, path, packages }) }} />
     </section>
   );
 }

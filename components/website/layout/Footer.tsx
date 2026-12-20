@@ -2,17 +2,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import { T } from '@/components/website/i18n';
-import { getSiteSettings } from '@/lib/supabase/public-data';
+import { getServiceGroups, getSiteSettings } from '@/lib/supabase/public-data';
 import WhatsAppLink from '@/components/website/WhatsAppLink';
 import { getInstagramUrl } from '@/lib/social';
-
-const serviceLinks = [
-  { id: 'Pembuatan website', en: 'Website development', href: '/services/pembuatan-website' },
-  { id: 'Bimbingan skripsi dan olah data', en: 'Thesis guidance and data analysis', href: '/services/bimbingan-skripsi-olah-data' },
-  { id: 'Pembuatan CV ATS', en: 'ATS CV', href: '/services/pembuatan-cv-ats' },
-  { id: 'Pembuatan PPT', en: 'Presentation slides', href: '/services/pembuatan-ppt' },
-  { id: 'Desain grafis dan feed Instagram', en: 'Graphic design and Instagram feed', href: '/services/desain-grafis-feed-instagram' },
-];
 
 const footerLinks = [
   { id: 'Layanan', en: 'Services', href: '/services' },
@@ -24,14 +16,15 @@ const footerLinks = [
 ];
 
 export default async function Footer() {
-  const settings = await getSiteSettings();
+  const [settings, groups] = await Promise.all([getSiteSettings(), getServiceGroups()]);
+  const services = groups.flatMap((group) => group.services);
   const instagram = getInstagramUrl(settings.instagram);
   const whatsapp = settings.whatsapp || settings.phone_number;
 
   return (
-    <footer className="border-t border-border pb-20 pt-10 sm:pb-10 sm:pt-20">
+    <footer className="border-t border-border pb-20 pt-10 sm:pb-8 sm:pt-14">
       <div className="container-site">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-12 lg:grid-cols-[1.4fr_1.3fr_0.8fr_1fr]">
+        <div className="grid grid-cols-[minmax(0,0.75fr)_minmax(0,1fr)] gap-x-6 sm:grid-cols-2 gap-y-8 sm:gap-12 lg:grid-cols-[1.2fr_1.9fr_0.7fr_1fr]">
           <div className="col-span-2 max-w-sm sm:col-span-1">
             <Link href="/" className="inline-flex min-h-11 items-center gap-2.5">
               <Image src="/logo.png" alt="" width={32} height={32} className="rounded-lg" />
@@ -44,17 +37,15 @@ export default async function Footer() {
             </p>
           </div>
 
-          <nav aria-labelledby="footer-services">
+          <nav aria-labelledby="footer-services" className="col-span-2 sm:col-span-1">
             <h2 id="footer-services" className="text-sm font-semibold text-foreground">
               <T en="Services">Layanan</T>
             </h2>
-            <ul className="mt-2 grid gap-1 sm:mt-4">
-              {serviceLinks.map(({ id, en, href }) => (
-                <li key={href}>
+            <ul className="mt-2 grid grid-cols-2 gap-x-5 gap-y-1 sm:mt-4 sm:max-lg:grid-cols-1">
+              {services.map(({ id, label, href }) => (
+                <li key={id}>
                   <Link href={href} className="inline-flex min-h-11 items-center text-[15px] leading-snug text-muted-foreground transition-colors hover:text-foreground">
-                    <span className="link-draw">
-                      <T en={en}>{id}</T>
-                    </span>
+                    <span className="link-draw">{label}</span>
                   </Link>
                 </li>
               ))}
@@ -78,11 +69,11 @@ export default async function Footer() {
             </ul>
           </nav>
 
-          <div className="col-span-2 sm:col-span-1">
+          <div>
             <h2 className="text-sm font-semibold text-foreground">
-              <T en="Get in touch">Hubungi</T>
+              <T en="Contact">Kontak</T>
             </h2>
-            <ul className="mt-2 flex flex-wrap gap-x-6 sm:mt-4 sm:grid sm:gap-1">
+            <ul className="mt-2 grid gap-1 sm:mt-4">
               {whatsapp && (
                 <li>
                   <WhatsAppLink number={whatsapp} className="group inline-flex min-h-11 items-center gap-1.5 text-[15px] leading-snug text-muted-foreground hover:text-foreground">
@@ -94,7 +85,8 @@ export default async function Footer() {
               {settings.email && (
                 <li>
                   <a href={`mailto:${settings.email}`} className="inline-flex min-h-11 items-center text-[15px] leading-snug text-muted-foreground hover:text-foreground">
-                    <span className="link-draw">{settings.email}</span>
+                    {/* On the narrowest phones the address may break before the @. */}
+                    <span className="link-draw">{settings.email.split('@')[0]}<wbr />@{settings.email.split('@')[1]}</span>
                   </a>
                 </li>
               )}
@@ -110,7 +102,7 @@ export default async function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-1 sm:mt-14 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-1 sm:mt-10 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             &copy; <CopyrightYear /> DigiJockeys. <T en="All rights reserved.">Hak cipta dilindungi.</T>
           </p>

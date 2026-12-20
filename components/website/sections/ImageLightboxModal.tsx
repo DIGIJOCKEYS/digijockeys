@@ -73,6 +73,7 @@ export default function ImageLightboxModal({
                 <button
                   type="button"
                   aria-label={t('Tutup layar penuh', 'Close full screen')}
+                  title={t('Tutup', 'Close')}
                   className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg transition hover:bg-white hover:text-black"
                 />
               }
@@ -87,6 +88,7 @@ export default function ImageLightboxModal({
                 type="button"
                 onClick={previous}
                 aria-label={t('Gambar sebelumnya', 'Previous image')}
+                title={t('Gambar sebelumnya', 'Previous image')}
                 className="absolute left-3 top-1/2 z-[10000] flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg transition hover:scale-105 hover:bg-white hover:text-black sm:left-6 sm:size-12"
               >
                 <ChevronLeft className="size-6" />
@@ -95,6 +97,7 @@ export default function ImageLightboxModal({
                 type="button"
                 onClick={next}
                 aria-label={t('Gambar berikutnya', 'Next image')}
+                title={t('Gambar berikutnya', 'Next image')}
                 className="absolute right-3 top-1/2 z-[10000] flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg transition hover:scale-105 hover:bg-white hover:text-black sm:right-6 sm:size-12"
               >
                 <ChevronRight className="size-6" />
@@ -116,7 +119,7 @@ export default function ImageLightboxModal({
             />
           </div>
           <p className="mt-3 max-w-[85vw] text-center text-xs text-white/70">
-            {image.alt} · {canNavigate ? 'Gunakan panah kiri/kanan untuk menjelajahi galeri · ' : ''}Tekan ESC atau klik tombol tutup untuk kembali
+            {image.alt} · {canNavigate && t('Panah kiri/kanan untuk gambar lain · ', 'Left/right arrow for other images · ')}{t('ESC untuk menutup', 'ESC to close')}
           </p>
         </DialogPrimitive.Popup>
       </DialogPrimitive.Portal>

@@ -1,29 +1,32 @@
-import { Plus } from 'lucide-react';
 import { SectionHeading } from '@/components/website/sections/ContentSections';
+import FaqList from '@/components/website/sections/FaqList';
+import WhatsAppLink from '@/components/website/WhatsAppLink';
 import { T } from '@/components/website/i18n';
-import { getSiteContent } from '@/lib/supabase/public-data';
+import { faqData } from '@/lib/seo';
+import { getSiteContent, getSiteSettings } from '@/lib/supabase/public-data';
 
-/** Questions and answers. Native <details>, so it works with the keyboard and without JavaScript. Edited in /admin/pages. */
-export default async function Faq() {
-  const { items } = await getSiteContent('faq');
+/** Questions and answers, edited in /admin/pages. `structured` adds them as data for Google: on one page only. */
+export default async function Faq({ structured = false }: { structured?: boolean }) {
+  const [{ items }, settings] = await Promise.all([getSiteContent('faq'), getSiteSettings()]);
   return (
-    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 border-t border-border py-14 sm:py-20">
-      <div className="container-site grid items-start gap-8 lg:grid-cols-[1fr_1.6fr]">
-        <SectionHeading id="faq-title" title={<T en="Frequently asked questions">Pertanyaan yang sering diajukan</T>} />
-        <div className="border-t border-border">
-          {items.map((item, index) => (
-            <details key={index} className="group border-b border-border">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-base sm:py-5 sm:text-lg font-semibold tracking-tight text-foreground [&::-webkit-details-marker]:hidden">
-                <T en={item.title_en || item.title}>{item.title}</T>
-                <Plus className="size-5 shrink-0 text-brand-accent transition-transform duration-300 group-open:rotate-45" aria-hidden="true" />
-              </summary>
-              <p className="max-w-[54ch] whitespace-pre-line pb-6 pr-10 text-base leading-relaxed text-muted-foreground">
-                <T en={item.text_en || item.text}>{item.text}</T>
-              </p>
-            </details>
-          ))}
+    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-16 border-t border-border py-10 sm:py-14">
+      <div className="container-site grid items-start gap-6 lg:grid-cols-[1fr_1.6fr] lg:gap-8">
+        <SectionHeading
+          id="faq-title"
+          title={<T en="Frequently asked questions">Pertanyaan yang sering diajukan</T>}
+          text={<T en="Answers about prices, the process, revisions, payment and data security.">Temukan jawaban tentang harga, proses pengerjaan, revisi, pembayaran, dan keamanan data.</T>}
+        />
+        <div>
+          <FaqList items={items} />
+          <p className="mt-4 flex flex-wrap items-center gap-x-2 text-base text-muted-foreground">
+            <T en="Still have a question?">Masih punya pertanyaan?</T>
+            <WhatsAppLink number={settings.whatsapp || settings.phone_number} className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4 hover:text-brand-accent">
+              <T en="Chat on WhatsApp">Konsultasi via WhatsApp</T>
+            </WhatsAppLink>
+          </p>
         </div>
       </div>
+      {structured && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqData(items) }} />}
     </section>
   );
 }

@@ -55,11 +55,11 @@ export default function HowItWorks() {
   return (
     <section id="cara-kerja" aria-labelledby="steps-title" className="scroll-mt-16 border-t border-border">
       <div ref={ref} className="pin-track">
-        <div className="pin-view container-site py-8 md:py-20">
+        <div className="pin-view container-site py-8 md:py-14">
           <h2 id="steps-title" className="text-[clamp(1.85rem,3.6vw,2.75rem)] font-bold leading-[1.1] tracking-[-0.03em] text-foreground">
             {t('Cara kerjanya', 'How it works')}
           </h2>
-          <ol className="mt-6 grid gap-4 md:mt-10 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+          <ol className="mt-6 grid gap-4 md:mt-8 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
             {steps.map((step, index) => (
               <Step key={step.title.id} step={step} index={index} progress={scrollYProgress} />
             ))}

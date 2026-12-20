@@ -1,4 +1,4 @@
-import { getWhatsAppUrl } from '@/lib/social';
+import { getWhatsAppUrl, pageMessage } from '@/lib/social';
 
 /** One link on /links. `key` is what analytics stores, so it never changes after the link is created. */
 export type HubLink = {
@@ -35,9 +35,8 @@ export const LINK_ICONS = [
 
 /** Shown when the hub_links table is missing or empty, so /links is never blank. */
 export const fallbackLinks: HubLink[] = [
-  { key: 'whatsapp', label: 'WhatsApp', detail_id: 'Chat langsung dengan admin', detail_en: 'Chat with our admin', url: getWhatsAppUrl('6282241826598') as string, icon: 'whatsapp' },
+  { key: 'whatsapp', label: 'WhatsApp', detail_id: 'Chat langsung dengan admin', detail_en: 'Chat with our admin', url: getWhatsAppUrl('6282241826598', pageMessage('/links')) as string, icon: 'whatsapp' },
   { key: 'instagram', label: 'Instagram', detail_id: '@digijockeys', detail_en: '@digijockeys', url: 'https://www.instagram.com/digijockeys/', icon: 'instagram' },
-  { key: 'youtube', label: 'YouTube', detail_id: '@digijockeys', detail_en: '@digijockeys', url: 'https://www.youtube.com/@digijockeys', icon: 'youtube' },
   { key: 'email', label: 'Email', detail_id: 'digijockeys@gmail.com', detail_en: 'digijockeys@gmail.com', url: 'mailto:digijockeys@gmail.com', icon: 'email' },
   { key: 'website', label: 'Website', detail_id: 'digijockeys.com', detail_en: 'digijockeys.com', url: 'https://digijockeys.com/', icon: 'globe' },
 ].map((link, index) => ({ ...link, id: link.key, sort_order: (index + 1) * 10, is_active: true }));

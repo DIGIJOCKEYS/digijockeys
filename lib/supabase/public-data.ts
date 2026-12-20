@@ -2,7 +2,9 @@ import { defaultHero, parseHero } from '@/lib/home-hero';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { cacheLife } from 'next/cache';
 import { parseProjectDetails } from '@/lib/projects';
-import { defaultPrices, parsePrices, type PackageKey } from '@/lib/service-packages';
+import { defaultPrices, fromPrice, parsePrices, type PackageKey } from '@/lib/service-packages';
+import { serviceSlug } from '@/lib/reviews';
+import { getServicePage, groupServices, parseServiceDetails, servicePackages } from '@/lib/services';
 import { defaultContent, defaultContentDate, parseItems, type ContentKey } from '@/lib/site-content';
 import type { ClosedReason } from '@/components/invoice/ClosedInvoice';
 import type { SharedInvoice } from '@/lib/invoices';
@@ -63,15 +65,35 @@ export async function getServices() {
   'use cache';
   cacheLife('content');
   if (!publicDb) return [];
-  const { data } = await publicDb.from('services').select('id,name,category,description,cover_image').eq('status', 'active').order('created_at', { ascending: false });
-  return (data ?? []).map((service) => ({ ...service, cover_image: mediaUrl(service.cover_image) }));
+  const { data } = await publicDb.from('services').select('id,name,category,description,cover_image,details').eq('status', 'active').order('created_at');
+  return (data ?? []).map((service) => ({ ...service, details: parseServiceDetails(service.details), cover_image: mediaUrl(service.cover_image) }));
 }
+
+/** Every active service per category with its address and lowest price: the one list behind the home page, /services and the footer. */
+export async function getServiceGroups() {
+  const services = await Promise.all(
+    (await getServices()).map(async (service) => {
+      const page = getServicePage(service.name);
+      const anchor = serviceSlug(service.name);
+      return {
+        ...service,
+        label: service.name.replace(/^jasa\s+/i, ''),
+        anchor,
+        page: page?.page ?? null,
+        href: page?.page ?? `/services#${anchor}`,
+        from: page && fromPrice(servicePackages(page, (await getServicePrices(page.prices)).packages)),
+      };
+    })
+  );
+  return groupServices(services);
+}
+export type ServiceGroup = Awaited<ReturnType<typeof getServiceGroups>>[number];
 
 export async function getProjects() {
   'use cache';
   cacheLife('content');
   if (!publicDb) return [];
-  const { data } = await publicDb.from('portfolio_projects').select('id,project_name,category,description,cover_image,project_url,service_id,slug,details,portfolio_images(id,image_path,alt_text,sort_order)').eq('status', 'published').order('created_at', { ascending: false });
+  const { data } = await publicDb.from('portfolio_projects').select('id,project_name,category,description,cover_image,project_url,slug,details,portfolio_images(id,image_path,alt_text,sort_order)').eq('status', 'published').order('created_at', { ascending: false });
   return (data ?? []).map((project) => ({
     ...project,
     // A project added before addresses existed is reachable by its id.

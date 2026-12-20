@@ -14,6 +14,7 @@ import { createClient } from '@/lib/supabase/client';
 import { statusLabels } from '@/components/admin/status';
 import { notify } from '@/components/shared/ActionToast';
 import { compressImage } from '@/lib/images/compressImage';
+import { parseServiceDetails } from '@/lib/services';
 
 interface Service extends ServiceFormData {
   id: string;
@@ -36,11 +37,12 @@ export default function ServicesPage() {
 
   const loadServices = async () => {
     const db = createClient();
-    const { data, error } = await db.from('services').select('id,name,category,description,status,cover_image,updated_at').order('updated_at', { ascending: false });
+    const { data, error } = await db.from('services').select('id,name,category,description,details,status,cover_image,updated_at').order('updated_at', { ascending: false });
     if (error) setError(error.message);
     else {
       setServices((data ?? []).map((item) => ({
         ...item,
+        details: parseServiceDetails(item.details),
         status: item.status === 'inactive' ? 'Inactive' : 'Active',
         coverImagePath: item.cover_image,
         coverImage: item.cover_image ? (/^(https?:)?\/\//i.test(item.cover_image) ? item.cover_image : db.storage.from('site-media').getPublicUrl(item.cover_image).data.publicUrl) : '',
@@ -76,6 +78,7 @@ export default function ServicesPage() {
         name: data.name,
         category: data.category,
         description: data.description || null,
+        details: parseServiceDetails(data.details),
         status: data.status.toLowerCase(),
         cover_image: coverImagePath,
       };

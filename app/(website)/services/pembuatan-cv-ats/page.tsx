@@ -59,7 +59,7 @@ export default async function CvServicePage() {
           </T>
         }
       />
-      <ServicePackages page="packages-cv" topic="CV" number={settings.whatsapp || settings.phone_number} />
+      <ServicePackages page="packages-cv" path="/services/pembuatan-cv-ats" name="Jasa pembuatan CV ATS" number={settings.whatsapp || settings.phone_number} />
       <ServiceGuide
         id="outline-title"
         title={{ id: 'Contoh susunan CV ATS', en: 'Example ATS CV structure' }}
